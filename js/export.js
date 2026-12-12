@@ -26,7 +26,7 @@ window.HKExport = (function () {
     const stream = canvas.captureStream(30);
     let dest = null;
     try {
-      dest = window.HKAudio.exportNode();
+      dest = window.HKSound.exportNode();
       if (dest) dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
     } catch (e) {}
     const opts = { videoBitsPerSecond: 5000000 };
@@ -44,7 +44,7 @@ window.HKExport = (function () {
     } finally {
       if (rec.state !== 'inactive') rec.stop();
       await stopped;
-      window.HKAudio.detachExport();
+      try { window.HKSound.detachExport(); } catch (e) {}
       try { stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
     }
     return new Blob(chunks, { type: mime || 'video/webm' });

@@ -1,6 +1,6 @@
 /* حكايتي — الشاشة والتحكم */
 (function () {
-  const A = window.HKArt, F = window.HKFilm;
+  const A = window.HKArt, F = window.HKFilm, S = window.HKSound;
   const state = { hero: 'najm', world: 'garden', look: 'day' };
 
   const stage = document.getElementById('stage');
@@ -10,30 +10,28 @@
   const progress = document.getElementById('progress');
   const hint = document.getElementById('hint');
   const dlBtn = document.getElementById('dlBtn');
+  const makeBtn = document.getElementById('makeBtn');
   const filmTitle = document.getElementById('filmTitle');
 
-  let film = null, raf = 0, busy = false, spoken = new Set(), resolvePlay = null;
+  let film = null, raf = 0, busy = false, spoken = new Set(), resolvePlay = null, ready = false;
 
-  /* ---------- الصور المصغرة ---------- */
+  /* ---------- صور مصغرة ---------- */
   function paintHero(cv, id) {
     const c = cv.getContext('2d');
     const w = cv.width, h = cv.height;
-    c.clearRect(0, 0, w, h);
     const bg = c.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, '#EAF6FF');
     bg.addColorStop(1, '#FFF3DC');
-    c.fillStyle = bg;
-    c.fillRect(0, 0, w, h);
+    c.fillStyle = bg; c.fillRect(0, 0, w, h);
     c.fillStyle = 'rgba(255,201,77,0.35)';
     c.beginPath(); c.arc(w * 0.5, h * 0.42, w * 0.42, 0, Math.PI * 2); c.fill();
     c.fillStyle = 'rgba(120,190,110,0.30)';
     c.beginPath(); c.ellipse(w * 0.5, h * 0.94, w * 0.42, h * 0.06, 0, 0, Math.PI * 2); c.fill();
-    const cast = A.CAST[id];
-    A.drawKid(c, cast, {
+    A.drawKid(c, A.CAST[id], {
       x: w * 0.5, y: h * 0.95, s: h / 520, bob: 0,
-      armL: { a1: -0.16, a2: 0.22 }, armR: { a1: 0.16, a2: 0.22 },
+      armL: { a1: -0.28, a2: 0.22 }, armR: { a1: 0.28, a2: 0.22 },
       legL: { a1: 0.05, a2: 0.05 }, legR: { a1: -0.05, a2: 0.05 },
-      mouth: 0.1, blink: 0, eyeOpen: 1.05, brow: 0.2
+      mouth: 0.12, blink: 0, eyeOpen: 1.02, brow: 0.2
     });
   }
 
@@ -52,7 +50,7 @@
     document.querySelectorAll('#worldRow canvas').forEach((cv) => paintWorld(cv, cv.dataset.world));
   }
 
-  /* ---------- بناء الاختيارات ---------- */
+  /* ---------- الاختيارات ---------- */
   function buildHeroes() {
     const row = document.getElementById('heroRow');
     Object.values(A.CAST).forEach((c) => {
@@ -79,7 +77,6 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'card' + (wd.id === state.world ? ' sel' : '');
-      b.dataset.world = wd.id;
       b.innerHTML = '<span class="thumb"><canvas width="240" height="150" data-world="' + wd.id + '"></canvas></span>' +
         '<span class="cname"></span>';
       b.querySelector('.cname').textContent = wd.name;
@@ -100,7 +97,7 @@
       b.className = 'card' + (lk.id === state.look ? ' sel' : '');
       const sw = document.createElement('span');
       sw.className = 'swatch';
-      sw.style.background = 'linear-gradient(' + lk.sky[0] + ',' + lk.sky[1] + ')';
+      sw.style.background = 'linear-gradient(' + lk.sky[0] + ',' + lk.sky[1] + ',' + lk.sky[2] + ')';
       const sun = document.createElement('i');
       sun.style.background = lk.sun;
       sw.appendChild(sun);
@@ -122,18 +119,15 @@
   function stopAll() {
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     if (resolvePlay) { const r = resolvePlay; resolvePlay = null; r(); }
-    window.HKVoice.cancel();
-    window.HKAudio.stop();
+    S.musicStop();
   }
 
   function playFromStart() {
     stopAll();
-    // تفعيل الصوت من نفس لمسة الزرار (مطلوب على آيفون)
-    try { window.HKVoice.speak(' '); } catch (e) {}
-    const f = film || (film = F.buildFilm(state));
+    const f = film || (film = F.buildFilm(state, S.getManifest()));
     spoken = new Set();
-    window.HKAudio.ensure();
-    window.HKAudio.start();
+    S.ensure();
+    S.musicStart(0.26);
     const t0 = performance.now();
     return new Promise((resolve) => {
       resolvePlay = resolve;
@@ -142,14 +136,11 @@
         F.render(ctx, f, Math.min(t, f.duration), W, H);
         progress.style.width = Math.min(100, (t / f.duration) * 100) + '%';
         f.lines.forEach((line, i) => {
-          if (!spoken.has(i) && t >= line.t) {
-            spoken.add(i);
-            window.HKVoice.speak(line.text);
-          }
+          if (!spoken.has(i) && t >= line.t) { spoken.add(i); S.play(line.key); }
         });
-        if (t >= f.duration + 0.12) {
+        if (t >= f.duration) {
           raf = 0;
-          window.HKAudio.stop();
+          S.musicStop();
           progress.style.width = '100%';
           if (resolvePlay) { const r = resolvePlay; resolvePlay = null; r(); }
           return;
@@ -161,13 +152,14 @@
   }
 
   function openPlayer() {
-    film = F.buildFilm(state);
+    if (!ready) return;
+    film = F.buildFilm(state, S.getManifest());
     filmTitle.textContent = 'حكاية ' + film.hero.name + ' — ' + film.place;
-    hint.textContent = 'الفيلم بيتكلم بصوت الجهاز، والكلمات مكتوبة على الشاشة عشان تتقري مع الصوت.';
+    hint.textContent = 'دوس «نزّل الفيلم» لو عايز تحتفظ بيه — الكلمات والصوت جواه.';
     player.hidden = false;
     document.body.classList.add('locked');
     progress.style.width = '0%';
-    window.HKAudio.chime();
+    S.ensure();
     playFromStart();
   }
 
@@ -179,18 +171,18 @@
   }
 
   async function download() {
-    if (busy) return;
+    if (busy || !ready) return;
     busy = true;
     dlBtn.disabled = true;
     stopAll();
-    hint.textContent = 'بنسجل الفيلم من الشاشة… سيبه شغال لحد ما يخلص.';
+    hint.textContent = 'بنسجل الفيلم… سيبه شغال لحد ما يخلص.';
     await new Promise((r) => setTimeout(r, 150));
     try {
-      const f = film || (film = F.buildFilm(state));
+      const f = film || (film = F.buildFilm(state, S.getManifest()));
       const blob = await window.HKExport.record(stage, () => playFromStart(), f.duration);
       const ext = window.HKExport.ext(blob.type);
       window.HKExport.save(blob, 'hikayat-' + state.hero + '-' + state.world + '.' + ext);
-      hint.textContent = 'الفيلم نزل على جهازك. الكلمات والموسيقى جواه.';
+      hint.textContent = 'الفيلم نزل على جهازك — الكلمات والصوت جواه.';
     } catch (e) {
       hint.textContent = 'المتصفح ده مش بيسجل فيديو. جرّب من كروم على الكمبيوتر أو الموبايل.';
     }
@@ -203,8 +195,8 @@
   buildWorlds();
   buildLooks();
 
-  document.getElementById('makeBtn').addEventListener('click', openPlayer);
-  document.getElementById('replayBtn').addEventListener('click', () => playFromStart());
+  makeBtn.addEventListener('click', openPlayer);
+  document.getElementById('replayBtn').addEventListener('click', () => { if (ready) playFromStart(); });
   document.getElementById('againBtn').addEventListener('click', closePlayer);
   document.getElementById('closeBtn').addEventListener('click', closePlayer);
   dlBtn.addEventListener('click', download);
@@ -213,18 +205,38 @@
   if (document.fonts && document.fonts.load) {
     try { document.fonts.load('700 40px Cairo'); document.fonts.load('800 46px Cairo'); } catch (e) {}
   }
-  const first = F.buildFilm(state);
+
+  const first = F.buildFilm(state, { clips: {
+    'najm-garden-1': { dur: 4.4, text: 'نجم كان ماشي في حديقة المدرسة في يوم جميل.', words: [] },
+    'garden-2': { dur: 4.7, text: 'لقى تحت الشجرة عصفورة صغيرة، ريشها بيتلمع.', words: [] },
+    'garden-3': { dur: 4.5, text: 'رفعها بإيده، ورجّعها لعشها فوق الشجرة.', words: [] },
+    'garden-4': { dur: 3.8, text: 'الحكاية الحلوة بتبدأ بخطوة صغيرة!', words: [] }
+  } });
   F.render(ctx, first, 1.2, W, H);
+
+  makeBtn.disabled = true;
+  (async () => {
+    try {
+      await S.load('');
+      await S.decodeAll('');
+      ready = true;
+      makeBtn.disabled = false;
+    } catch (e) {
+      ready = true;
+      makeBtn.disabled = false;
+    }
+  })();
 
   /* للاختبار والمراجعة */
   window.HK = {
     state,
     set(s) { Object.assign(state, s); film = null; },
-    renderAt(t) { const f = film || (film = F.buildFilm(state)); F.render(ctx, f, t, W, H); return f; },
-    film() { return film || (film = F.buildFilm(state)); },
+    renderAt(t) { const f = film || (film = F.buildFilm(state, S.getManifest())); F.render(ctx, f, t, W, H); return f; },
+    film() { return film || (film = F.buildFilm(state, S.getManifest())); },
     open: openPlayer,
     play: () => playFromStart(),
     exportFilm: download,
-    stop: stopAll
+    stop: stopAll,
+    isReady: () => ready
   };
 })();

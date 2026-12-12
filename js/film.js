@@ -10,102 +10,68 @@
     if (t <= keys[0][0]) return keys[0][1];
     for (let i = 1; i < keys.length; i++) {
       if (t <= keys[i][0]) {
-        const [t0, v0] = keys[i - 1], [t1, v1] = keys[i];
-        const k = seg(t, t0, t1);
-        return v0 + (v1 - v0) * k;
+        const p = keys[i - 1], q = keys[i];
+        return p[1] + (q[1] - p[1]) * seg(t, p[0], q[0]);
       }
     }
     return keys[keys.length - 1][1];
   }
 
-  const STORIES = {
-    garden: {
-      title: 'حديقة المدرسة',
-      find: 'عصفورة صغيرة وقعت من عشها',
-      lines: [
-        (n) => `${n} كان ماشي في حديقة المدرسة في يوم جميل.`,
-        (n) => `لقى تحت الشجرة عصفورة صغيرة بتلمع ريشها.`,
-        (n) => `رفعها بإيده ورجّعها لعشها فوق الشجرة.`,
-        (n) => `وابتسم وقال: الحكاية الحلوة بتبدأ بخطوة صغيرة!`
-      ],
-      words: [
-        { word: 'بتلمع', meaning: 'نورها بيبان من بعيد', at: 5.6 },
-        { word: 'رجّعها', meaning: 'ودّاها مكانها تاني', at: 9.4 },
-        { word: 'خطوة', meaning: 'أول حاجة بنعملها', at: 12.9 }
-      ]
-    },
-    class: {
-      title: 'الفصل',
-      find: 'قلم صاحبه نساه على المكتب',
-      lines: [
-        (n) => `${n} كان قاعد في الفصل بيذاكر مع أصحابه.`,
-        (n) => `لقى على المكتب قلم جميل منسي ومحدش شايفه.`,
-        (n) => `رفعه بإيده وسأل: مين صاحب القلم ده؟ ورجّعه لصاحبه.`,
-        (n) => `وابتسم وقال: الحكاية الحلوة بتبدأ بخطوة صغيرة!`
-      ],
-      words: [
-        { word: 'منسي', meaning: 'حد سابه ونَسِيَه', at: 5.6 },
-        { word: 'سأل', meaning: 'قال بصوت عالي عشان يعرف', at: 9.4 },
-        { word: 'خطوة', meaning: 'أول حاجة بنعملها', at: 12.9 }
-      ]
-    },
-    home: {
-      title: 'البيت',
-      find: 'قطة صغيرة خايفة تحت الترابيزة',
-      lines: [
-        (n) => `${n} كان قاعد في البيت في يوم هادي.`,
-        (n) => `سمع صوت صغير جوه البيت، صوت قطة بتلمع عينها.`,
-        (n) => `قرّب منها بهدوء وحضنها لحد ما بقت مطمنة.`,
-        (n) => `وابتسم وقال: الحكاية الحلوة بتبدأ بخطوة صغيرة!`
-      ],
-      words: [
-        { word: 'هادي', meaning: 'مفيش صوت ولا دوشة', at: 4.2 },
-        { word: 'بهـدوء', meaning: 'من غير عَجَل ولا خوف', at: 9.4 },
-        { word: 'خطوة', meaning: 'أول حاجة بنعملها', at: 12.9 }
-      ]
-    }
+  const WORDS = {
+    garden: [
+      { word: 'بتلمع', meaning: 'نورها بيبان من بعيد' },
+      { word: 'رجّعها', meaning: 'ودّاها مكانها تاني' },
+      { word: 'خطوة', meaning: 'أول حاجة بنعملها' }
+    ],
+    class: [
+      { word: 'منسي', meaning: 'حد سابه ونَسِيَه' },
+      { word: 'سأل', meaning: 'قال بصوت عالي عشان يعرف' },
+      { word: 'خطوة', meaning: 'أول حاجة بنعملها' }
+    ],
+    home: [
+      { word: 'هادي', meaning: 'مفيش صوت ولا دوشة' },
+      { word: 'بهـدوء', meaning: 'من غير عَجَل ولا خوف' },
+      { word: 'خطوة', meaning: 'أول حاجة بنعملها' }
+    ]
   };
 
-  function buildFilm(sel) {
+  function buildFilm(sel, manifest) {
     const hero = A.CAST[sel.hero] || A.CAST.najm;
     const world = sel.world || 'garden';
     const look = sel.look || 'day';
-    const st = STORIES[world] || STORIES.garden;
-    const D = 15;
-    const lines = [
-      { t: 1.05, dur: 3.45 },
-      { t: 4.7, dur: 3.05 },
-      { t: 7.9, dur: 3.35 },
-      { t: 11.35, dur: 3.0 }
-    ].map((l, i) => ({ ...l, text: st.lines[i](hero.name) }));
-
+    const clips = manifest.clips;
+    const keys = [hero.id + '-' + world + '-1', world + '-2', world + '-3', world + '-4'];
+    let t = 1.05;
+    const lines = keys.map((k, i) => {
+      const c = clips[k];
+      const line = { t, dur: c.dur, text: c.text, key: k, words: c.words || [], file: c.file };
+      t += c.dur + (i < 3 ? 0.34 : 0.45);
+      return line;
+    });
+    const duration = t + 1.35;
+    const chips = WORDS[world] || WORDS.garden;
+    const wordChips = chips.map((w, i) => ({ ...w, at: lines[i + 1].t + 0.35 }));
     return {
-      hero, world, look, duration: D, lines,
-      words: st.words,
-      title: `حكاية ${hero.name}`,
-      place: st.title,
+      hero, world, look, duration, lines, wordChips,
+      title: 'حكاية ' + hero.name,
+      place: (A.WORLDS[world] || A.WORLDS.garden).name,
       sel: { ...sel }
     };
   }
 
   function talkAt(f, t) {
-    for (const l of f.lines) {
-      if (t >= l.t - 0.05 && t <= l.t + l.dur) return true;
-    }
+    for (const l of f.lines) if (t >= l.t - 0.04 && t <= l.t + l.dur) return true;
     return false;
   }
 
   function poseAt(f, t, W, H) {
-    const baseY = H * 0.855;
-    const baseX = W * 0.5;
-    const s = H / 1280 * 1.34;
+    const L = f.lines, E = f.duration;
+    const a0 = L[0].t, a1 = L[1].t, a2 = L[2].t, a3 = L[3].t;
+    const baseY = H * 0.855, baseX = W * 0.5, s = H / 1280 * 1.34;
 
-    // enter from the left with two hops
     const enterK = kf(t, [[0, -300], [0.55, -150], [1.0, 0]]);
     const hop = t < 1.05 ? Math.abs(Math.sin(t * Math.PI * 2.1)) * 46 * (1 - seg(t, 0.85, 1.05)) : 0;
-    const endHop = Math.abs(Math.sin(clamp((t - 11.5) / 0.55, 0, 1) * Math.PI)) * 34;
-
-    // idle sway
+    const endHop = Math.abs(Math.sin(clamp((t - (E - 1.5)) / 0.6, 0, 1) * Math.PI)) * 34;
     const sway = Math.sin(t * 1.5) * 0.035;
     const breathe = Math.sin(t * 1.9) * 0.012;
 
@@ -113,112 +79,88 @@
       x: baseX + enterK, y: baseY, s,
       bob: hop + endHop + Math.sin(t * 1.9) * 3,
       lean: 0, headTilt: 0, headTurn: 0,
-      armL: { a1: -0.07 + sway, a2: 0.16 }, armR: { a1: 0.07 + sway, a2: 0.16 },
-      legL: { a1: 0.06, a2: 0.05 }, legR: { a1: -0.06, a2: 0.05 },
+      armL: { a1: -0.20 + sway, a2: 0.18 }, armR: { a1: 0.20 + sway, a2: 0.18 },
+      legL: { a1: 0.05, a2: 0.05 }, legR: { a1: -0.05, a2: 0.05 },
       mouth: 0, blink: 0, eyeX: 0, eyeY: 0, eyeOpen: 1, brow: 0, squash: breathe
     };
-
-    // legs tuck during hops
     if (hop > 4) { p.legL = { a1: 0.45, a2: 0.7 }; p.legR = { a1: -0.45, a2: 0.7 }; }
 
-    // right arm choreography
-    const r1 = kf(t, [[0.9, 0.07], [1.5, 0.55], [2.3, 0.30], [3.1, 0.62], [4.0, 0.22], [4.5, 0.12]]);
-    const point = seg(t, 4.8, 5.3) * (1 - seg(t, 7.2, 7.7));
-    const hold = seg(t, 8.1, 8.7) * (1 - seg(t, 10.7, 11.2));
-    const cheer = seg(t, 11.5, 12.1) * (1 - seg(t, 13.6, 14.2));
-    const wave = seg(t, 13.9, 14.3);
+    const r1 = kf(t, [[a0 - 0.2, 0.20], [a0 + 0.4, 0.58], [a0 + 1.2, 0.32], [a0 + 2.0, 0.62], [a1 - 0.3, 0.16]]);
+    const point = seg(t, a1 - 0.1, a1 + 0.4) * (1 - seg(t, a2 - 0.5, a2 - 0.1));
+    const hold = seg(t, a2 + 0.1, a2 + 0.7) * (1 - seg(t, a3 - 0.5, a3 - 0.1));
+    const cheer = seg(t, a3 + 0.15, a3 + 0.75) * (1 - seg(t, E - 1.7, E - 1.1));
+    const wave = seg(t, E - 1.5, E - 1.0);
 
-    let a1R = r1;
-    let a2R = 0.16 + Math.sin(t * 3.1) * 0.12;
-    a1R = lerp(a1R, 1.62 + Math.sin(t * 2.4) * 0.10, point);
-    a2R = lerp(a2R, 0.05, point);
-    a1R = lerp(a1R, 0.85, hold);
-    a2R = lerp(a2R, 0.95, hold);
-    a1R = lerp(a1R, 2.75 + Math.sin(t * 8) * 0.18, cheer);
-    a2R = lerp(a2R, 0.12, cheer);
-    a1R = lerp(a1R, 2.45 + Math.sin(t * 12) * 0.35, wave);
-    a2R = lerp(a2R, 0.25, wave);
+    let a1R = r1, a2R = 0.18 + Math.sin(t * 3.1) * 0.12;
+    a1R = lerp(a1R, 1.62 + Math.sin(t * 2.4) * 0.10, point); a2R = lerp(a2R, 0.05, point);
+    a1R = lerp(a1R, 0.85, hold); a2R = lerp(a2R, 0.95, hold);
+    a1R = lerp(a1R, 2.75 + Math.sin(t * 8) * 0.18, cheer); a2R = lerp(a2R, 0.12, cheer);
+    a1R = lerp(a1R, 2.45 + Math.sin(t * 12) * 0.35, wave); a2R = lerp(a2R, 0.25, wave);
     p.armR = { a1: a1R, a2: a2R };
 
-    let a1L = -0.07 - sway;
-    let a2L = 0.16 + Math.sin(t * 2.6 + 1) * 0.10;
-    a1L = lerp(a1L, -0.95, hold * 0.9);
-    a2L = lerp(a2L, 0.85, hold * 0.9);
-    a1L = lerp(a1L, -2.75 + Math.sin(t * 8 + 1) * 0.18, cheer);
-    a2L = lerp(a2L, 0.12, cheer);
+    let a1L = -0.20 - sway, a2L = 0.18 + Math.sin(t * 2.6 + 1) * 0.10;
+    a1L = lerp(a1L, -0.95, hold * 0.9); a2L = lerp(a2L, 0.85, hold * 0.9);
+    a1L = lerp(a1L, -2.75 + Math.sin(t * 8 + 1) * 0.18, cheer); a2L = lerp(a2L, 0.12, cheer);
     a1L = lerp(a1L, -1.9, wave * 0.6);
     p.armL = { a1: a1L, a2: a2L };
 
-    // body language
     p.lean = lerp(0, 7, point) + lerp(0, 4, hold) - lerp(0, 4, cheer);
     p.headTurn = lerp(0, 0.75, point) - lerp(0, 0.2, hold) + Math.sin(t * 1.3) * 0.08;
     p.headTilt = lerp(0, -6, point) + lerp(0, 4, hold) + lerp(0, -3, cheer);
     p.eyeX = lerp(0, 0.7, point);
     p.eyeY = lerp(0, -0.2, point) + lerp(0, 0.4, hold * 0.6);
-    p.eyeOpen = 1 + 0.18 * point + 0.12 * cheer;
+    p.eyeOpen = 1 + 0.16 * point + 0.10 * cheer;
     p.brow = 0.9 * point + 0.5 * cheer;
+    p.mouth = talkAt(f, t) ? 0.32 + 0.55 * Math.abs(Math.sin(t * 12.5)) : 0.06;
 
-    // mouth
-    if (talkAt(f, t)) p.mouth = 0.35 + 0.55 * Math.abs(Math.sin(t * 12.5));
-    else p.mouth = 0.06;
-
-    // blinking
-    const blinks = [1.35, 3.55, 6.15, 8.35, 10.9, 13.4];
+    const blinks = [1.35, a0 + 2.2, a1 + 1.4, a2 + 2.0, a3 + 1.3, E - 2.1];
     let bl = 0;
-    for (const b of blinks) {
-      const d = Math.abs(t - b);
-      if (d < 0.075) bl = Math.max(bl, 1 - d / 0.075);
-    }
+    for (const b of blinks) { const d = Math.abs(t - b); if (d < 0.075) bl = Math.max(bl, 1 - d / 0.075); }
     p.blink = bl;
     return p;
   }
 
-  const SHOTS = [
-    { t0: 0, t1: 2.4, z0: 0.80, z1: 0.92, cx0: 0.46, cx1: 0.50, cy0: 0.57, cy1: 0.55 },
-    { t0: 2.4, t1: 4.7, z0: 0.92, z1: 1.00, cx0: 0.50, cx1: 0.52, cy0: 0.55, cy1: 0.53 },
-    { t0: 4.7, t1: 7.9, z0: 1.00, z1: 1.16, cx0: 0.52, cx1: 0.56, cy0: 0.53, cy1: 0.51 },
-    { t0: 7.9, t1: 11.4, z0: 1.16, z1: 1.24, cx0: 0.56, cx1: 0.51, cy0: 0.51, cy1: 0.50 },
-    { t0: 11.4, t1: 15, z0: 1.24, z1: 0.94, cx0: 0.51, cx1: 0.50, cy0: 0.50, cy1: 0.56 }
-  ];
+  function shotsFor(f) {
+    const L = f.lines, E = f.duration;
+    return [
+      { t0: 0, t1: L[0].t + 0.7, z0: 0.80, z1: 0.92, cx0: 0.46, cx1: 0.50, cy0: 0.57, cy1: 0.55 },
+      { t0: L[0].t + 0.7, t1: L[1].t + 0.5, z0: 0.92, z1: 1.02, cx0: 0.50, cx1: 0.53, cy0: 0.55, cy1: 0.53 },
+      { t0: L[1].t + 0.5, t1: L[2].t + 0.7, z0: 1.02, z1: 1.18, cx0: 0.53, cx1: 0.57, cy0: 0.53, cy1: 0.51 },
+      { t0: L[2].t + 0.7, t1: L[3].t + 0.6, z0: 1.18, z1: 1.24, cx0: 0.57, cx1: 0.51, cy0: 0.51, cy1: 0.50 },
+      { t0: L[3].t + 0.6, t1: E, z0: 1.24, z1: 0.95, cx0: 0.51, cx1: 0.50, cy0: 0.50, cy1: 0.56 }
+    ];
+  }
 
-  function cameraAt(t) {
-    for (let i = 0; i < SHOTS.length; i++) {
-      const s = SHOTS[i];
-      if (t <= s.t1 || i === SHOTS.length - 1) {
+  function cameraAt(f, t) {
+    const sh = f._shots || (f._shots = shotsFor(f));
+    for (let i = 0; i < sh.length; i++) {
+      const s = sh[i];
+      if (t <= s.t1 || i === sh.length - 1) {
         const k = seg(t, s.t0, s.t1);
-        return {
-          z: lerp(s.z0, s.z1, k),
-          cx: lerp(s.cx0, s.cx1, k),
-          cy: lerp(s.cy0, s.cy1, k)
-        };
+        return { z: lerp(s.z0, s.z1, k), cx: lerp(s.cx0, s.cx1, k), cy: lerp(s.cy0, s.cy1, k) };
       }
     }
   }
 
-  function wrap(ctx, text, maxW, font) {
-    ctx.font = font;
-    const words = text.split(/\s+/).filter(Boolean);
-    const rows = [];
-    let cur = [];
-    let curW = 0;
-    for (const w of words) {
-      const ww = ctx.measureText(w).width;
-      const sp = ctx.measureText(' ').width;
-      if (curW + ww + (cur.length ? sp : 0) > maxW && cur.length) {
-        rows.push(cur); cur = [w]; curW = ww;
-      } else { cur.push(w); curW += ww + (cur.length > 1 ? sp : 0); }
+  /* ---------- الكلمات على الشاشة ---------- */
+  function activeWord(line, t) {
+    const words = line.text.split(/\s+/).filter(Boolean);
+    const rel = t - line.t;
+    if (!line.words || !line.words.length || line.words.length !== words.length) {
+      return Math.floor(clamp(rel / line.dur, 0, 0.999) * words.length);
     }
-    if (cur.length) rows.push(cur);
-    return rows;
+    let idx = -1;
+    for (let i = 0; i < line.words.length; i++) {
+      if (line.words[i].t <= rel + 0.06) idx = i;
+    }
+    return Math.max(0, idx);
   }
 
   function drawSubtitle(ctx, f, t, W, H) {
     let line = null;
-    for (const l of f.lines) if (t >= l.t - 0.15 && t <= l.t + l.dur + 0.25) line = l;
+    for (const l of f.lines) if (t >= l.t - 0.12 && t <= l.t + l.dur + 0.22) line = l;
     if (!line) return;
-    const appear = seg(t, line.t - 0.15, line.t + 0.25);
-    const fadeOut = 1 - seg(t, line.t + line.dur + 0.05, line.t + line.dur + 0.28);
-    const alpha = Math.min(appear, fadeOut);
+    const alpha = Math.min(seg(t, line.t - 0.12, line.t + 0.2), 1 - seg(t, line.t + line.dur + 0.02, line.t + line.dur + 0.24));
     if (alpha <= 0.01) return;
 
     const font = '700 34px Cairo, system-ui, sans-serif';
@@ -229,13 +171,7 @@
     ctx.textBaseline = 'middle';
 
     const words = line.text.split(/\s+/).filter(Boolean);
-    const pad = 30;
-    const boxW = W - 52;
-    const boxX = 26;
-    const avail = boxW - pad * 2;
-    const lh = 52;
-
-    // wrap by measuring whole rows (same call the browser uses to draw them)
+    const pad = 30, boxW = W - 52, boxX = 26, avail = boxW - pad * 2, lh = 52;
     const rows = [];
     let cur = [];
     for (let i = 0; i < words.length; i++) {
@@ -248,15 +184,12 @@
     const boxH = rows.length * lh + 40;
     const boxY = H - boxH - 34;
     const right = boxX + boxW - pad;
+    const idx = activeWord(line, t);
 
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = 'rgba(28,24,42,0.66)';
+    ctx.fillStyle = 'rgba(26,22,40,0.70)';
     A.rr(ctx, boxX, boxY, boxW, boxH, 26); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,214,120,0.38)'; ctx.lineWidth = 3; ctx.stroke();
-
-    // which word is being spoken
-    const prog = clamp((t - line.t) / line.dur, 0, 0.999);
-    const idx = Math.floor(prog * words.length);
+    ctx.strokeStyle = 'rgba(255,214,120,0.40)'; ctx.lineWidth = 3; ctx.stroke();
 
     let seen = 0;
     rows.forEach((row, ri) => {
@@ -267,19 +200,17 @@
       ctx.save();
       ctx.translate(right, y);
       ctx.scale(sc, 1);
-      // highlight the active word first
       let acc = 0;
       for (let k = 0; k < row.length; k++) {
         const wWide = ctx.measureText(row.slice(0, k + 1).join(' ')).width;
         if (seen + k === idx) {
-          ctx.fillStyle = 'rgba(255,201,77,0.95)';
+          ctx.fillStyle = 'rgba(255,201,77,0.96)';
           A.rr(ctx, -wWide - 8, -26, wWide - acc + 16, 48, 13); ctx.fill();
         }
         acc = wWide;
       }
       ctx.fillStyle = '#FFFDF6';
       ctx.fillText(rowText, 0, 0);
-      // repaint the active word in dark ink on top of the gold pill
       if (idx >= seen && idx < seen + row.length) {
         const k = idx - seen;
         const wWide = ctx.measureText(row.slice(0, k + 1).join(' ')).width;
@@ -299,18 +230,15 @@
   }
 
   function drawWordChip(ctx, f, t, W, H) {
-    const chip = f.words.find((w) => t >= w.at && t <= w.at + 2.6);
+    const chip = f.wordChips.find((w) => t >= w.at && t <= w.at + 2.7);
     if (!chip) return;
-    const k = seg(t, chip.at, chip.at + 0.3) * (1 - seg(t, chip.at + 2.3, chip.at + 2.6));
+    const k = seg(t, chip.at, chip.at + 0.32) * (1 - seg(t, chip.at + 2.4, chip.at + 2.7));
     if (k <= 0.01) return;
     ctx.save();
     ctx.globalAlpha = k;
     ctx.direction = 'rtl';
     const cw = Math.min(W - 90, 470);
-    const cx = W - 45 - cw / 2;
-    const cy = H * 0.235;
-    ctx.translate(cx, cy);
-    ctx.translate(0, (1 - k) * -18);
+    ctx.translate(W - 45 - cw / 2, H * 0.225 + (1 - k) * -18);
     ctx.fillStyle = 'rgba(255,248,235,0.97)';
     A.rr(ctx, -cw / 2, -62, cw, 124, 26); ctx.fill();
     ctx.strokeStyle = '#FFC94D'; ctx.lineWidth = 5; ctx.stroke();
@@ -328,14 +256,14 @@
   }
 
   function drawTitle(ctx, f, t, W, H) {
-    const k = seg(t, 0.15, 0.6) * (1 - seg(t, 1.9, 2.4));
+    const k = seg(t, 0.15, 0.6) * (1 - seg(t, 1.85, 2.35));
     if (k <= 0.01) return;
     ctx.save();
     ctx.globalAlpha = k;
     ctx.direction = 'rtl';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const y = H * 0.17 - (1 - k) * 14;
-    ctx.fillStyle = 'rgba(255,255,255,0.86)';
+    ctx.fillStyle = 'rgba(255,255,255,0.90)';
     A.rr(ctx, W / 2 - 220, y - 56, 440, 112, 30); ctx.fill();
     ctx.fillStyle = '#2A2036';
     ctx.font = '800 46px Cairo, system-ui, sans-serif';
@@ -347,11 +275,11 @@
   }
 
   function drawEnd(ctx, f, t, W, H) {
-    const k = seg(t, 14.0, 14.5);
+    const k = seg(t, f.duration - 1.25, f.duration - 0.75);
     if (k <= 0.01) return;
     ctx.save();
     ctx.globalAlpha = k * 0.95;
-    ctx.fillStyle = 'rgba(28,24,42,0.78)';
+    ctx.fillStyle = 'rgba(26,22,40,0.80)';
     ctx.fillRect(0, 0, W, H);
     ctx.globalAlpha = k;
     ctx.direction = 'rtl';
@@ -362,46 +290,41 @@
     ctx.fillStyle = '#FFC94D';
     ctx.font = '600 30px Cairo, system-ui, sans-serif';
     ctx.fillText(f.title + ' — ' + f.place, W / 2, H * 0.50);
-    ctx.fillStyle = 'rgba(255,243,214,0.75)';
+    ctx.fillStyle = 'rgba(255,243,214,0.78)';
     ctx.font = '600 24px Cairo, system-ui, sans-serif';
     ctx.fillText('© جمال أيمن', W / 2, H * 0.60);
     ctx.restore();
   }
 
   function drawFx(ctx, f, t, W, H, pose) {
-    // sparkle where the character points
-    const sp = seg(t, 4.9, 5.4) * (1 - seg(t, 7.4, 7.9));
+    const L = f.lines, E = f.duration;
+    const sp = seg(t, L[1].t - 0.1, L[1].t + 0.4) * (1 - seg(t, L[2].t - 0.5, L[2].t - 0.1));
     if (sp > 0.01) {
       const cx = pose.x + 150, cy = pose.y - 150;
       for (let i = 0; i < 3; i++) {
         const a = t * 3 + i * 2.1;
-        const r = 26 + Math.sin(a) * 10;
-        A.sparkle(ctx, cx + Math.cos(a) * 40, cy + Math.sin(a * 1.3) * 30, r, sp * (0.55 + 0.45 * Math.sin(a * 2)));
+        A.sparkle(ctx, cx + Math.cos(a) * 40, cy + Math.sin(a * 1.3) * 30, 26 + Math.sin(a) * 10, sp * (0.55 + 0.45 * Math.sin(a * 2)));
       }
     }
-    // "!" bubble
-    const b = seg(t, 5.0, 5.3) * (1 - seg(t, 6.6, 6.9));
-    if (b > 0.01) {
-      A.bubble(ctx, pose.x + 120, pose.y - 400, 0.9 + 0.06 * Math.sin(t * 6), '!', b);
-    }
-    // heart-ish sparkles on the hold
-    const hh = seg(t, 8.4, 8.9) * (1 - seg(t, 10.6, 11.1));
+    const b = seg(t, L[1].t, L[1].t + 0.3) * (1 - seg(t, L[1].t + 1.7, L[1].t + 2.0));
+    if (b > 0.01) A.bubble(ctx, pose.x + 120, pose.y - 410, 0.9 + 0.06 * Math.sin(t * 6), '!', b);
+
+    const hh = seg(t, L[2].t + 0.5, L[2].t + 1.0) * (1 - seg(t, L[3].t - 0.7, L[3].t - 0.2));
     if (hh > 0.01) {
       for (let i = 0; i < 4; i++) {
         const a = t * 1.7 + i * 1.6;
-        A.sparkle(ctx, pose.x + 96 + Math.cos(a) * 46, pose.y - 380 + Math.sin(a * 1.4) * 34, 16 + Math.sin(a) * 5, hh * 0.8);
+        A.sparkle(ctx, pose.x + 96 + Math.cos(a) * 46, pose.y - 390 + Math.sin(a * 1.4) * 34, 16 + Math.sin(a) * 5, hh * 0.8);
       }
     }
-    // confetti on the cheer
-    const ch = seg(t, 11.6, 11.9) * (1 - seg(t, 14.0, 14.4));
+    const ch = seg(t, L[3].t + 0.2, L[3].t + 0.5) * (1 - seg(t, E - 1.4, E - 1.0));
     if (ch > 0.01) {
       const cols = ['#FFC94D', '#EF6F8B', '#4C7DF0', '#35C2B0', '#C79BFF'];
-      for (let i = 0; i < 22; i++) {
-        const st = 11.6 + (i % 7) * 0.12;
-        const life = clamp((t - st) / 2.6, 0, 1);
+      for (let i = 0; i < 24; i++) {
+        const st = L[3].t + 0.2 + (i % 7) * 0.12;
+        const life = clamp((t - st) / 2.8, 0, 1);
         if (life <= 0 || life >= 1) continue;
         const px = (i * 97) % W;
-        const py = -40 + life * (H * 0.9) + Math.sin(t * 2 + i) * 16;
+        const py = -40 + life * (H * 0.92) + Math.sin(t * 2 + i) * 16;
         ctx.save();
         ctx.globalAlpha = (1 - life) * ch;
         ctx.translate(px + Math.sin(t * 1.4 + i) * 26, py);
@@ -414,9 +337,9 @@
   }
 
   function render(ctx, f, t, W, H) {
-    const cam = cameraAt(t);
+    const cam = cameraAt(f, t);
     ctx.save();
-    ctx.fillStyle = '#000';
+    ctx.fillStyle = '#0B0A12';
     ctx.fillRect(0, 0, W, H);
     ctx.save();
     ctx.translate(W / 2, H / 2);
@@ -428,10 +351,9 @@
     drawFx(ctx, f, t, W, H, pose);
     ctx.restore();
 
-    // vignette
-    const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.75);
+    const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.34, W / 2, H / 2, H * 0.76);
     vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(20,16,30,0.28)');
+    vg.addColorStop(1, 'rgba(18,14,28,0.30)');
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, W, H);
 
@@ -442,5 +364,5 @@
     ctx.restore();
   }
 
-  window.HKFilm = { buildFilm, render, poseAt, STORIES };
+  window.HKFilm = { buildFilm, render, poseAt, WORDS };
 })();
