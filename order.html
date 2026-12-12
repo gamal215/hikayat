@@ -100,6 +100,7 @@
 </div>
 
 <script src="js/premium.js"></script>
+<script src="js/prompts.js"></script>
 <script>
 (function () {
   var P = window.HKP;
@@ -158,6 +159,31 @@
         : 'Preview only: approving here makes a plan, not a film, and spends nothing.');
   }
 
+
+  var TEMPLATE_ORDER = ['waiting', 'discovery', 'discovery', 'discovery', 'meeting', 'meeting', 'ending', 'ending', 'ending', 'ending'];
+
+  function promptsBlock(plan) {
+    if (!window.HKPROMPT) return '';
+    var who = P.heroById(state.hero), w = P.worldById(state.world), m = P.moodById(state.mood);
+    var rows = plan.map(function (s, i) {
+      var tid = TEMPLATE_ORDER[Math.min(i, TEMPLATE_ORDER.length - 1)];
+      var t = HKPROMPT.tpl(tid);
+      var txt = HKPROMPT.buildPrompt(tid, {
+        character: who.look,
+        location: w.look,
+        light: m.look,
+        seconds: Math.min(8, s.sec),
+        beat: s.d.toLowerCase()
+      });
+      return '<details style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:700;font-size:14px">Shot ' + s.n +
+        ' · ' + t.en + '</summary><pre style="white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;background:#FFFDF6;border:1px solid rgba(42,32,54,.14);border-radius:12px;padding:12px;margin:8px 0 0">' +
+        txt.replace(/</g, '&lt;') + '</pre></details>';
+    }).join('');
+    return '<div class="step"><h3><span class="num">✎</span> The prompt for each shot</h3>' +
+      '<p style="margin:0 0 10px;color:var(--ink2);font-size:14px">Every shot is generated on its own, from a template built on the reference scene: one shot per generation, one feeling per line, and the same seven control rules every time. Open a shot to read the exact text.</p>' +
+      '<div>' + rows + '</div></div>';
+  }
+
   function run() {
     state.running = true;
     renderSummary();
@@ -202,6 +228,7 @@
             }).join('') +
           '</div>' +
         '</div>' +
+        promptsBlock(plan) +
         '<div class="step">' +
           '<h3><span class="num">✦</span> What happens next</h3>' +
           '<p style="margin:0 0 10px;color:var(--ink2);font-size:14px">On the live version: the shots are made, the narration and the on-screen words are added, and you get a message with the film. If any shot fails, it is retried once, and if the film still cannot finish, the credits return to your account on their own.</p>' +
