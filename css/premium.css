@@ -253,3 +253,13 @@ body.pn-body {
   font-size: 13px; color: var(--ink2);
 }
 .pn-foot a { color: var(--ink2); }
+
+/* ---------- reference preview videos ---------- */
+.preview-video {
+  display: block; width: 100%; height: auto; border-radius: 14px;
+  border: 2px solid rgba(42, 32, 54, 0.16); background: #17121F;
+  aspect-ratio: 9 / 16; object-fit: cover;
+}
+@media (max-width: 720px) {
+  .preview-video { max-height: 62vh; }
+}
