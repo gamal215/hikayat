@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Credits and packages — Hekayti Premium</title>
+<meta name="description" content="Hekayti Premium credits: what one credit buys, how many films each package covers, and what every package includes.">
+<meta name="theme-color" content="#FFF7E8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFC94D'/%3E%3Cpath d='M32 12l5.6 11.4 12.6 1.8-9.1 8.9 2.2 12.5L32 40.7l-11.3 5.9 2.2-12.5-9.1-8.9 12.6-1.8z' fill='%232A2036'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/premium.css">
+</head>
+<body class="pn-body">
+<div class="page pn">
+
+  <div class="pn-top">
+    <a class="pn-brand" href="index.html">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l7.6 15.5 17.1 2.5-12.4 12 2.9 17-15.2-8-15.2 8 2.9-17L6.3 24l17.1-2.5z"/></svg>
+      <b>Hekayti</b>
+    </a>
+    <nav class="pn-nav">
+      <a href="index.html">Free stories</a>
+      <a href="premium.html">Premium</a>
+      <a href="packages.html" class="on">Packages</a>
+      <a href="order.html">Start an order</a>
+      <span class="pn-tag">For grown-ups</span>
+    </nav>
+  </div>
+
+  <div class="banner">
+    <span class="bi">i</span>
+    <div><b>Preview only.</b> No payment is taken and no account is created. These prices are a proposal for sign-off, and the order screen runs without charging anything.</div>
+  </div>
+
+  <header class="pn-hero">
+    <h1>Credits, and what they buy.</h1>
+    <p>One credit is five seconds of finished film. A 30 second film costs 6 credits, a 45 second film costs 9, and a 60 second film costs 12. You see the number before you approve anything, and unused credits stay in your account for twelve months.</p>
+    <div class="pn-actions">
+      <a class="btn-p" href="order.html">Start an order</a>
+      <a class="btn-p ghost" href="premium.html">What premium is</a>
+    </div>
+  </header>
+
+  <section class="pn-sec">
+    <h2>Packages</h2>
+    <p class="sub">Every package is a one-off purchase, not a subscription. There is nothing to cancel.</p>
+    <div class="grid3" id="packs"></div>
+    <p class="perfilm" id="packsNote"></p>
+  </section>
+
+  <section class="pn-sec">
+    <h2>Every package includes</h2>
+    <div class="grid2">
+      <div class="card soft">
+        <ul>
+          <li><b>Cinematic shots</b> at 720p, vertical 9:16, ready for a phone</li>
+          <li><b>Warm narration</b> in English, in a calm storyteller's voice</li>
+          <li><b>Words on screen</b>, one line at a time, for early readers</li>
+          <li><b>The film file</b> you keep, plus a private link to share</li>
+        </ul>
+      </div>
+      <div class="card soft">
+        <ul>
+          <li><b>One free re-cut</b> per film: same shots, new edit or new narration</li>
+          <li><b>Your shot plan</b> in plain words before anything is made</li>
+          <li><b>No child photos or voices</b>, ever, on any package</li>
+          <li><b>Credits refunded</b> automatically if a film fails to finish</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="pn-sec">
+    <h2>Questions parents ask</h2>
+    <div class="grid2">
+      <div class="card soft">
+        <h3>What if the film is not right?</h3>
+        <p>One re-cut is free on every film, because the shots are already made. If the shots themselves are wrong, the film is re-made and those credits come back to you.</p>
+      </div>
+      <div class="card soft">
+        <h3>How long does it take?</h3>
+        <p>The plan is minutes, not days: you approve the brief, the shots are made, then the narration and the words are added. You get a message when the film is ready.</p>
+      </div>
+      <div class="card soft">
+        <h3>Can my child order?</h3>
+        <p>No. The premium side asks for a parent or guardian before an order can start. The free side has no account, no payment and nothing to buy.</p>
+      </div>
+      <div class="card soft">
+        <h3>What about the free stories?</h3>
+        <p>They stay free, in both languages, with no account. Premium does not replace them and nothing on the free side is being locked away.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pn-foot">
+    <span>© Gamal Ayman</span>
+    <span>Hekayti · packages preview</span>
+  </footer>
+</div>
+
+<script src="js/premium.js"></script>
+<script>
+(function () {
+  var P = window.HKP, host = document.getElementById('packs');
+  var html = P.PACKS.map(function (p) {
+    var films = P.filmsIn(p);
+    return '<div class="pack' + (p.best ? ' best' : '') + '">' +
+      (p.best ? '<span class="ribbon">Most picked</span>' : '') +
+      '<h3>' + p.name + '</h3>' +
+      '<div class="price">' + P.money(p.usd) + ' <small>once</small></div>' +
+      '<div class="credits">' + p.credits + ' credits</div>' +
+      '<p class="films">Covers up to ' + films + (films === 1 ? ' standard film' : ' standard films') + ', or ' + (p.credits * P.SEC_PER_CREDIT) + ' seconds of film in any mix.</p>' +
+      '<ul>' +
+        '<li>' + p.note + '</li>' +
+        '<li>' + P.money(p.usd / p.credits) + ' per credit</li>' +
+        '<li>Credits last 12 months</li>' +
+        '<li>One free re-cut per film</li>' +
+      '</ul>' +
+      '<a class="btn-p' + (p.best ? '' : ' ghost') + '" href="order.html?pack=' + p.id + '">Choose ' + p.name + '</a>' +
+      '<div class="perfilm">' + P.perFilm(p) + '</div>' +
+      '</div>';
+  }).join('');
+  host.innerHTML = html;
+  var best = P.PACKS.filter(function (p) { return p.best; })[0] || P.PACKS[0];
+  document.getElementById('packsNote').textContent =
+    'The cheapest way to try it is ' + P.PACKS[0].name + ' at ' + P.money(P.PACKS[0].usd) + '. The best value for a family is ' +
+    best.name + ' at ' + P.money(best.usd) + ', which works out at ' + P.perFilm(best) + '.';
+})();
+</script>
+</body>
+</html>

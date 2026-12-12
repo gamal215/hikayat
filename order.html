@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Start an order — Hekayti Premium</title>
+<meta name="description" content="Choose the story, see the credits it costs, approve the brief. The order screen for Hekayti Premium.">
+<meta name="theme-color" content="#FFF7E8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFC94D'/%3E%3Cpath d='M32 12l5.6 11.4 12.6 1.8-9.1 8.9 2.2 12.5L32 40.7l-11.3 5.9 2.2-12.5-9.1-8.9 12.6-1.8z' fill='%232A2036'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/premium.css">
+</head>
+<body class="pn-body">
+<div class="page pn">
+
+  <div class="pn-top">
+    <a class="pn-brand" href="index.html">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l7.6 15.5 17.1 2.5-12.4 12 2.9 17-15.2-8-15.2 8 2.9-17L6.3 24l17.1-2.5z"/></svg>
+      <b>Hekayti</b>
+    </a>
+    <nav class="pn-nav">
+      <a href="index.html">Free stories</a>
+      <a href="premium.html">Premium</a>
+      <a href="packages.html">Packages</a>
+      <a href="order.html" class="on">Start an order</a>
+      <span class="pn-tag">For grown-ups</span>
+    </nav>
+  </div>
+
+  <div class="banner">
+    <span class="bi">i</span>
+    <div><b>Preview only.</b> Nothing is charged, no account is made, and no film is generated from this screen yet. It shows exactly what an order will look like, and what it will cost in credits.</div>
+  </div>
+
+  <header class="pn-hero">
+    <h1>Build the brief.</h1>
+    <p>Four choices and a first name, if you want one. The credits are shown the whole time, so nothing is a surprise at the end.</p>
+  </header>
+
+  <div class="order-wrap">
+    <div>
+      <div class="gate" style="margin-bottom:12px">
+        <label for="grownup">
+          <input type="checkbox" id="grownup">
+          <span><b>I am a parent or guardian.</b> The premium side is for grown-ups. Children use the free stories, which need no account.</span>
+        </label>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">1</span> Who is the story about?</h3>
+        <div class="opts" id="heroOpts"></div>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">2</span> Where does it happen?</h3>
+        <div class="opts" id="worldOpts"></div>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">3</span> How does the light look?</h3>
+        <div class="opts" id="moodOpts"></div>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">4</span> How long should the film be?</h3>
+        <div class="opts" id="lenOpts"></div>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">5</span> A first name for the hero (optional)</h3>
+        <div class="namefield">
+          <label for="childName">First name only. No surname, no age, no photo, no voice.</label>
+          <input id="childName" type="text" maxlength="18" placeholder="Leave empty to keep it nameless" autocomplete="off">
+        </div>
+      </div>
+
+      <div id="result"></div>
+    </div>
+
+    <aside class="summary" id="summary">
+      <h3>This order</h3>
+      <div class="row"><span>Story</span><b id="sumWho">A curious boy</b></div>
+      <div class="row"><span>Place</span><b id="sumWhere">A school garden</b></div>
+      <div class="row"><span>Light</span><b id="sumMood">Sunny morning</b></div>
+      <div class="row"><span>Length</span><b id="sumLen">45 seconds · 8 shots</b></div>
+      <div class="total"><span>Costs</span><b id="sumCredits">9 credits</b></div>
+      <div class="row"><span>Your package</span><b id="sumPack">Taster · 10 credits</b></div>
+      <button class="btn-p" id="goBtn" disabled>Approve and make the film</button>
+      <p class="fine2" id="fine">Preview only: approving here makes a plan, not a film, and spends nothing.</p>
+    </aside>
+  </div>
+
+  <footer class="pn-foot">
+    <span>© Gamal Ayman</span>
+    <span>Hekayti · order screen preview</span>
+  </footer>
+</div>
+
+<script src="js/premium.js"></script>
+<script>
+(function () {
+  var P = window.HKP;
+  var qs = new URLSearchParams(location.search);
+  var state = {
+    hero: P.HEROES[0].id,
+    world: P.WORLDS[0].id,
+    mood: P.MOODS[0].id,
+    length: 'standard',
+    name: '',
+    pack: qs.get('pack') || 'taster',
+    grownup: false,
+    running: false
+  };
+
+  function optButton(group, item, sub) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt' + (state[group] === item.id ? ' on' : '');
+    b.dataset.id = item.id;
+    b.innerHTML = item.name + (sub ? '<small>' + sub + '</small>' : '');
+    return b;
+  }
+
+  function renderOpts() {
+    var h = document.getElementById('heroOpts'); h.innerHTML = '';
+    P.HEROES.forEach(function (it) { h.appendChild(optButton('hero', it, it.look.split(',').slice(0, 2).join(','))); });
+    var w = document.getElementById('worldOpts'); w.innerHTML = '';
+    P.WORLDS.forEach(function (it) { w.appendChild(optButton('world', it, '')); });
+    var m = document.getElementById('moodOpts'); m.innerHTML = '';
+    P.MOODS.forEach(function (it) { m.appendChild(optButton('mood', it, '')); });
+    var l = document.getElementById('lenOpts'); l.innerHTML = '';
+    P.LENGTHS.forEach(function (it) {
+      var b = optButton('length', it, it.blurb + ' · ' + P.creditsFor(it.sec) + ' credits');
+      l.appendChild(b);
+    });
+  }
+
+  function credits() { return P.creditsFor(P.lengthById(state.length).sec); }
+
+  function renderSummary() {
+    var len = P.lengthById(state.length), pack = P.packById(state.pack), need = credits();
+    document.getElementById('sumWho').textContent = P.heroById(state.hero).name;
+    document.getElementById('sumWhere').textContent = P.worldById(state.world).name;
+    document.getElementById('sumMood').textContent = P.moodById(state.mood).name;
+    document.getElementById('sumLen').textContent = len.sec + ' seconds · ' + len.shots + ' shots';
+    document.getElementById('sumCredits').textContent = need + ' credits';
+    document.getElementById('sumPack').textContent = pack.name + ' · ' + pack.credits + ' credits';
+    var btn = document.getElementById('goBtn');
+    var enough = pack.credits >= need;
+    btn.disabled = !state.grownup || state.running || !enough;
+    document.getElementById('fine').textContent = !state.grownup
+      ? 'Tick the box above to continue.'
+      : (!enough
+        ? 'This film needs ' + need + ' credits and ' + pack.name + ' has ' + pack.credits + '. Pick a longer package on the packages page.'
+        : 'Preview only: approving here makes a plan, not a film, and spends nothing.');
+  }
+
+  function run() {
+    state.running = true;
+    renderSummary();
+    var result = document.getElementById('result');
+    var plan = P.shotPlan(state);
+    result.innerHTML =
+      '<div class="step"><h3><span class="num">✓</span> Approved. Building the plan.</h3>' +
+      '<div class="stages" id="stages">' +
+      P.STAGES.map(function (s, i) { return '<div class="stage" data-i="' + i + '"><span class="dot2"></span><span>' + s + '</span></div>'; }).join('') +
+      '</div></div>';
+
+    var i = 0;
+    var stages = result.querySelectorAll('.stage');
+    function tick() {
+      if (i > 0) { stages[i - 1].classList.remove('now'); stages[i - 1].classList.add('done'); stages[i - 1].querySelector('.dot2').textContent = '✓'; }
+      if (i >= stages.length) { finish(); return; }
+      stages[i].classList.add('now');
+      i++;
+      setTimeout(tick, 700 + Math.random() * 500);
+    }
+    tick();
+
+    function finish() {
+      state.running = false;
+      var spec = P.filmSpec(state);
+      result.innerHTML =
+        '<div class="step">' +
+          '<h3><span class="num">✓</span> The brief is ready</h3>' +
+          '<p style="margin:0 0 12px;color:var(--ink2);font-size:14px">This is what would be sent to the studio. On the live version, the film arrives after this step and the credits are taken then, not now.</p>' +
+          '<div class="grid2" style="gap:10px">' +
+            spec.map(function (row) {
+              return '<div class="card soft" style="padding:12px 14px"><div class="kicker">' + row[0] + '</div><p style="margin:0;font-size:14px;color:var(--ink)">' + row[1] + '</p></div>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        '<div class="step">' +
+          '<h3><span class="num">' + plan.length + '</span> The shot plan</h3>' +
+          '<p style="margin:0 0 10px;color:var(--ink2);font-size:14px">One feeling per shot, a fixed number of things in frame, and no speech at any point. This is the plan you approve before anything is made.</p>' +
+          '<div class="shotlist">' +
+            plan.map(function (s) {
+              return '<div class="shot"><span class="n2">' + s.n + '</span><div><div class="t">' + s.t + ' <span style="font-weight:600;color:var(--ink2);font-size:12px">· ' + s.sec + 's</span></div><div class="d">' + s.d + '</div></div></div>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        '<div class="step">' +
+          '<h3><span class="num">✦</span> What happens next</h3>' +
+          '<p style="margin:0 0 10px;color:var(--ink2);font-size:14px">On the live version: the shots are made, the narration and the on-screen words are added, and you get a message with the film. If any shot fails, it is retried once, and if the film still cannot finish, the credits return to your account on their own.</p>' +
+          '<p style="margin:0"><span class="pill wait">Preview</span> <span style="font-size:14px;color:var(--ink2)">No credits were spent and no film was generated.</span></p>' +
+        '</div>';
+      result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.opt');
+    if (!b) return;
+    var group = b.parentElement.id.replace('Opts', '');
+    if (group === 'len') group = 'length';
+    state[group] = b.dataset.id;
+    b.parentElement.querySelectorAll('.opt').forEach(function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    renderSummary();
+  });
+
+  document.getElementById('grownup').addEventListener('change', function (e) {
+    state.grownup = e.target.checked;
+    renderSummary();
+  });
+
+  document.getElementById('childName').addEventListener('input', function (e) {
+    state.name = e.target.value.trim();
+  });
+
+  document.getElementById('goBtn').addEventListener('click', function () {
+    if (state.running) return;
+    run();
+  });
+
+  renderOpts();
+  renderSummary();
+})();
+</script>
+</body>
+</html>

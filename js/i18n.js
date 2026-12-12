@@ -24,7 +24,13 @@ window.HKI18N = {
     noRec: 'المتصفح ده مش بيسجل فيديو. جرّب من كروم على الكمبيوتر أو الموبايل.',
     filmTitle: (h, p) => 'حكاية ' + h + ' — ' + p,
     langBtn: 'English',
-    n1: '١', n2: '٢', n3: '٣'
+    n1: '١', n2: '٢', n3: '٣',
+    freeK: 'مجاني', freeT: 'حكاية على الصفحة',
+    freeB: 'اختار بطل ومكان وشكل، وفيلم قصير بيتعمل على جهازك في دقيقة. من غير حساب ومن غير دفع.',
+    freeNow: 'إنت هنا',
+    premK: 'مدفوع', premT: 'فيلم بمستوى السينما',
+    premB: 'فيلم ٣٠–٦٠ ثانية بإضاءة سينمائية وراوي دافي، بيتعمل لك بالطلب.',
+    premCta: 'شوف الباقات (بالإنجليزي) ←'
   },
   en: {
     dir: 'ltr',
@@ -50,7 +56,13 @@ window.HKI18N = {
     noRec: 'This browser cannot record video. Try Chrome on a computer or an Android phone.',
     filmTitle: (h, p) => h + ' — ' + p,
     langBtn: 'العربية',
-    n1: '1', n2: '2', n3: '3'
+    n1: '1', n2: '2', n3: '3',
+    freeK: 'Free', freeT: 'A story on the page',
+    freeB: 'Pick a hero, a place and a mood, and a short film is made on your device in a minute. No account, no payment.',
+    freeNow: 'You are here',
+    premK: 'Premium', premT: 'A film made for you',
+    premB: 'A 30 to 60 second film with cinematic light and a warm narrator, made to order.',
+    premCta: 'See the packages →'
   }
 };
 

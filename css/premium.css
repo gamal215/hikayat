@@ -1,0 +1,255 @@
+/* حكايتي — premium pages (English, grown-ups) */
+
+body.pn-body {
+  background:
+    radial-gradient(900px 520px at 88% -10%, rgba(255, 201, 77, 0.30), rgba(255, 201, 77, 0) 70%),
+    radial-gradient(700px 480px at 4% 2%, rgba(76, 125, 240, 0.14), rgba(76, 125, 240, 0) 70%),
+    var(--cream);
+}
+
+.pn { max-width: 980px; }
+
+/* ---------- top bar ---------- */
+.pn-top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  padding: 4px 0 14px;
+}
+.pn-brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #fff; border: 3px solid var(--ink); border-radius: 999px;
+  padding: 5px 14px 5px 10px; box-shadow: 0 5px 0 rgba(42, 32, 54, 0.16);
+  text-decoration: none; color: var(--ink);
+}
+.pn-brand svg { width: 24px; height: 24px; fill: var(--gold-d); }
+.pn-brand b {
+  font-family: "Baloo Bhaijaan 2", Cairo, system-ui, sans-serif;
+  font-size: 22px; line-height: 1; font-weight: 800;
+}
+.pn-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pn-nav a {
+  text-decoration: none; color: var(--ink); font-weight: 700; font-size: 14px;
+  border: 2px solid rgba(42, 32, 54, 0.20); background: rgba(255, 255, 255, 0.7);
+  border-radius: 999px; padding: 6px 13px;
+}
+.pn-nav a:hover { border-color: var(--ink); }
+.pn-nav a.on { background: var(--ink); color: #FFF6DA; border-color: var(--ink); }
+.pn-tag {
+  font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+  background: #FFE9A8; border: 2px solid var(--gold-d); color: #6E430A;
+  border-radius: 999px; padding: 4px 10px;
+}
+
+/* ---------- banner ---------- */
+.banner {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: #FFF3D6; border: 2px dashed var(--gold-d); border-radius: 16px;
+  padding: 12px 14px; margin: 0 0 18px; font-size: 14px; color: #6E430A; line-height: 1.5;
+}
+.banner b { color: #54330A; }
+.banner .bi {
+  flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--gold-d);
+  color: #fff; font-weight: 800; font-size: 14px; display: inline-flex; align-items: center;
+  justify-content: center; font-style: normal; margin-top: 1px;
+}
+@media (max-width: 640px) {
+  .compare th, .compare td { padding: 10px 8px; font-size: 13.5px; }
+  .compare thead th { font-size: 12.5px; }
+  .compare tbody th { width: 30%; }
+}
+
+/* ---------- hero ---------- */
+.pn-hero { padding: 10px 0 6px; }
+.pn-hero h1 {
+  font-family: "Baloo Bhaijaan 2", Cairo, system-ui, sans-serif;
+  font-size: clamp(28px, 5.4vw, 46px); line-height: 1.15; margin: 8px 0 10px;
+  font-weight: 800; max-width: 22ch;
+}
+.pn-hero p { margin: 0; max-width: 56ch; color: var(--ink2); font-size: 17px; line-height: 1.6; }
+.pn-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 4px; }
+
+.btn-p {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: "Baloo Bhaijaan 2", Cairo, system-ui, sans-serif;
+  font-weight: 800; font-size: 17px; text-decoration: none;
+  border-radius: 14px; padding: 13px 20px; cursor: pointer;
+  border: 3px solid var(--ink); background: var(--gold); color: var(--ink);
+  box-shadow: 0 5px 0 rgba(42, 32, 54, 0.22);
+}
+.btn-p:active { transform: translateY(2px); box-shadow: 0 3px 0 rgba(42, 32, 54, 0.22); }
+.btn-p.ghost { background: #fff; }
+.btn-p.ink { background: var(--ink); color: #FFF3D6; }
+.btn-p[disabled] { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+/* ---------- cards / grids ---------- */
+.pn-sec { margin: 34px 0 0; }
+.pn-sec > h2 {
+  font-family: "Baloo Bhaijaan 2", Cairo, system-ui, sans-serif;
+  font-size: clamp(22px, 3.6vw, 30px); margin: 0 0 6px; font-weight: 800;
+}
+.pn-sec > p.sub { margin: 0 0 16px; color: var(--ink2); font-size: 15px; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 720px) {
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: #fff; border: 3px solid var(--ink); border-radius: 20px;
+  padding: 18px 18px 20px; box-shadow: 0 6px 0 rgba(42, 32, 54, 0.14);
+}
+.card.soft { border-width: 2px; border-color: rgba(42, 32, 54, 0.16); box-shadow: none; }
+.card h3 {
+  font-family: "Baloo Bhaijaan 2", Cairo, system-ui, sans-serif;
+  font-size: 21px; margin: 0 0 6px; font-weight: 800;
+}
+.card p { margin: 0 0 10px; color: var(--ink2); font-size: 15px; line-height: 1.6; }
+.card ul { margin: 0; padding-left: 18px; color: var(--ink2); font-size: 15px; line-height: 1.7; }
+.card li b, .card p b { color: var(--ink); }
+.card .kicker {
+  font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--gold-d); margin-bottom: 6px;
+}
+
+/* ---------- compare table ---------- */
+.compare { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
+.compare th, .compare td { padding: 12px 12px; text-align: left; vertical-align: top; }
+.compare thead th {
+  font-family: "Baloo Bhaijaan 2", Cairo, system-ui, sans-serif;
+  font-size: 15px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink2);
+  border-bottom: 2px solid rgba(42, 32, 54, 0.16);
+}
+.compare tbody th { font-weight: 700; color: var(--ink); width: 34%; }
+.compare tbody td { color: var(--ink2); border-bottom: 1px solid rgba(42, 32, 54, 0.10); }
+.compare td.paid { color: var(--ink); font-weight: 600; }
+.compare tr:last-child th, .compare tr:last-child td { border-bottom: none; }
+.tbl-wrap { background: #fff; border: 3px solid var(--ink); border-radius: 20px; overflow: hidden; box-shadow: 0 6px 0 rgba(42, 32, 54, 0.14); }
+
+/* ---------- packs ---------- */
+.pack {
+  position: relative; display: flex; flex-direction: column;
+  background: #fff; border: 3px solid var(--ink); border-radius: 20px;
+  padding: 20px 18px; box-shadow: 0 6px 0 rgba(42, 32, 54, 0.14);
+}
+.pack.best { background: #FFFCF2; border-color: var(--gold-d); box-shadow: 0 6px 0 rgba(233, 168, 31, 0.35); }
+.pack .ribbon {
+  position: absolute; top: -13px; left: 18px;
+  background: var(--gold); border: 2px solid var(--ink); border-radius: 999px;
+  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 4px 10px; color: var(--ink);
+}
+.pack h3 {
+  font-family: "Baloo Bhaijaan 2", Cairo, system-ui, sans-serif;
+  font-size: 20px; margin: 4px 0 2px; font-weight: 800;
+}
+.pack .price {
+  font-family: "Baloo Bhaijaan 2", Cairo, system-ui, sans-serif;
+  font-size: 40px; font-weight: 800; line-height: 1; margin: 6px 0 2px;
+}
+.pack .price small { font-size: 15px; font-weight: 700; color: var(--ink2); }
+.pack .credits { font-size: 15px; font-weight: 700; color: var(--ink); margin: 6px 0 2px; }
+.pack .films { font-size: 14px; color: var(--ink2); margin: 0 0 12px; }
+.pack ul { list-style: none; margin: 0 0 16px; padding: 0; font-size: 14px; color: var(--ink2); line-height: 1.9; }
+.pack ul li::before { content: "✓"; color: var(--teal); font-weight: 800; margin-right: 7px; }
+.pack .btn-p { margin-top: auto; font-size: 15px; padding: 11px 16px; }
+.perfilm { font-size: 13px; color: var(--ink2); margin-top: 8px; text-align: center; }
+
+/* ---------- order page ---------- */
+.order-wrap { display: grid; grid-template-columns: 1fr 320px; gap: 18px; align-items: start; }
+@media (max-width: 860px) { .order-wrap { grid-template-columns: 1fr; } }
+
+.gate {
+  background: #fff; border: 3px solid var(--ink); border-radius: 20px; padding: 18px;
+  box-shadow: 0 6px 0 rgba(42, 32, 54, 0.14);
+}
+.gate label { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.6; color: var(--ink); }
+.gate input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--teal); flex: none; }
+
+.step { background: #fff; border: 2px solid rgba(42, 32, 54, 0.16); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+.step > h3 {
+  font-family: "Baloo Bhaijaan 2", Cairo, system-ui, sans-serif;
+  font-size: 17px; margin: 0 0 10px; font-weight: 800; display: flex; gap: 8px; align-items: center;
+}
+.step > h3 .num {
+  width: 26px; height: 26px; border-radius: 50%; background: var(--gold); border: 2px solid var(--ink);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 14px; flex: none;
+}
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt {
+  border: 2px solid rgba(42, 32, 54, 0.20); background: #FFFDF6; border-radius: 14px;
+  padding: 9px 13px; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer;
+  font-family: inherit; text-align: left; line-height: 1.35;
+}
+.opt small { display: block; font-weight: 600; color: var(--ink2); font-size: 12px; }
+.opt.on { border-color: var(--ink); background: var(--gold); box-shadow: 0 3px 0 rgba(42, 32, 54, 0.20); }
+.opt:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.namefield { margin-top: 10px; }
+.namefield label { font-size: 13px; font-weight: 700; color: var(--ink2); display: block; margin-bottom: 5px; }
+.namefield input {
+  width: 100%; border: 2px solid rgba(42, 32, 54, 0.22); border-radius: 12px;
+  padding: 10px 12px; font-family: inherit; font-size: 15px; color: var(--ink); background: #FFFDF6;
+}
+.namefield input:focus { outline: 2px solid var(--gold-d); outline-offset: 1px; }
+
+.summary {
+  position: sticky; top: 12px;
+  background: var(--ink); color: #FFF3D6; border-radius: 20px; padding: 18px;
+  box-shadow: 0 6px 0 rgba(42, 32, 54, 0.28);
+}
+.summary h3 {
+  font-family: "Baloo Bhaijaan 2", Cairo, system-ui, sans-serif;
+  margin: 0 0 10px; font-size: 18px; font-weight: 800; color: #FFE9A8;
+}
+.summary .row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 5px 0; color: rgba(255, 243, 214, 0.82); }
+.summary .row b { color: #fff; font-weight: 700; }
+.summary .total {
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-top: 2px solid rgba(255, 243, 214, 0.25); margin-top: 10px; padding-top: 12px;
+}
+.summary .total span { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: rgba(255, 243, 214, 0.7); }
+.summary .total b { font-family: "Baloo Bhaijaan 2", Cairo, system-ui, sans-serif; font-size: 30px; color: var(--gold); }
+.summary .btn-p { width: 100%; margin-top: 14px; }
+.summary .fine2 { font-size: 12px; color: rgba(255, 243, 214, 0.62); margin: 10px 0 0; line-height: 1.5; }
+
+/* ---------- stages / result ---------- */
+.stages { margin-top: 6px; }
+.stage {
+  display: flex; gap: 10px; align-items: center; padding: 9px 0; font-size: 15px; color: var(--ink2);
+  border-bottom: 1px solid rgba(42, 32, 54, 0.10);
+}
+.stage:last-child { border-bottom: none; }
+.stage .dot2 {
+  width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(42, 32, 54, 0.25);
+  flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: #fff;
+}
+.stage.done { color: var(--ink); font-weight: 600; }
+.stage.done .dot2 { background: var(--teal); border-color: var(--teal); }
+.stage.now { color: var(--ink); font-weight: 700; }
+.stage.now .dot2 { border-color: var(--gold-d); border-right-color: transparent; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.shotlist { display: grid; gap: 8px; }
+.shot {
+  display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start;
+  background: #FFFDF6; border: 2px solid rgba(42, 32, 54, 0.14); border-radius: 14px; padding: 10px 12px;
+}
+.shot .n2 {
+  width: 26px; height: 26px; border-radius: 8px; background: var(--gold); border: 2px solid var(--ink);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;
+}
+.shot .t { font-size: 14px; font-weight: 700; color: var(--ink); }
+.shot .d { font-size: 13px; color: var(--ink2); line-height: 1.5; }
+
+.pill { display: inline-block; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px; }
+.pill.ok { background: #DFF3EF; color: #1F6E62; border: 1px solid var(--teal); }
+.pill.wait { background: #FFF3D6; color: #6E430A; border: 1px solid var(--gold-d); }
+
+/* ---------- footer ---------- */
+.pn-foot {
+  margin-top: 42px; padding-top: 18px; border-top: 2px solid rgba(42, 32, 54, 0.12);
+  display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between;
+  font-size: 13px; color: var(--ink2);
+}
+.pn-foot a { color: var(--ink2); }
