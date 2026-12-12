@@ -106,7 +106,7 @@
     ctx.beginPath(); ctx.ellipse(0, 6, shR, 22, 0, 0, TAU); ctx.fill();
 
     const geo = (side, a) => {
-      const sx = side * 35, sy = shY + 8;
+      const sx = side * 38, sy = shY + 6;
       const [el, wr] = chain(sx, sy, a.a1, a.a2, 48, 44);
       return { sx, sy, el, wr, a };
     };

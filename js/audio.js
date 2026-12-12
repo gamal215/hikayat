@@ -20,18 +20,20 @@ window.HKSound = (function () {
     return ctx;
   }
 
-  async function load(base) {
-    const r = await fetch(base + 'audio/manifest.json');
+  let manifestDir = 'audio/';
+  async function load(url) {
+    const r = await fetch(url || 'audio/manifest.json');
     manifest = await r.json();
+    manifestDir = (url || 'audio/manifest.json').replace(/[^/]*$/, '');
     return manifest;
   }
 
-  async function decodeAll(base) {
+  async function decodeAll() {
     if (!ensure() || !manifest) return;
     const keys = Object.keys(manifest.clips);
     await Promise.all(keys.map(async (k) => {
       try {
-        const res = await fetch(base + 'audio/' + manifest.clips[k].file);
+        const res = await fetch(manifestDir + manifest.clips[k].file);
         const buf = await res.arrayBuffer();
         buffers[k] = await new Promise((ok, bad) => {
           const p = ctx.decodeAudioData(buf, ok, bad);

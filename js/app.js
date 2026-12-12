@@ -14,6 +14,9 @@
   const filmTitle = document.getElementById('filmTitle');
 
   let film = null, raf = 0, busy = false, spoken = new Set(), resolvePlay = null, ready = false;
+  let lang = 'ar';
+  try { const saved = localStorage.getItem('hk-lang'); if (saved === 'en' || saved === 'ar') lang = saved; } catch (e) {}
+  const T = () => window.HKI18N[lang] || window.HKI18N.ar;
 
   /* ---------- صور مصغرة ---------- */
   function paintHero(cv, id) {
@@ -29,7 +32,7 @@
     c.beginPath(); c.ellipse(w * 0.5, h * 0.94, w * 0.42, h * 0.06, 0, 0, Math.PI * 2); c.fill();
     A.drawKid(c, A.CAST[id], {
       x: w * 0.5, y: h * 0.95, s: h / 520, bob: 0,
-      armL: { a1: -0.30, a2: 0.24 }, armR: { a1: 0.30, a2: 0.24 },
+      armL: { a1: -0.34, a2: 0.08 }, armR: { a1: 0.34, a2: 0.08 },
       legL: { a1: 0.05, a2: 0.05 }, legR: { a1: -0.05, a2: 0.05 },
       mouth: 0.12, blink: 0, eyeOpen: 1.02, brow: 0.2
     });
@@ -53,6 +56,7 @@
   /* ---------- الاختيارات ---------- */
   function buildHeroes() {
     const row = document.getElementById('heroRow');
+    row.innerHTML = '';
     Object.values(A.CAST).forEach((c) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -60,8 +64,9 @@
       b.dataset.hero = c.id;
       b.innerHTML = '<span class="thumb"><canvas width="240" height="300"></canvas></span>' +
         '<span class="cname"></span><span class="cdesc"></span>';
-      b.querySelector('.cname').textContent = c.name;
-      b.querySelector('.cdesc').textContent = c.line;
+      const hi = (window.HKI18N.heroes[c.id] || {})[lang] || {};
+      b.querySelector('.cname').textContent = hi.name || c.name;
+      b.querySelector('.cdesc').textContent = hi.line || c.line;
       paintHero(b.querySelector('canvas'), c.id);
       b.addEventListener('click', () => {
         state.hero = c.id; film = null;
@@ -73,13 +78,14 @@
 
   function buildWorlds() {
     const row = document.getElementById('worldRow');
+    row.innerHTML = '';
     Object.values(A.WORLDS).forEach((wd) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'card' + (wd.id === state.world ? ' sel' : '');
       b.innerHTML = '<span class="thumb"><canvas width="240" height="150" data-world="' + wd.id + '"></canvas></span>' +
         '<span class="cname"></span>';
-      b.querySelector('.cname').textContent = wd.name;
+      b.querySelector('.cname').textContent = window.HKI18N.worlds[wd.id][lang];
       paintWorld(b.querySelector('canvas'), wd.id);
       b.addEventListener('click', () => {
         state.world = wd.id; film = null;
@@ -91,6 +97,7 @@
 
   function buildLooks() {
     const row = document.getElementById('lookRow');
+    row.innerHTML = '';
     Object.values(A.LOOKS).forEach((lk) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -104,7 +111,7 @@
       b.appendChild(sw);
       const nm = document.createElement('span');
       nm.className = 'cname';
-      nm.textContent = lk.name;
+      nm.textContent = window.HKI18N.looks[lk.id][lang];
       b.appendChild(nm);
       b.addEventListener('click', () => {
         state.look = lk.id; film = null;
@@ -113,6 +120,37 @@
       });
       row.appendChild(b);
     });
+  }
+
+  function applyLang() {
+    const t = T();
+    document.documentElement.lang = lang;
+    document.documentElement.dir = t.dir;
+    document.title = t.title;
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-i18n');
+      if (t[k] != null) el.textContent = t[k];
+    });
+    const lb = document.getElementById('langBtn');
+    if (lb) lb.textContent = t.langBtn;
+    buildHeroes(); buildWorlds(); buildLooks();
+    film = null;
+    if (!player.hidden) closePlayer();
+    loadSound();
+  }
+
+  let soundToken = 0;
+  async function loadSound() {
+    const token = ++soundToken;
+    ready = false;
+    makeBtn.disabled = true;
+    try {
+      await S.load(lang === 'en' ? 'audio/manifest-en.json' : 'audio/manifest.json');
+      await S.decodeAll();
+      if (token === soundToken) { ready = true; makeBtn.disabled = false; }
+    } catch (e) {
+      if (token === soundToken) { ready = true; makeBtn.disabled = false; }
+    }
   }
 
   /* ---------- التشغيل ---------- */
@@ -124,7 +162,7 @@
 
   function playFromStart() {
     stopAll();
-    const f = film || (film = F.buildFilm(state, S.getManifest()));
+    const f = film || (film = F.buildFilm(state, S.getManifest(), lang));
     spoken = new Set();
     S.ensure();
     S.musicStart(0.26);
@@ -153,9 +191,10 @@
 
   function openPlayer() {
     if (!ready) return;
-    film = F.buildFilm(state, S.getManifest());
-    filmTitle.textContent = 'حكاية ' + film.hero.name + ' — ' + film.place;
-    hint.textContent = 'دوس «نزّل الفيلم» لو عايز تحتفظ بيه — الكلمات والصوت جواه.';
+    film = F.buildFilm(state, S.getManifest(), lang);
+    const hn = ((window.HKI18N.heroes[film.hero.id] || {})[lang] || {}).name || film.hero.name;
+    filmTitle.textContent = T().filmTitle(hn, film.place);
+    hint.textContent = T().hint;
     player.hidden = false;
     document.body.classList.add('locked');
     progress.style.width = '0%';
@@ -175,16 +214,16 @@
     busy = true;
     dlBtn.disabled = true;
     stopAll();
-    hint.textContent = 'بنسجل الفيلم… سيبه شغال لحد ما يخلص.';
+    hint.textContent = T().recording;
     await new Promise((r) => setTimeout(r, 150));
     try {
-      const f = film || (film = F.buildFilm(state, S.getManifest()));
+      const f = film || (film = F.buildFilm(state, S.getManifest(), lang));
       const blob = await window.HKExport.record(stage, () => playFromStart(), f.duration);
       const ext = window.HKExport.ext(blob.type);
       window.HKExport.save(blob, 'hikayat-' + state.hero + '-' + state.world + '.' + ext);
-      hint.textContent = 'الفيلم نزل على جهازك — الكلمات والصوت جواه.';
+      hint.textContent = T().saved;
     } catch (e) {
-      hint.textContent = 'المتصفح ده مش بيسجل فيديو. جرّب من كروم على الكمبيوتر أو الموبايل.';
+      hint.textContent = T().noRec;
     }
     busy = false;
     dlBtn.disabled = false;
@@ -194,6 +233,15 @@
   buildHeroes();
   buildWorlds();
   buildLooks();
+  document.documentElement.lang = lang;
+  document.documentElement.dir = T().dir;
+
+  const lb = document.getElementById('langBtn');
+  if (lb) lb.addEventListener('click', () => {
+    lang = lang === 'ar' ? 'en' : 'ar';
+    try { localStorage.setItem('hk-lang', lang); } catch (e) {}
+    applyLang();
+  });
 
   makeBtn.addEventListener('click', openPlayer);
   document.getElementById('replayBtn').addEventListener('click', () => { if (ready) playFromStart(); });
@@ -214,29 +262,20 @@
   } });
   F.render(ctx, first, 1.2, W, H);
 
-  makeBtn.disabled = true;
-  (async () => {
-    try {
-      await S.load('');
-      await S.decodeAll('');
-      ready = true;
-      makeBtn.disabled = false;
-    } catch (e) {
-      ready = true;
-      makeBtn.disabled = false;
-    }
-  })();
+  loadSound();
 
   /* للاختبار والمراجعة */
   window.HK = {
     state,
     set(s) { Object.assign(state, s); film = null; },
-    renderAt(t) { const f = film || (film = F.buildFilm(state, S.getManifest())); F.render(ctx, f, t, W, H); return f; },
-    film() { return film || (film = F.buildFilm(state, S.getManifest())); },
+    renderAt(t) { const f = film || (film = F.buildFilm(state, S.getManifest(), lang)); F.render(ctx, f, t, W, H); return f; },
+    film() { return film || (film = F.buildFilm(state, S.getManifest(), lang)); },
     open: openPlayer,
     play: () => playFromStart(),
     exportFilm: download,
     stop: stopAll,
+    lang: () => lang,
+    setLang(l) { lang = l; applyLang(); },
     still(heroId) {
       stopAll();
       const g = ctx.createLinearGradient(0, 0, 0, H);

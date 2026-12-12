@@ -48,6 +48,18 @@ body.locked { overflow: hidden; }
   box-shadow: 0 5px 0 rgba(42, 32, 54, 0.16);
 }
 .brand .star { width: 26px; height: 26px; fill: var(--gold-d); }
+.langbtn {
+  margin-inline-start: 10px;
+  border: 2px solid var(--ink);
+  background: #FFF6DA;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-family: "Baloo Bhaijaan 2", Cairo, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
 .brandname {
   font-family: "Baloo Bhaijaan 2", Cairo, system-ui, sans-serif;
   font-weight: 800;

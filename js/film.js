@@ -35,12 +35,15 @@
     ]
   };
 
-  function buildFilm(sel, manifest) {
+  function buildFilm(sel, manifest, lang) {
+    const I = window.HKI18N;
+    const L2 = lang || 'ar';
     const hero = A.CAST[sel.hero] || A.CAST.najm;
     const world = sel.world || 'garden';
     const look = sel.look || 'day';
     const clips = manifest.clips;
-    const keys = [hero.id + '-' + world + '-1', world + '-2', world + '-3', world + '-4'];
+    const pre = L2 === 'en' ? 'en-' : '';
+    const keys = [pre + hero.id + '-' + world + '-1', pre + world + '-2', pre + world + '-3', pre + world + '-4'];
     let t = 1.05;
     const lines = keys.map((k, i) => {
       const c = clips[k];
@@ -49,12 +52,14 @@
       return line;
     });
     const duration = t + 1.35;
-    const chips = WORDS[world] || WORDS.garden;
-    const wordChips = chips.map((w, i) => ({ ...w, at: lines[i + 1].t + 0.35 }));
+    const st = (I.stories[world] || I.stories.garden)[L2];
+    const nm = ((I.heroes[hero.id] || {})[L2] || {}).name || hero.name;
+    const wordChips = st.words.map((w, i) => ({ ...w, at: lines[i + 1].t + 0.35 }));
     return {
-      hero, world, look, duration, lines, wordChips,
-      title: 'حكاية ' + hero.name,
-      place: (A.WORLDS[world] || A.WORLDS.garden).name,
+      hero, world, look, duration, lines, wordChips, lang: L2,
+      title: L2 === 'en' ? nm : 'حكاية ' + nm,
+      place: I.worlds[world][L2],
+      feeling: st.feeling,
       sel: { ...sel }
     };
   }
@@ -79,13 +84,13 @@
       x: baseX + enterK, y: baseY, s,
       bob: hop + endHop + Math.sin(t * 1.9) * 3,
       lean: 0, headTilt: 0, headTurn: 0,
-      armL: { a1: -0.26 + sway, a2: 0.20 }, armR: { a1: 0.26 + sway, a2: 0.20 },
+      armL: { a1: -0.34 + sway, a2: 0.08 }, armR: { a1: 0.34 + sway, a2: 0.08 },
       legL: { a1: 0.05, a2: 0.05 }, legR: { a1: -0.05, a2: 0.05 },
       mouth: 0, blink: 0, eyeX: 0, eyeY: 0, eyeOpen: 1, brow: 0, squash: breathe
     };
     if (hop > 4) { p.legL = { a1: 0.45, a2: 0.7 }; p.legR = { a1: -0.45, a2: 0.7 }; }
 
-    const r1 = kf(t, [[a0 - 0.2, 0.26], [a0 + 0.4, 0.58], [a0 + 1.2, 0.32], [a0 + 2.0, 0.62], [a1 - 0.3, 0.16]]);
+    const r1 = kf(t, [[a0 - 0.2, 0.34], [a0 + 0.4, 0.58], [a0 + 1.2, 0.32], [a0 + 2.0, 0.62], [a1 - 0.3, 0.16]]);
     const point = seg(t, a1 - 0.1, a1 + 0.4) * (1 - seg(t, a2 - 0.5, a2 - 0.1));
     const hold = seg(t, a2 + 0.1, a2 + 0.7) * (1 - seg(t, a3 - 0.5, a3 - 0.1));
     const cheer = seg(t, a3 + 0.15, a3 + 0.75) * (1 - seg(t, E - 1.7, E - 1.1));
@@ -98,7 +103,7 @@
     a1R = lerp(a1R, 2.45 + Math.sin(t * 12) * 0.35, wave); a2R = lerp(a2R, 0.25, wave);
     p.armR = { a1: a1R, a2: a2R };
 
-    let a1L = -0.26 - sway, a2L = 0.20 + Math.sin(t * 2.6 + 1) * 0.10;
+    let a1L = -0.34 - sway, a2L = 0.08 + Math.sin(t * 2.6 + 1) * 0.10;
     a1L = lerp(a1L, -0.95, hold * 0.9); a2L = lerp(a2L, 0.85, hold * 0.9);
     a1L = lerp(a1L, -2.75 + Math.sin(t * 8 + 1) * 0.18, cheer); a2L = lerp(a2L, 0.12, cheer);
     a1L = lerp(a1L, -1.9, wave * 0.6);
@@ -176,9 +181,11 @@
 
     const font = '700 34px Cairo, system-ui, sans-serif';
     ctx.save();
+    const ltr = f.lang === 'en';
     ctx.font = font;
-    ctx.direction = 'rtl';
-    ctx.textAlign = 'right';
+    const sp = ctx.measureText(' ').width;
+    ctx.direction = ltr ? 'ltr' : 'rtl';
+    ctx.textAlign = ltr ? 'left' : 'right';
     ctx.textBaseline = 'middle';
 
     const words = line.text.split(/\s+/).filter(Boolean);
@@ -209,30 +216,56 @@
       const rowW = ctx.measureText(rowText).width;
       const sc = rowW > avail ? avail / rowW : 1;
       ctx.save();
-      ctx.translate(right, y);
+      ctx.translate(ltr ? boxX + pad : right, y);
       ctx.scale(sc, 1);
-      let acc = 0;
-      for (let k = 0; k < row.length; k++) {
-        const wWide = ctx.measureText(row.slice(0, k + 1).join(' ')).width;
-        if (seen + k === idx) {
-          ctx.fillStyle = 'rgba(255,201,77,0.96)';
-          A.rr(ctx, -wWide - 8, -26, wWide - acc + 16, 48, 13); ctx.fill();
+      if (ltr) {
+        let x = 0;
+        for (let k = 0; k < row.length; k++) {
+          const ww = ctx.measureText(row[k]).width;
+          if (seen + k === idx) {
+            ctx.fillStyle = 'rgba(255,201,77,0.96)';
+            A.rr(ctx, x - 8, -26, ww + 16, 48, 13); ctx.fill();
+          }
+          x += ww + sp;
         }
-        acc = wWide;
-      }
-      ctx.fillStyle = '#FFFDF6';
-      ctx.fillText(rowText, 0, 0);
-      if (idx >= seen && idx < seen + row.length) {
-        const k = idx - seen;
-        const wWide = ctx.measureText(row.slice(0, k + 1).join(' ')).width;
-        const prev = k === 0 ? 0 : ctx.measureText(row.slice(0, k).join(' ')).width;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(-wWide - 8, -30, wWide - prev + 16, 60);
-        ctx.clip();
-        ctx.fillStyle = '#2A2036';
+        ctx.fillStyle = '#FFFDF6';
         ctx.fillText(rowText, 0, 0);
-        ctx.restore();
+        if (idx >= seen && idx < seen + row.length) {
+          let x2 = 0;
+          for (let k = 0; k < idx - seen; k++) x2 += ctx.measureText(row[k]).width + sp;
+          const ww = ctx.measureText(row[idx - seen]).width;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x2 - 8, -30, ww + 16, 60);
+          ctx.clip();
+          ctx.fillStyle = '#2A2036';
+          ctx.fillText(rowText, 0, 0);
+          ctx.restore();
+        }
+      } else {
+        let acc = 0;
+        for (let k = 0; k < row.length; k++) {
+          const wWide = ctx.measureText(row.slice(0, k + 1).join(' ')).width;
+          if (seen + k === idx) {
+            ctx.fillStyle = 'rgba(255,201,77,0.96)';
+            A.rr(ctx, -wWide - 8, -26, wWide - acc + 16, 48, 13); ctx.fill();
+          }
+          acc = wWide;
+        }
+        ctx.fillStyle = '#FFFDF6';
+        ctx.fillText(rowText, 0, 0);
+        if (idx >= seen && idx < seen + row.length) {
+          const k = idx - seen;
+          const wWide = ctx.measureText(row.slice(0, k + 1).join(' ')).width;
+          const prev = k === 0 ? 0 : ctx.measureText(row.slice(0, k).join(' ')).width;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(-wWide - 8, -30, wWide - prev + 16, 60);
+          ctx.clip();
+          ctx.fillStyle = '#2A2036';
+          ctx.fillText(rowText, 0, 0);
+          ctx.restore();
+        }
       }
       ctx.restore();
       seen += row.length;
@@ -256,7 +289,7 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#8A5A12';
     ctx.font = '600 24px Cairo, system-ui, sans-serif';
-    ctx.fillText('كلمة من الحكاية', 0, -34);
+    ctx.fillText((window.HKI18N[f.lang || 'ar'] || window.HKI18N.ar).wordLabel, 0, -34);
     ctx.fillStyle = '#2A2036';
     ctx.font = '800 44px Cairo, system-ui, sans-serif';
     ctx.fillText(chip.word, 0, 6);
@@ -297,13 +330,13 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#FFF3D6';
     ctx.font = '800 54px Cairo, system-ui, sans-serif';
-    ctx.fillText('حكايتي', W / 2, H * 0.44);
+    ctx.fillText((window.HKI18N[f.lang || 'ar'] || window.HKI18N.ar).endTitle, W / 2, H * 0.44);
     ctx.fillStyle = '#FFC94D';
     ctx.font = '600 30px Cairo, system-ui, sans-serif';
     ctx.fillText(f.title + ' — ' + f.place, W / 2, H * 0.50);
     ctx.fillStyle = 'rgba(255,243,214,0.78)';
     ctx.font = '600 24px Cairo, system-ui, sans-serif';
-    ctx.fillText('© جمال أيمن', W / 2, H * 0.60);
+    ctx.fillText((window.HKI18N[f.lang || 'ar'] || window.HKI18N.ar).copyright, W / 2, H * 0.60);
     ctx.restore();
   }
 
