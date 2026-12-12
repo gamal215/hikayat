@@ -79,13 +79,13 @@
       x: baseX + enterK, y: baseY, s,
       bob: hop + endHop + Math.sin(t * 1.9) * 3,
       lean: 0, headTilt: 0, headTurn: 0,
-      armL: { a1: -0.20 + sway, a2: 0.18 }, armR: { a1: 0.20 + sway, a2: 0.18 },
+      armL: { a1: -0.26 + sway, a2: 0.20 }, armR: { a1: 0.26 + sway, a2: 0.20 },
       legL: { a1: 0.05, a2: 0.05 }, legR: { a1: -0.05, a2: 0.05 },
       mouth: 0, blink: 0, eyeX: 0, eyeY: 0, eyeOpen: 1, brow: 0, squash: breathe
     };
     if (hop > 4) { p.legL = { a1: 0.45, a2: 0.7 }; p.legR = { a1: -0.45, a2: 0.7 }; }
 
-    const r1 = kf(t, [[a0 - 0.2, 0.20], [a0 + 0.4, 0.58], [a0 + 1.2, 0.32], [a0 + 2.0, 0.62], [a1 - 0.3, 0.16]]);
+    const r1 = kf(t, [[a0 - 0.2, 0.26], [a0 + 0.4, 0.58], [a0 + 1.2, 0.32], [a0 + 2.0, 0.62], [a1 - 0.3, 0.16]]);
     const point = seg(t, a1 - 0.1, a1 + 0.4) * (1 - seg(t, a2 - 0.5, a2 - 0.1));
     const hold = seg(t, a2 + 0.1, a2 + 0.7) * (1 - seg(t, a3 - 0.5, a3 - 0.1));
     const cheer = seg(t, a3 + 0.15, a3 + 0.75) * (1 - seg(t, E - 1.7, E - 1.1));
@@ -98,7 +98,7 @@
     a1R = lerp(a1R, 2.45 + Math.sin(t * 12) * 0.35, wave); a2R = lerp(a2R, 0.25, wave);
     p.armR = { a1: a1R, a2: a2R };
 
-    let a1L = -0.20 - sway, a2L = 0.18 + Math.sin(t * 2.6 + 1) * 0.10;
+    let a1L = -0.26 - sway, a2L = 0.20 + Math.sin(t * 2.6 + 1) * 0.10;
     a1L = lerp(a1L, -0.95, hold * 0.9); a2L = lerp(a2L, 0.85, hold * 0.9);
     a1L = lerp(a1L, -2.75 + Math.sin(t * 8 + 1) * 0.18, cheer); a2L = lerp(a2L, 0.12, cheer);
     a1L = lerp(a1L, -1.9, wave * 0.6);
@@ -309,6 +309,18 @@
 
   function drawFx(ctx, f, t, W, H, pose) {
     const L = f.lines, E = f.duration;
+    if (f.world === 'garden') {
+      const show = seg(t, L[1].t - 0.15, L[1].t + 0.35);
+      const fly = seg(t, L[3].t + 0.1, E - 0.9);
+      if (show > 0.01 && fly < 1) {
+        ctx.save();
+        ctx.globalAlpha = show * (1 - fly);
+        const bx = pose.x + 158 + fly * 40;
+        const by = pose.y - 62 - fly * 520;
+        A.drawBird(ctx, bx, by, 1.05 - fly * 0.45, t, fly > 0.02 ? 1 : 0.15);
+        ctx.restore();
+      }
+    }
     const sp = seg(t, L[1].t - 0.1, L[1].t + 0.4) * (1 - seg(t, L[2].t - 0.5, L[2].t - 0.1));
     if (sp > 0.01) {
       const cx = pose.x + 150, cy = pose.y - 150;

@@ -29,7 +29,7 @@
     c.beginPath(); c.ellipse(w * 0.5, h * 0.94, w * 0.42, h * 0.06, 0, 0, Math.PI * 2); c.fill();
     A.drawKid(c, A.CAST[id], {
       x: w * 0.5, y: h * 0.95, s: h / 520, bob: 0,
-      armL: { a1: -0.28, a2: 0.22 }, armR: { a1: 0.28, a2: 0.22 },
+      armL: { a1: -0.30, a2: 0.24 }, armR: { a1: 0.30, a2: 0.24 },
       legL: { a1: 0.05, a2: 0.05 }, legR: { a1: -0.05, a2: 0.05 },
       mouth: 0.12, blink: 0, eyeOpen: 1.02, brow: 0.2
     });
@@ -237,6 +237,19 @@
     play: () => playFromStart(),
     exportFilm: download,
     stop: stopAll,
+    still(heroId) {
+      stopAll();
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#FFF7E8'); g.addColorStop(1, '#E6F3FF');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      A.drawKid(ctx, A.CAST[heroId || state.hero], {
+        x: W / 2, y: H * 0.92, s: H / 1280 * 2.1, bob: 0,
+        armL: { a1: -0.20, a2: 0.18 }, armR: { a1: 0.20, a2: 0.18 },
+        legL: { a1: 0.04, a2: 0.04 }, legR: { a1: -0.04, a2: 0.04 },
+        mouth: 0.06, face: 'neutral', blink: 0, eyeOpen: 1
+      });
+      return 'ok';
+    },
     isReady: () => ready
   };
 })();

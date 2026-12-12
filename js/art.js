@@ -90,7 +90,7 @@
   function drawKid(ctx, c, p) {
     const s = p.s == null ? 1 : p.s;
     const lean = (p.lean || 0) * Math.PI / 180;
-    const hipY = -156, shY = -296, headY = -376;
+    const hipY = -156, shY = -296, headY = -368;
 
     ctx.save();
     ctx.translate(p.x, p.y);
@@ -106,8 +106,8 @@
     ctx.beginPath(); ctx.ellipse(0, 6, shR, 22, 0, 0, TAU); ctx.fill();
 
     const geo = (side, a) => {
-      const sx = side * 30, sy = shY + 16;
-      const [el, wr] = chain(sx, sy, a.a1, a.a2, 50, 46);
+      const sx = side * 35, sy = shY + 8;
+      const [el, wr] = chain(sx, sy, a.a1, a.a2, 48, 44);
       return { sx, sy, el, wr, a };
     };
     const gL = geo(-1, p.armL || { a1: -0.1, a2: 0.15 });
@@ -115,33 +115,64 @@
 
     const upper = (g) => {
       ctx.lineCap = 'round';
-      stroke2(ctx, g.sx, g.sy, g.el.x, g.el.y, 33, OUT);
-      stroke2(ctx, g.sx, g.sy, g.el.x, g.el.y, 27, c.shirt);
-      ctx.save(); ctx.globalAlpha = 0.45;
-      stroke2(ctx, g.sx + 8, g.sy, g.el.x + 8, g.el.y, 11, c.shirtDark);
+      const sh = { x: g.sx + Math.sin(g.a.a1) * 30, y: g.sy + Math.cos(g.a.a1) * 30 };
+      stroke2(ctx, g.sx, g.sy, g.el.x, g.el.y, 34, OUT);
+      stroke2(ctx, g.el.x, g.el.y, g.wr.x, g.wr.y, 29, OUT);
+      ctx.fillStyle = OUT;
+      ctx.beginPath(); ctx.arc(g.el.x, g.el.y, 17, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(g.wr.x, g.wr.y, 15, 0, TAU); ctx.fill();
+      stroke2(ctx, sh.x, sh.y, g.el.x, g.el.y, 24, c.skin);
+      ctx.fillStyle = c.skin;
+      ctx.beginPath(); ctx.arc(g.el.x, g.el.y, 12, 0, TAU); ctx.fill();
+      stroke2(ctx, g.el.x, g.el.y, g.wr.x, g.wr.y, 23, c.skin);
+      ctx.beginPath(); ctx.arc(g.wr.x, g.wr.y, 11.5, 0, TAU); ctx.fill();
+      stroke2(ctx, g.sx, g.sy, sh.x, sh.y, 30, c.shirt);
+      ctx.fillStyle = c.shirt;
+      ctx.beginPath(); ctx.arc(g.sx, g.sy, 16, 0, TAU); ctx.fill();
+      ctx.save();
+      ctx.translate(sh.x, sh.y);
+      ctx.rotate(g.a.a1);
+      ctx.fillStyle = c.shirtDark;
+      rr(ctx, -15, -5, 30, 10, 5); ctx.fill();
       ctx.restore();
-    };
-    const fore = (g) => {
-      ctx.lineCap = 'round';
-      stroke2(ctx, g.el.x, g.el.y, g.wr.x, g.wr.y, 28, OUT);
-      stroke2(ctx, g.el.x, g.el.y, g.wr.x, g.wr.y, 22, c.skin);
       ctx.save(); ctx.globalAlpha = 0.35;
-      stroke2(ctx, g.el.x + 6, g.el.y, g.wr.x + 6, g.wr.y, 7, c.skinMid);
+      stroke2(ctx, g.sx + 7, g.sy, sh.x + 6, sh.y, 10, c.shirtDark);
       ctx.restore();
-      hand(ctx, g.wr.x, g.wr.y, g.a.a1 + g.a.a2, 13, c);
+      // خط الكتف (دلتويد) عشان الدراع تبان طالعة من الكتف
+      ctx.save();
+      ctx.globalAlpha = 0.5;
+      ctx.strokeStyle = c.shirtDark;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(g.sx, g.sy, 15, -0.35 * Math.PI, 0.25 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+      hand(ctx, g.wr.x, g.wr.y, g.a.a1 + g.a.a2, 13.5, c);
     };
+    const fore = () => {};
 
     const legDraw = (side, leg) => {
       const hx = side * 18;
       const [kn, an] = chain(hx, hipY, leg.a1, leg.a2, 72, 68);
       ctx.lineCap = 'round';
-      stroke2(ctx, hx, hipY, kn.x, kn.y, 35, OUT);
-      stroke2(ctx, kn.x, kn.y, an.x, an.y, 33, OUT);
-      stroke2(ctx, hx, hipY, kn.x, kn.y, 29, c.pants);
+      stroke2(ctx, hx, hipY, kn.x, kn.y, 37, OUT);
+      stroke2(ctx, kn.x, kn.y, an.x, an.y, 31, OUT);
+      ctx.fillStyle = OUT;
+      ctx.beginPath(); ctx.arc(kn.x, kn.y, 15.5, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(an.x, an.y, 15, 0, TAU); ctx.fill();
+      const k2 = 0.56;
+      const sh0 = { x: hx + (kn.x - hx) * k2, y: hipY + (kn.y - hipY) * k2 };
+      stroke2(ctx, sh0.x, sh0.y, kn.x, kn.y, 26, c.skin);
+      ctx.fillStyle = c.skin;
+      ctx.beginPath(); ctx.arc(kn.x, kn.y, 13, 0, TAU); ctx.fill();
+      stroke2(ctx, kn.x, kn.y, an.x, an.y, 26, c.skin);
+      ctx.beginPath(); ctx.arc(an.x, an.y, 13, 0, TAU); ctx.fill();
+      stroke2(ctx, hx, hipY, sh0.x, sh0.y, 33, c.pants);
+      ctx.fillStyle = c.pants;
+      ctx.beginPath(); ctx.arc(hx, hipY, 16.5, 0, TAU); ctx.fill();
       ctx.save(); ctx.globalAlpha = 0.5;
-      stroke2(ctx, hx + 8, hipY, kn.x + 8, kn.y, 10, c.pantsDark);
+      stroke2(ctx, hx + 8, hipY, sh0.x + 7, sh0.y, 10, c.pantsDark);
       ctx.restore();
-      stroke2(ctx, kn.x, kn.y, an.x, an.y, 27, c.skin);
       ctx.save();
       ctx.translate(an.x, an.y + 6);
       ctx.rotate((leg.a1 + leg.a2) * 0.45);
@@ -157,6 +188,19 @@
     legDraw(-1, p.legL || { a1: 0.03, a2: 0.04 });
     legDraw(1, p.legR || { a1: -0.03, a2: 0.04 });
 
+    // شورت واحد متصل بين الرجلين
+    ctx.fillStyle = c.pants;
+    rr(ctx, -22, hipY - 16, 44, 42, 13); ctx.fill();
+    ctx.save(); ctx.globalAlpha = 0.4; ctx.fillStyle = c.pantsDark;
+    rr(ctx, 4, hipY - 16, 18, 42, 11); ctx.fill(); ctx.restore();
+
+    // الرقبة
+    ctx.fillStyle = c.skinMid;
+    rr(ctx, -12, -336, 24, 58, 11); ctx.fill();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save(); ctx.globalAlpha = 0.4; ctx.fillStyle = c.skinDark;
+    ctx.beginPath(); ctx.ellipse(0, -318, 13, 10, 0, 0, TAU); ctx.fill(); ctx.restore();
+
     ctx.save();
     ctx.translate(0, hipY);
     ctx.rotate(lean);
@@ -164,13 +208,13 @@
     ctx.scale(1 + sq * 0.05, 1 - sq * 0.05);
     const torso = () => {
       ctx.beginPath();
-      ctx.moveTo(-26, 2);
-      ctx.quadraticCurveTo(-32, -50, -33, -100);
-      ctx.quadraticCurveTo(-34, -128, -28, -138);
+      ctx.moveTo(-25, -16);
+      ctx.quadraticCurveTo(-31, -58, -32, -104);
+      ctx.quadraticCurveTo(-33, -128, -28, -138);
       ctx.quadraticCurveTo(0, -148, 28, -138);
-      ctx.quadraticCurveTo(34, -128, 33, -100);
-      ctx.quadraticCurveTo(32, -50, 26, 2);
-      ctx.quadraticCurveTo(0, 12, -26, 2);
+      ctx.quadraticCurveTo(33, -128, 32, -104);
+      ctx.quadraticCurveTo(31, -58, 25, -16);
+      ctx.quadraticCurveTo(0, -6, -25, -16);
       ctx.closePath();
     };
     torso();
@@ -185,7 +229,13 @@
     ctx.beginPath(); ctx.ellipse(-19, -96, 8, 28, -0.15, 0, TAU); ctx.fill();
     ctx.restore();
     torso();
-    ctx.strokeStyle = OUT; ctx.lineWidth = 3.2; ctx.stroke();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-80, -112, 160, 140);
+    ctx.clip();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 3.2;
+    torso(); ctx.stroke();
+    ctx.restore();
     // ياقة
     ctx.fillStyle = c.shirtDark;
     ctx.beginPath();
@@ -196,10 +246,9 @@
     ctx.beginPath();
     ctx.moveTo(-22, -6); ctx.quadraticCurveTo(0, 4, 22, -6); ctx.stroke();
     // كسرات القماش
-    ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 2.6;
-    ctx.beginPath(); ctx.moveTo(-24, -118); ctx.quadraticCurveTo(-16, -96, -22, -70); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(22, -112); ctx.quadraticCurveTo(28, -92, 22, -66); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-6, -40); ctx.quadraticCurveTo(0, -24, -4, -12); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(-22, -112); ctx.quadraticCurveTo(-15, -92, -20, -68); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(20, -106); ctx.quadraticCurveTo(25, -88, 20, -64); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,244,214,0.5)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(-33, -112); ctx.quadraticCurveTo(-37, -70, -28, -22); ctx.stroke();
     // جيب صغير
@@ -220,10 +269,6 @@
     ctx.rotate(headTilt);
 
     const hx = turn * 7;
-
-    ctx.fillStyle = c.skinMid;
-    rr(ctx, -12, -26, 24, 40, 9); ctx.fill();
-    ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
 
     ctx.fillStyle = c.hair2;
     ctx.beginPath(); ctx.ellipse(hx, -4, 56, 58, 0, 0, TAU); ctx.fill();
@@ -463,8 +508,8 @@
     ctx.lineWidth = 2.6;
     ctx.beginPath(); ctx.ellipse(0, 0, r * 0.92, r * 0.78, 0, 0, TAU); ctx.fill(); ctx.stroke();
     for (let i = 0; i < 4; i++) {
-      const fx = -r * 0.56 + i * r * 0.37;
-      rr(ctx, fx - 2.1, r * 0.5, 4.2, r * 0.72, 2.1); ctx.fill(); ctx.stroke();
+      const fx = -r * 0.54 + i * r * 0.36;
+      rr(ctx, fx - 2.6, r * 0.46, 5.2, r * 0.66, 2.6); ctx.fill(); ctx.stroke();
     }
     rr(ctx, -r * 1.2, -r * 0.2, r * 0.5, r * 0.72, 2.6); ctx.fill(); ctx.stroke();
     ctx.restore();
@@ -964,6 +1009,29 @@
     ctx.restore();
   }
 
+  function drawBird(ctx, x, y, s, t, flap) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    const b = Math.sin(t * 16) * flap;
+    ctx.fillStyle = '#A97B4F';
+    ctx.beginPath(); ctx.ellipse(0, 0, 26, 18, -0.1, 0, TAU); ctx.fill();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.6; ctx.stroke();
+    ctx.beginPath(); ctx.arc(20, -12, 13, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#F2A03D';
+    ctx.beginPath(); ctx.moveTo(31, -12); ctx.lineTo(41, -8); ctx.lineTo(31, -5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#241E28';
+    ctx.beginPath(); ctx.arc(23, -15, 2.6, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#8A6039';
+    ctx.beginPath(); ctx.ellipse(-2, -2, 16, 9, 0.25 + b * 0.3, 0, TAU); ctx.fill();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#8A6039';
+    ctx.beginPath(); ctx.moveTo(-24, -2); ctx.lineTo(-38, -8); ctx.lineTo(-36, 2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#F2A03D'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-4, 16); ctx.lineTo(-4, 24); ctx.moveTo(6, 16); ctx.lineTo(6, 24); ctx.stroke();
+    ctx.restore();
+  }
+
   function drawFront(ctx, world, look, t, W, H) {
     const L = LOOKS[look] || LOOKS.day;
     ctx.save();
@@ -1045,5 +1113,5 @@
     ctx.restore();
   }
 
-  window.HKArt = { CAST, LOOKS, WORLDS, drawKid, drawWorld, drawFront, sparkle, bubble, rr };
+  window.HKArt = { CAST, LOOKS, WORLDS, drawKid, drawWorld, drawFront, drawBird, sparkle, bubble, rr };
 })();
