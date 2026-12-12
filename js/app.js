@@ -1,0 +1,228 @@
+/* حكايتي — الشاشة والتحكم */
+(function () {
+  const A = window.HKArt, F = window.HKFilm;
+  const state = { hero: 'najm', world: 'garden', look: 'day' };
+
+  const stage = document.getElementById('stage');
+  const ctx = stage.getContext('2d');
+  const W = stage.width, H = stage.height;
+  const player = document.getElementById('player');
+  const progress = document.getElementById('progress');
+  const hint = document.getElementById('hint');
+  const dlBtn = document.getElementById('dlBtn');
+  const filmTitle = document.getElementById('filmTitle');
+
+  let film = null, raf = 0, busy = false, spoken = new Set(), resolvePlay = null;
+
+  /* ---------- الصور المصغرة ---------- */
+  function paintHero(cv, id) {
+    const c = cv.getContext('2d');
+    const w = cv.width, h = cv.height;
+    c.clearRect(0, 0, w, h);
+    const bg = c.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#EAF6FF');
+    bg.addColorStop(1, '#FFF3DC');
+    c.fillStyle = bg;
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(255,201,77,0.35)';
+    c.beginPath(); c.arc(w * 0.5, h * 0.42, w * 0.42, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(120,190,110,0.30)';
+    c.beginPath(); c.ellipse(w * 0.5, h * 0.94, w * 0.42, h * 0.06, 0, 0, Math.PI * 2); c.fill();
+    const cast = A.CAST[id];
+    A.drawKid(c, cast, {
+      x: w * 0.5, y: h * 0.95, s: h / 520, bob: 0,
+      armL: { a1: -0.16, a2: 0.22 }, armR: { a1: 0.16, a2: 0.22 },
+      legL: { a1: 0.05, a2: 0.05 }, legR: { a1: -0.05, a2: 0.05 },
+      mouth: 0.1, blink: 0, eyeOpen: 1.05, brow: 0.2
+    });
+  }
+
+  function paintWorld(cv, id) {
+    const c = cv.getContext('2d');
+    const w = cv.width, h = cv.height;
+    const tmp = document.createElement('canvas');
+    tmp.width = 720; tmp.height = 430;
+    const tc = tmp.getContext('2d');
+    A.drawWorld(tc, id, state.look, 0.6, 720, 430);
+    c.clearRect(0, 0, w, h);
+    c.drawImage(tmp, 0, 0, 720, 430, 0, 0, w, h);
+  }
+
+  function repaintWorldThumbs() {
+    document.querySelectorAll('#worldRow canvas').forEach((cv) => paintWorld(cv, cv.dataset.world));
+  }
+
+  /* ---------- بناء الاختيارات ---------- */
+  function buildHeroes() {
+    const row = document.getElementById('heroRow');
+    Object.values(A.CAST).forEach((c) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'card' + (c.id === state.hero ? ' sel' : '');
+      b.dataset.hero = c.id;
+      b.innerHTML = '<span class="thumb"><canvas width="240" height="300"></canvas></span>' +
+        '<span class="cname"></span><span class="cdesc"></span>';
+      b.querySelector('.cname').textContent = c.name;
+      b.querySelector('.cdesc').textContent = c.line;
+      paintHero(b.querySelector('canvas'), c.id);
+      b.addEventListener('click', () => {
+        state.hero = c.id; film = null;
+        row.querySelectorAll('.card').forEach((x) => x.classList.toggle('sel', x === b));
+      });
+      row.appendChild(b);
+    });
+  }
+
+  function buildWorlds() {
+    const row = document.getElementById('worldRow');
+    Object.values(A.WORLDS).forEach((wd) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'card' + (wd.id === state.world ? ' sel' : '');
+      b.dataset.world = wd.id;
+      b.innerHTML = '<span class="thumb"><canvas width="240" height="150" data-world="' + wd.id + '"></canvas></span>' +
+        '<span class="cname"></span>';
+      b.querySelector('.cname').textContent = wd.name;
+      paintWorld(b.querySelector('canvas'), wd.id);
+      b.addEventListener('click', () => {
+        state.world = wd.id; film = null;
+        row.querySelectorAll('.card').forEach((x) => x.classList.toggle('sel', x === b));
+      });
+      row.appendChild(b);
+    });
+  }
+
+  function buildLooks() {
+    const row = document.getElementById('lookRow');
+    Object.values(A.LOOKS).forEach((lk) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'card' + (lk.id === state.look ? ' sel' : '');
+      const sw = document.createElement('span');
+      sw.className = 'swatch';
+      sw.style.background = 'linear-gradient(' + lk.sky[0] + ',' + lk.sky[1] + ')';
+      const sun = document.createElement('i');
+      sun.style.background = lk.sun;
+      sw.appendChild(sun);
+      b.appendChild(sw);
+      const nm = document.createElement('span');
+      nm.className = 'cname';
+      nm.textContent = lk.name;
+      b.appendChild(nm);
+      b.addEventListener('click', () => {
+        state.look = lk.id; film = null;
+        row.querySelectorAll('.card').forEach((x) => x.classList.toggle('sel', x === b));
+        repaintWorldThumbs();
+      });
+      row.appendChild(b);
+    });
+  }
+
+  /* ---------- التشغيل ---------- */
+  function stopAll() {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (resolvePlay) { const r = resolvePlay; resolvePlay = null; r(); }
+    window.HKVoice.cancel();
+    window.HKAudio.stop();
+  }
+
+  function playFromStart() {
+    stopAll();
+    const f = film || (film = F.buildFilm(state));
+    spoken = new Set();
+    window.HKAudio.ensure();
+    window.HKAudio.start();
+    const t0 = performance.now();
+    return new Promise((resolve) => {
+      resolvePlay = resolve;
+      const step = () => {
+        const t = (performance.now() - t0) / 1000;
+        F.render(ctx, f, Math.min(t, f.duration), W, H);
+        progress.style.width = Math.min(100, (t / f.duration) * 100) + '%';
+        f.lines.forEach((line, i) => {
+          if (!spoken.has(i) && t >= line.t) {
+            spoken.add(i);
+            window.HKVoice.speak(line.text);
+          }
+        });
+        if (t >= f.duration + 0.12) {
+          raf = 0;
+          window.HKAudio.stop();
+          progress.style.width = '100%';
+          if (resolvePlay) { const r = resolvePlay; resolvePlay = null; r(); }
+          return;
+        }
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    });
+  }
+
+  function openPlayer() {
+    film = F.buildFilm(state);
+    filmTitle.textContent = 'حكاية ' + film.hero.name + ' — ' + film.place;
+    hint.textContent = 'الفيلم بيتكلم بصوت الجهاز، والكلمات مكتوبة على الشاشة عشان تتقري مع الصوت.';
+    player.hidden = false;
+    document.body.classList.add('locked');
+    progress.style.width = '0%';
+    window.HKAudio.chime();
+    playFromStart();
+  }
+
+  function closePlayer() {
+    stopAll();
+    player.hidden = true;
+    document.body.classList.remove('locked');
+    progress.style.width = '0%';
+  }
+
+  async function download() {
+    if (busy) return;
+    busy = true;
+    dlBtn.disabled = true;
+    stopAll();
+    hint.textContent = 'بنسجل الفيلم من الشاشة… سيبه شغال لحد ما يخلص.';
+    await new Promise((r) => setTimeout(r, 150));
+    try {
+      const f = film || (film = F.buildFilm(state));
+      const blob = await window.HKExport.record(stage, () => playFromStart(), f.duration);
+      const ext = window.HKExport.ext(blob.type);
+      window.HKExport.save(blob, 'hikayat-' + state.hero + '-' + state.world + '.' + ext);
+      hint.textContent = 'الفيلم نزل على جهازك. الكلمات والموسيقى جواه.';
+    } catch (e) {
+      hint.textContent = 'المتصفح ده مش بيسجل فيديو. جرّب من كروم على الكمبيوتر أو الموبايل.';
+    }
+    busy = false;
+    dlBtn.disabled = false;
+  }
+
+  /* ---------- ربط ---------- */
+  buildHeroes();
+  buildWorlds();
+  buildLooks();
+
+  document.getElementById('makeBtn').addEventListener('click', openPlayer);
+  document.getElementById('replayBtn').addEventListener('click', () => playFromStart());
+  document.getElementById('againBtn').addEventListener('click', closePlayer);
+  document.getElementById('closeBtn').addEventListener('click', closePlayer);
+  dlBtn.addEventListener('click', download);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !player.hidden) closePlayer(); });
+
+  if (document.fonts && document.fonts.load) {
+    try { document.fonts.load('700 40px Cairo'); document.fonts.load('800 46px Cairo'); } catch (e) {}
+  }
+  const first = F.buildFilm(state);
+  F.render(ctx, first, 1.2, W, H);
+
+  /* للاختبار والمراجعة */
+  window.HK = {
+    state,
+    set(s) { Object.assign(state, s); film = null; },
+    renderAt(t) { const f = film || (film = F.buildFilm(state)); F.render(ctx, f, t, W, H); return f; },
+    film() { return film || (film = F.buildFilm(state)); },
+    open: openPlayer,
+    play: () => playFromStart(),
+    exportFilm: download,
+    stop: stopAll
+  };
+})();
