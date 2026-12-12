@@ -359,3 +359,94 @@ window.HKI18N.stories.home.fr = {
     { word: "réconfort", meaning: "être là quand on a peur" }
   ]
 };
+
+/* ================= إسباني (es) ================= */
+window.HKI18N.es = {
+  dir: "ltr",
+  title: "Hekayti — crea tu pequeña película",
+  brand: "Hekayti",
+  head: "Elige un héroe, un lugar y una luz: tu historia se convierte en una pequeña película.",
+  lead: "Primero quién, después dónde, y luego la luz. La película habla y las palabras aparecen en la pantalla.",
+  s1: "¿De quién es la historia?",
+  s2: "¿Dónde pasa?",
+  s3: "¿Cómo se ve?",
+  cta: "Hacer la película",
+  fine: "Todo pasa en tu dispositivo. Nada que descargar y nada que pagar.",
+  hint: "Toca «Descargar la película» para guardarla. La voz y las palabras van dentro.",
+  dl: "Descargar la película",
+  replay: "Ver otra vez",
+  again: "Otra historia",
+  wordLabel: "Una palabra de la historia",
+  endTitle: "Hekayti",
+  copyright: "© Gamal Ayman",
+  loading: "Preparando la voz…",
+  recording: "Grabando la película. No cierres la pestaña hasta que termine.",
+  saved: "La película está en tu dispositivo: la voz y las palabras van dentro.",
+  noRec: "Este navegador no graba vídeo. Prueba Chrome en ordenador o móvil.",
+  filmTitle: function (h, p) { return h + " — " + p; },
+  langBtn: "العربية",
+  n1: "1", n2: "2", n3: "3",
+  freeK: "Gratis", freeT: "Una historia en la página",
+  freeB: "Elige un héroe, un lugar y una luz: una pequeña película se crea en tu dispositivo en un minuto. Sin cuenta y sin pagar.",
+  freeNow: "Estás aquí",
+  premK: "De pago", premT: "Una película por encargo",
+  premB: "Una película de 30 a 60 segundos con luz de cine y una voz cálida.",
+  premCta: "Ver los paquetes (en inglés) →"
+};
+
+window.HKI18N.heroes.najm.es = { name: "Najm", line: "le gustan los libros y las aventuras" };
+window.HKI18N.heroes.nouri.es = { name: "Nouri", line: "le gusta dibujar y colorear" };
+window.HKI18N.heroes.salma.es = { name: "Salma", line: "escribe todo en su cuaderno" };
+
+window.HKI18N.worlds.garden.es = "El jardín de la escuela";
+window.HKI18N.worlds.class.es = "La clase";
+window.HKI18N.worlds.home.es = "En casa";
+
+window.HKI18N.looks.day.es = "Mañana suave";
+window.HKI18N.looks.sunset.es = "Atardecer";
+window.HKI18N.looks.night.es = "Noche de luna";
+
+window.HKI18N.stories.garden.es = {
+  feeling: "un pequeño descubrimiento, con cuidado",
+  lines: [
+    "{n} paseaba por el jardín de la escuela una mañana suave.",
+    "Bajo el árbol grande encontró un pajarito de plumas brillantes.",
+    "Lo levantó con cuidado y lo devolvió a su nido.",
+    "¡Una pequeña bondad puede empezar una gran historia!"
+  ],
+  words: [
+    { word: "brillantes", meaning: "la luz se refleja en ellas" },
+    { word: "con cuidado", meaning: "con manos muy suaves" },
+    { word: "bondad", meaning: "ayudar sin pedir nada" }
+  ]
+};
+
+window.HKI18N.stories.class.es = {
+  feeling: "curiosidad y luego hacer lo correcto",
+  lines: [
+    "{n} estaba en clase, trabajando con sus amigos.",
+    "En la mesa encontró un bolígrafo bonito que alguien había olvidado.",
+    "Preguntó a sus amigos y le devolvió el bolígrafo a su dueño.",
+    "¡Una pequeña bondad puede empezar una gran historia!"
+  ],
+  words: [
+    { word: "olvidado", meaning: "alguien lo dejó y no volvió" },
+    { word: "dueño", meaning: "la persona a quien pertenece" },
+    { word: "bondad", meaning: "ayudar sin pedir nada" }
+  ]
+};
+
+window.HKI18N.stories.home.es = {
+  feeling: "calma y luego seguridad",
+  lines: [
+    "{n} estaba en casa, una tarde tranquila.",
+    "Oyó un ruido pequeño. Un gatito escondido, con un poco de miedo.",
+    "Se acercó despacio y lo abrazó hasta que se sintió seguro.",
+    "¡Una pequeña bondad puede empezar una gran historia!"
+  ],
+  words: [
+    { word: "tranquila", meaning: "sin ruido y sin prisa" },
+    { word: "despacio", meaning: "sin correr" },
+    { word: "cariño", meaning: "estar cerca cuando hay miedo" }
+  ]
+};

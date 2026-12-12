@@ -15,8 +15,8 @@
 
   let film = null, raf = 0, busy = false, spoken = new Set(), resolvePlay = null, ready = false;
   let lang = 'ar';
-  const LANGS = ['ar', 'en', 'ru', 'fr'];
-  const MANIFEST = { ar: 'audio/manifest.json', en: 'audio/manifest-en.json', ru: 'audio/manifest-ru.json', fr: 'audio/manifest-fr.json' };
+  const LANGS = ['ar', 'en', 'ru', 'fr', 'es'];
+  const MANIFEST = { ar: 'audio/manifest.json', en: 'audio/manifest-en.json', ru: 'audio/manifest-ru.json', fr: 'audio/manifest-fr.json', es: 'audio/manifest-es.json' };
   try { const saved = localStorage.getItem('hk-lang'); if (LANGS.indexOf(saved) >= 0) lang = saved; } catch (e) {}
   const T = () => window.HKI18N[lang] || window.HKI18N.ar;
 

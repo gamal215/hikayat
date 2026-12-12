@@ -1,0 +1,928 @@
+{
+ "lang": "es",
+ "voice": "es-ES-ElviraNeural",
+ "rate": "+0%",
+ "clips": {
+  "es-class-2": {
+   "text": "En la mesa encontró un bolígrafo bonito que alguien había olvidado.",
+   "file": "es-class-2.mp3",
+   "dur": 4.296,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.113,
+     "w": "En"
+    },
+    {
+     "t": 0.212,
+     "d": 0.138,
+     "w": "la"
+    },
+    {
+     "t": 0.35,
+     "d": 0.275,
+     "w": "mesa"
+    },
+    {
+     "t": 0.625,
+     "d": 0.45,
+     "w": "encontró"
+    },
+    {
+     "t": 1.075,
+     "d": 0.15,
+     "w": "un"
+    },
+    {
+     "t": 1.225,
+     "d": 0.475,
+     "w": "bolígrafo"
+    },
+    {
+     "t": 1.7,
+     "d": 0.4,
+     "w": "bonito"
+    },
+    {
+     "t": 2.1,
+     "d": 0.163,
+     "w": "que"
+    },
+    {
+     "t": 2.275,
+     "d": 0.312,
+     "w": "alguien"
+    },
+    {
+     "t": 2.587,
+     "d": 0.275,
+     "w": "había"
+    },
+    {
+     "t": 2.862,
+     "d": 0.45,
+     "w": "olvidado"
+    }
+   ]
+  },
+  "es-class-3": {
+   "text": "Preguntó a sus amigos y le devolvió el bolígrafo a su dueño.",
+   "file": "es-class-3.mp3",
+   "dur": 4.128,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.463,
+     "w": "Preguntó"
+    },
+    {
+     "t": 0.562,
+     "d": 0.075,
+     "w": "a"
+    },
+    {
+     "t": 0.637,
+     "d": 0.212,
+     "w": "sus"
+    },
+    {
+     "t": 0.85,
+     "d": 0.45,
+     "w": "amigos"
+    },
+    {
+     "t": 1.3,
+     "d": 0.075,
+     "w": "y"
+    },
+    {
+     "t": 1.387,
+     "d": 0.125,
+     "w": "le"
+    },
+    {
+     "t": 1.512,
+     "d": 0.45,
+     "w": "devolvió"
+    },
+    {
+     "t": 1.962,
+     "d": 0.087,
+     "w": "el"
+    },
+    {
+     "t": 2.05,
+     "d": 0.525,
+     "w": "bolígrafo"
+    },
+    {
+     "t": 2.575,
+     "d": 0.062,
+     "w": "a"
+    },
+    {
+     "t": 2.638,
+     "d": 0.15,
+     "w": "su"
+    },
+    {
+     "t": 2.788,
+     "d": 0.362,
+     "w": "dueño"
+    }
+   ]
+  },
+  "es-class-4": {
+   "text": "¡Una pequeña bondad puede empezar una gran historia!",
+   "file": "es-class-4.mp3",
+   "dur": 3.72,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.237,
+     "w": "Una"
+    },
+    {
+     "t": 0.338,
+     "d": 0.45,
+     "w": "pequeña"
+    },
+    {
+     "t": 0.787,
+     "d": 0.375,
+     "w": "bondad"
+    },
+    {
+     "t": 1.163,
+     "d": 0.287,
+     "w": "puede"
+    },
+    {
+     "t": 1.45,
+     "d": 0.412,
+     "w": "empezar"
+    },
+    {
+     "t": 1.863,
+     "d": 0.175,
+     "w": "una"
+    },
+    {
+     "t": 2.038,
+     "d": 0.225,
+     "w": "gran"
+    },
+    {
+     "t": 2.263,
+     "d": 0.475,
+     "w": "historia"
+    }
+   ]
+  },
+  "es-garden-2": {
+   "text": "Bajo el árbol grande encontró un pajarito de plumas brillantes.",
+   "file": "es-garden-2.mp3",
+   "dur": 4.344,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.312,
+     "w": "Bajo"
+    },
+    {
+     "t": 0.412,
+     "d": 0.125,
+     "w": "el"
+    },
+    {
+     "t": 0.537,
+     "d": 0.287,
+     "w": "árbol"
+    },
+    {
+     "t": 0.825,
+     "d": 0.3,
+     "w": "grande"
+    },
+    {
+     "t": 1.125,
+     "d": 0.463,
+     "w": "encontró"
+    },
+    {
+     "t": 1.587,
+     "d": 0.125,
+     "w": "un"
+    },
+    {
+     "t": 1.712,
+     "d": 0.5,
+     "w": "pajarito"
+    },
+    {
+     "t": 2.212,
+     "d": 0.113,
+     "w": "de"
+    },
+    {
+     "t": 2.325,
+     "d": 0.35,
+     "w": "plumas"
+    },
+    {
+     "t": 2.675,
+     "d": 0.662,
+     "w": "brillantes"
+    }
+   ]
+  },
+  "es-garden-3": {
+   "text": "Lo levantó con cuidado y lo devolvió a su nido.",
+   "file": "es-garden-3.mp3",
+   "dur": 3.456,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.188,
+     "w": "Lo"
+    },
+    {
+     "t": 0.287,
+     "d": 0.425,
+     "w": "levantó"
+    },
+    {
+     "t": 0.713,
+     "d": 0.188,
+     "w": "con"
+    },
+    {
+     "t": 0.9,
+     "d": 0.438,
+     "w": "cuidado"
+    },
+    {
+     "t": 1.337,
+     "d": 0.062,
+     "w": "y"
+    },
+    {
+     "t": 1.4,
+     "d": 0.113,
+     "w": "lo"
+    },
+    {
+     "t": 1.512,
+     "d": 0.45,
+     "w": "devolvió"
+    },
+    {
+     "t": 1.962,
+     "d": 0.075,
+     "w": "a"
+    },
+    {
+     "t": 2.038,
+     "d": 0.15,
+     "w": "su"
+    },
+    {
+     "t": 2.188,
+     "d": 0.275,
+     "w": "nido"
+    }
+   ]
+  },
+  "es-garden-4": {
+   "text": "¡Una pequeña bondad puede empezar una gran historia!",
+   "file": "es-garden-4.mp3",
+   "dur": 3.72,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.237,
+     "w": "Una"
+    },
+    {
+     "t": 0.338,
+     "d": 0.45,
+     "w": "pequeña"
+    },
+    {
+     "t": 0.787,
+     "d": 0.375,
+     "w": "bondad"
+    },
+    {
+     "t": 1.163,
+     "d": 0.287,
+     "w": "puede"
+    },
+    {
+     "t": 1.45,
+     "d": 0.412,
+     "w": "empezar"
+    },
+    {
+     "t": 1.863,
+     "d": 0.175,
+     "w": "una"
+    },
+    {
+     "t": 2.038,
+     "d": 0.225,
+     "w": "gran"
+    },
+    {
+     "t": 2.263,
+     "d": 0.475,
+     "w": "historia"
+    }
+   ]
+  },
+  "es-home-2": {
+   "text": "Oyó un ruido pequeño. Un gatito escondido, con un poco de miedo.",
+   "file": "es-home-2.mp3",
+   "dur": 5.544,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.312,
+     "w": "Oyó"
+    },
+    {
+     "t": 0.438,
+     "d": 0.125,
+     "w": "un"
+    },
+    {
+     "t": 0.562,
+     "d": 0.325,
+     "w": "ruido"
+    },
+    {
+     "t": 0.887,
+     "d": 0.463,
+     "w": "pequeño"
+    },
+    {
+     "t": 2.337,
+     "d": 0.175,
+     "w": "Un"
+    },
+    {
+     "t": 2.513,
+     "d": 0.425,
+     "w": "gatito"
+    },
+    {
+     "t": 2.938,
+     "d": 0.575,
+     "w": "escondido"
+    },
+    {
+     "t": 3.538,
+     "d": 0.2,
+     "w": "con"
+    },
+    {
+     "t": 3.737,
+     "d": 0.125,
+     "w": "un"
+    },
+    {
+     "t": 3.862,
+     "d": 0.25,
+     "w": "poco"
+    },
+    {
+     "t": 4.112,
+     "d": 0.1,
+     "w": "de"
+    },
+    {
+     "t": 4.213,
+     "d": 0.325,
+     "w": "miedo"
+    }
+   ]
+  },
+  "es-home-3": {
+   "text": "Se acercó despacio y lo abrazó hasta que se sintió seguro.",
+   "file": "es-home-3.mp3",
+   "dur": 4.032,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.175,
+     "w": "Se"
+    },
+    {
+     "t": 0.275,
+     "d": 0.388,
+     "w": "acercó"
+    },
+    {
+     "t": 0.662,
+     "d": 0.588,
+     "w": "despacio"
+    },
+    {
+     "t": 1.25,
+     "d": 0.075,
+     "w": "y"
+    },
+    {
+     "t": 1.325,
+     "d": 0.113,
+     "w": "lo"
+    },
+    {
+     "t": 1.438,
+     "d": 0.375,
+     "w": "abrazó"
+    },
+    {
+     "t": 1.812,
+     "d": 0.25,
+     "w": "hasta"
+    },
+    {
+     "t": 2.062,
+     "d": 0.1,
+     "w": "que"
+    },
+    {
+     "t": 2.163,
+     "d": 0.125,
+     "w": "se"
+    },
+    {
+     "t": 2.288,
+     "d": 0.362,
+     "w": "sintió"
+    },
+    {
+     "t": 2.65,
+     "d": 0.425,
+     "w": "seguro"
+    }
+   ]
+  },
+  "es-home-4": {
+   "text": "¡Una pequeña bondad puede empezar una gran historia!",
+   "file": "es-home-4.mp3",
+   "dur": 3.72,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.237,
+     "w": "Una"
+    },
+    {
+     "t": 0.338,
+     "d": 0.45,
+     "w": "pequeña"
+    },
+    {
+     "t": 0.787,
+     "d": 0.375,
+     "w": "bondad"
+    },
+    {
+     "t": 1.163,
+     "d": 0.287,
+     "w": "puede"
+    },
+    {
+     "t": 1.45,
+     "d": 0.412,
+     "w": "empezar"
+    },
+    {
+     "t": 1.863,
+     "d": 0.175,
+     "w": "una"
+    },
+    {
+     "t": 2.038,
+     "d": 0.225,
+     "w": "gran"
+    },
+    {
+     "t": 2.263,
+     "d": 0.475,
+     "w": "historia"
+    }
+   ]
+  },
+  "es-najm-class-1": {
+   "text": "Наджм estaba en clase, trabajando con sus amigos.",
+   "file": "es-najm-class-1.mp3",
+   "dur": 3.504,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.388,
+     "w": "estaba"
+    },
+    {
+     "t": 0.487,
+     "d": 0.1,
+     "w": "en"
+    },
+    {
+     "t": 0.588,
+     "d": 0.425,
+     "w": "clase"
+    },
+    {
+     "t": 1.025,
+     "d": 0.625,
+     "w": "trabajando"
+    },
+    {
+     "t": 1.65,
+     "d": 0.15,
+     "w": "con"
+    },
+    {
+     "t": 1.8,
+     "d": 0.225,
+     "w": "sus"
+    },
+    {
+     "t": 2.025,
+     "d": 0.475,
+     "w": "amigos"
+    }
+   ]
+  },
+  "es-najm-garden-1": {
+   "text": "Наджм paseaba por el jardín de la escuela una mañana suave.",
+   "file": "es-najm-garden-1.mp3",
+   "dur": 3.912,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.5,
+     "w": "paseaba"
+    },
+    {
+     "t": 0.6,
+     "d": 0.188,
+     "w": "por"
+    },
+    {
+     "t": 0.787,
+     "d": 0.113,
+     "w": "el"
+    },
+    {
+     "t": 0.9,
+     "d": 0.375,
+     "w": "jardín"
+    },
+    {
+     "t": 1.275,
+     "d": 0.113,
+     "w": "de"
+    },
+    {
+     "t": 1.387,
+     "d": 0.1,
+     "w": "la"
+    },
+    {
+     "t": 1.488,
+     "d": 0.45,
+     "w": "escuela"
+    },
+    {
+     "t": 1.938,
+     "d": 0.2,
+     "w": "una"
+    },
+    {
+     "t": 2.138,
+     "d": 0.4,
+     "w": "mañana"
+    },
+    {
+     "t": 2.538,
+     "d": 0.412,
+     "w": "suave"
+    }
+   ]
+  },
+  "es-najm-home-1": {
+   "text": "Наджм estaba en casa, una tarde tranquila.",
+   "file": "es-najm-home-1.mp3",
+   "dur": 3.192,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.388,
+     "w": "estaba"
+    },
+    {
+     "t": 0.487,
+     "d": 0.113,
+     "w": "en"
+    },
+    {
+     "t": 0.6,
+     "d": 0.4,
+     "w": "casa"
+    },
+    {
+     "t": 1.113,
+     "d": 0.225,
+     "w": "una"
+    },
+    {
+     "t": 1.337,
+     "d": 0.338,
+     "w": "tarde"
+    },
+    {
+     "t": 1.675,
+     "d": 0.525,
+     "w": "tranquila"
+    }
+   ]
+  },
+  "es-nouri-class-1": {
+   "text": "Нури estaba en clase, trabajando con sus amigos.",
+   "file": "es-nouri-class-1.mp3",
+   "dur": 3.504,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.388,
+     "w": "estaba"
+    },
+    {
+     "t": 0.487,
+     "d": 0.1,
+     "w": "en"
+    },
+    {
+     "t": 0.588,
+     "d": 0.425,
+     "w": "clase"
+    },
+    {
+     "t": 1.025,
+     "d": 0.625,
+     "w": "trabajando"
+    },
+    {
+     "t": 1.65,
+     "d": 0.15,
+     "w": "con"
+    },
+    {
+     "t": 1.8,
+     "d": 0.225,
+     "w": "sus"
+    },
+    {
+     "t": 2.025,
+     "d": 0.475,
+     "w": "amigos"
+    }
+   ]
+  },
+  "es-nouri-garden-1": {
+   "text": "Нури paseaba por el jardín de la escuela una mañana suave.",
+   "file": "es-nouri-garden-1.mp3",
+   "dur": 3.912,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.5,
+     "w": "paseaba"
+    },
+    {
+     "t": 0.6,
+     "d": 0.188,
+     "w": "por"
+    },
+    {
+     "t": 0.787,
+     "d": 0.113,
+     "w": "el"
+    },
+    {
+     "t": 0.9,
+     "d": 0.375,
+     "w": "jardín"
+    },
+    {
+     "t": 1.275,
+     "d": 0.113,
+     "w": "de"
+    },
+    {
+     "t": 1.387,
+     "d": 0.1,
+     "w": "la"
+    },
+    {
+     "t": 1.488,
+     "d": 0.45,
+     "w": "escuela"
+    },
+    {
+     "t": 1.938,
+     "d": 0.2,
+     "w": "una"
+    },
+    {
+     "t": 2.138,
+     "d": 0.4,
+     "w": "mañana"
+    },
+    {
+     "t": 2.538,
+     "d": 0.412,
+     "w": "suave"
+    }
+   ]
+  },
+  "es-nouri-home-1": {
+   "text": "Нури estaba en casa, una tarde tranquila.",
+   "file": "es-nouri-home-1.mp3",
+   "dur": 3.192,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.388,
+     "w": "estaba"
+    },
+    {
+     "t": 0.487,
+     "d": 0.113,
+     "w": "en"
+    },
+    {
+     "t": 0.6,
+     "d": 0.4,
+     "w": "casa"
+    },
+    {
+     "t": 1.113,
+     "d": 0.225,
+     "w": "una"
+    },
+    {
+     "t": 1.337,
+     "d": 0.338,
+     "w": "tarde"
+    },
+    {
+     "t": 1.675,
+     "d": 0.525,
+     "w": "tranquila"
+    }
+   ]
+  },
+  "es-salma-class-1": {
+   "text": "Сальма estaba en clase, trabajando con sus amigos.",
+   "file": "es-salma-class-1.mp3",
+   "dur": 3.504,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.388,
+     "w": "estaba"
+    },
+    {
+     "t": 0.487,
+     "d": 0.1,
+     "w": "en"
+    },
+    {
+     "t": 0.588,
+     "d": 0.425,
+     "w": "clase"
+    },
+    {
+     "t": 1.025,
+     "d": 0.625,
+     "w": "trabajando"
+    },
+    {
+     "t": 1.65,
+     "d": 0.15,
+     "w": "con"
+    },
+    {
+     "t": 1.8,
+     "d": 0.225,
+     "w": "sus"
+    },
+    {
+     "t": 2.025,
+     "d": 0.475,
+     "w": "amigos"
+    }
+   ]
+  },
+  "es-salma-garden-1": {
+   "text": "Сальма paseaba por el jardín de la escuela una mañana suave.",
+   "file": "es-salma-garden-1.mp3",
+   "dur": 3.912,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.5,
+     "w": "paseaba"
+    },
+    {
+     "t": 0.6,
+     "d": 0.188,
+     "w": "por"
+    },
+    {
+     "t": 0.787,
+     "d": 0.113,
+     "w": "el"
+    },
+    {
+     "t": 0.9,
+     "d": 0.375,
+     "w": "jardín"
+    },
+    {
+     "t": 1.275,
+     "d": 0.113,
+     "w": "de"
+    },
+    {
+     "t": 1.387,
+     "d": 0.1,
+     "w": "la"
+    },
+    {
+     "t": 1.488,
+     "d": 0.45,
+     "w": "escuela"
+    },
+    {
+     "t": 1.938,
+     "d": 0.2,
+     "w": "una"
+    },
+    {
+     "t": 2.138,
+     "d": 0.4,
+     "w": "mañana"
+    },
+    {
+     "t": 2.538,
+     "d": 0.412,
+     "w": "suave"
+    }
+   ]
+  },
+  "es-salma-home-1": {
+   "text": "Сальма estaba en casa, una tarde tranquila.",
+   "file": "es-salma-home-1.mp3",
+   "dur": 3.192,
+   "words": [
+    {
+     "t": 0.1,
+     "d": 0.388,
+     "w": "estaba"
+    },
+    {
+     "t": 0.487,
+     "d": 0.113,
+     "w": "en"
+    },
+    {
+     "t": 0.6,
+     "d": 0.4,
+     "w": "casa"
+    },
+    {
+     "t": 1.113,
+     "d": 0.225,
+     "w": "una"
+    },
+    {
+     "t": 1.337,
+     "d": 0.338,
+     "w": "tarde"
+    },
+    {
+     "t": 1.675,
+     "d": 0.525,
+     "w": "tranquila"
+    }
+   ]
+  }
+ }
+}
