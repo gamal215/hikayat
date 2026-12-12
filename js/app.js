@@ -139,6 +139,13 @@
     loadSound();
   }
 
+  function renderPoster() {
+    if (!ready || !S.getManifest()) return;
+    film = null;
+    const f = F.buildFilm(state, S.getManifest(), lang);
+    F.render(ctx, f, 1.2, W, H);
+  }
+
   let soundToken = 0;
   async function loadSound() {
     const token = ++soundToken;
@@ -147,9 +154,9 @@
     try {
       await S.load(lang === 'en' ? 'audio/manifest-en.json' : 'audio/manifest.json');
       await S.decodeAll();
-      if (token === soundToken) { ready = true; makeBtn.disabled = false; }
+      if (token === soundToken) { ready = true; makeBtn.disabled = false; if (player.hidden) renderPoster(); }
     } catch (e) {
-      if (token === soundToken) { ready = true; makeBtn.disabled = false; }
+      if (token === soundToken) { ready = true; makeBtn.disabled = false; if (player.hidden) renderPoster(); }
     }
   }
 
