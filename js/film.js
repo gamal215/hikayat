@@ -35,6 +35,37 @@
     ]
   };
 
+  const BEATS = {
+    garden: ['walk', 'listen', 'notice', 'careful', 'hold', 'help', 'wait', 'worry', 'hope', 'cheer'],
+    class:  ['walk', 'notice', 'think', 'think', 'point', 'give', 'hold', 'hope', 'cheer', 'still'],
+    home:   ['walk', 'listen', 'notice', 'careful', 'sit', 'help', 'hope', 'hold', 'still', 'cheer']
+  };
+
+  const POSE = {
+    walk:    { a1R: 0.58, a2R: 0.18, a1L: -0.58, a2L: 0.18, lean: 2, tilt: 0, turn: 0.1, eyeY: 0, open: 1.00, brow: 0.1, face: 'neutral', dy: 0 },
+    stand:   { a1R: 0.34, a2R: 0.10, a1L: -0.34, a2L: 0.10, lean: 0, tilt: 0, turn: 0, eyeY: 0, open: 1.00, brow: 0.0, face: 'neutral', dy: 0 },
+    listen:  { a1R: 0.22, a2R: 0.38, a1L: -0.22, a2L: 0.38, lean: 0, tilt: -3, turn: 0.35, eyeY: -0.2, open: 1.06, brow: 0.45, face: 'think', dy: 0 },
+    notice:  { a1R: 0.46, a2R: 0.06, a1L: -0.46, a2L: 0.06, lean: 3, tilt: -5, turn: 0.5, eyeY: 0.6, open: 1.18, brow: 0.9, face: 'wow', dy: 0 },
+    careful: { a1R: 0.16, a2R: 0.58, a1L: -0.16, a2L: 0.58, lean: 5, tilt: -4, turn: 0.3, eyeY: 0.5, open: 1.05, brow: 0.6, face: 'think', dy: 6 },
+    hold:    { a1R: 0.86, a2R: 0.96, a1L: -0.86, a2L: 0.96, lean: 4, tilt: 6, turn: 0, eyeY: 0.4, open: 0.95, brow: 0.5, face: 'think', dy: 8 },
+    help:    { a1R: 1.06, a2R: 0.62, a1L: -0.36, a2L: 0.22, lean: 8, tilt: 8, turn: 0.2, eyeY: 0.5, open: 0.95, brow: 0.4, face: 'think', dy: 10 },
+    sit:     { a1R: 0.26, a2R: 0.32, a1L: -0.26, a2L: 0.32, lean: 6, tilt: 2, turn: 0, eyeY: 0.2, open: 1.00, brow: 0.3, face: 'neutral', dy: 26 },
+    wait:    { a1R: 0.30, a2R: 0.22, a1L: -0.30, a2L: 0.22, lean: 0, tilt: 1, turn: -0.2, eyeY: 0, open: 0.95, brow: 0.2, face: 'neutral', dy: 0 },
+    worry:   { a1R: 0.12, a2R: 0.46, a1L: -0.12, a2L: 0.46, lean: 2, tilt: -2, turn: 0.3, eyeY: -0.3, open: 1.12, brow: 1.0, face: 'wow', dy: 0 },
+    hope:    { a1R: 1.36, a2R: 0.26, a1L: -0.52, a2L: 0.20, lean: -2, tilt: -6, turn: 0.2, eyeY: -0.6, open: 1.08, brow: 0.7, face: 'wow', dy: 0 },
+    give:    { a1R: 1.16, a2R: 0.36, a1L: -0.30, a2L: 0.16, lean: 2, tilt: 2, turn: 0.25, eyeY: 0.2, open: 1.00, brow: 0.4, face: 'neutral', dy: 0 },
+    point:   { a1R: 1.62, a2R: 0.05, a1L: -0.34, a2L: 0.10, lean: 4, tilt: -4, turn: 0.6, eyeY: -0.1, open: 1.10, brow: 0.7, face: 'wow', dy: 0 },
+    think:   { a1R: 0.56, a2R: 1.16, a1L: -0.30, a2L: 0.15, lean: 0, tilt: -4, turn: -0.25, eyeY: -0.35, open: 0.92, brow: 0.35, face: 'think', dy: 0 },
+    still:   { a1R: 0.30, a2R: 0.12, a1L: -0.30, a2L: 0.12, lean: 0, tilt: 1, turn: 0, eyeY: 0, open: 0.98, brow: 0.1, face: 'neutral', dy: 0 },
+    cheer:   { a1R: 2.75, a2R: 0.12, a1L: -2.75, a2L: 0.12, lean: -4, tilt: -3, turn: 0, eyeY: 0, open: 1.10, brow: 0.5, face: 'happy', dy: -10 }
+  };
+
+  function lineIndexAt(f, t) {
+    let i = 0;
+    for (let k = 0; k < f.lines.length; k++) if (t >= f.lines[k].t) i = k;
+    return i;
+  }
+
   function buildFilm(sel, manifest, lang) {
     const I = window.HKI18N;
     const L2 = lang || 'ar';
@@ -43,18 +74,27 @@
     const look = sel.look || 'day';
     const clips = manifest.clips;
     const pre = L2 === 'ar' ? '' : L2 + '-';
-    const keys = [pre + hero.id + '-' + world + '-1', pre + world + '-2', pre + world + '-3', pre + world + '-4'];
+    const beats = BEATS[world] || BEATS.garden;
+    const n = beats.length;
+    const wanted = [pre + hero.id + '-' + world + '-1'];
+    for (let i = 2; i <= n; i++) wanted.push(pre + world + '-' + i);
+    const keys = wanted.filter((k) => clips[k]);
     let t = 1.05;
     const lines = keys.map((k, i) => {
       const c = clips[k];
-      const line = { t, dur: c.dur, text: c.text, key: k, words: c.words || [], file: c.file };
-      t += c.dur + (i < 3 ? 0.34 : 0.45);
+      const line = { t, dur: c.dur, text: c.text, key: k, words: c.words || [], file: c.file, beat: beats[i] || 'stand' };
+      t += c.dur + (i < n - 1 ? 0.34 : 0.45);
       return line;
     });
-    const duration = t + 1.35;
+    if (!lines.length) lines.push({ t: 1.05, dur: 3.2, text: '', key: '', words: [], file: '', beat: 'stand' });
+    const duration = lines[lines.length - 1].t + lines[lines.length - 1].dur + 1.35;
     const st = (I.stories[world] || I.stories.garden)[L2];
     const nm = ((I.heroes[hero.id] || {})[L2] || {}).name || hero.name;
-    const wordChips = st.words.map((w, i) => ({ ...w, at: lines[i + 1].t + 0.35 }));
+    const chipIdx = [2, Math.floor(lines.length / 2), lines.length - 2];
+    const wordChips = (st.words || []).map((w, i) => {
+      const li = Math.max(0, Math.min(chipIdx[i] == null ? 1 : chipIdx[i], lines.length - 1));
+      return { ...w, at: lines[li].t + 0.35 };
+    });
     return {
       hero, world, look, duration, lines, wordChips, lang: L2,
       title: L2 === 'ar' ? 'حكاية ' + nm : nm,
@@ -70,60 +110,40 @@
   }
 
   function poseAt(f, t, W, H) {
-    const L = f.lines, E = f.duration;
-    const a0 = L[0].t, a1 = L[1].t, a2 = L[2].t, a3 = L[3].t;
+    const E = f.duration;
     const baseY = H * 0.855, baseX = W * 0.5, s = H / 1280 * 1.34;
+    const i = lineIndexAt(f, t);
+    const cur = POSE[f.lines[i].beat] || POSE.stand;
+    const prev = i > 0 ? (POSE[f.lines[i - 1].beat] || POSE.stand) : cur;
+    const k = seg(t, f.lines[i].t, f.lines[i].t + 0.55);
+    const B = (a, b) => lerp(a, b, k);
 
     const enterK = kf(t, [[0, -300], [0.55, -150], [1.0, 0]]);
     const hop = t < 1.05 ? Math.abs(Math.sin(t * Math.PI * 2.1)) * 46 * (1 - seg(t, 0.85, 1.05)) : 0;
-    const endHop = Math.abs(Math.sin(clamp((t - (E - 1.5)) / 0.6, 0, 1) * Math.PI)) * 34;
     const sway = Math.sin(t * 1.5) * 0.035;
     const breathe = Math.sin(t * 1.9) * 0.012;
+    const dy = B(prev.dy || 0, cur.dy || 0);
 
     const p = {
-      x: baseX + enterK, y: baseY, s,
-      bob: hop + endHop + Math.sin(t * 1.9) * 3,
-      lean: 0, headTilt: 0, headTurn: 0,
-      armL: { a1: -0.34 + sway, a2: 0.08 }, armR: { a1: 0.34 + sway, a2: 0.08 },
+      x: baseX + enterK, y: baseY + dy, s,
+      bob: hop + Math.sin(t * 1.9) * 3,
+      lean: B(prev.lean, cur.lean), headTilt: B(prev.tilt, cur.tilt), headTurn: B(prev.turn, cur.turn),
+      armL: { a1: B(prev.a1L, cur.a1L) - sway, a2: B(prev.a2L, cur.a2L) },
+      armR: { a1: B(prev.a1R, cur.a1R) + sway, a2: B(prev.a2R, cur.a2R) },
       legL: { a1: 0.05, a2: 0.05 }, legR: { a1: -0.05, a2: 0.05 },
-      mouth: 0, blink: 0, eyeX: 0, eyeY: 0, eyeOpen: 1, brow: 0, squash: breathe
+      mouth: 0, blink: 0, eyeX: 0, eyeY: B(prev.eyeY, cur.eyeY), eyeOpen: B(prev.open, cur.open),
+      brow: B(prev.brow, cur.brow), squash: breathe
     };
     if (hop > 4) { p.legL = { a1: 0.45, a2: 0.7 }; p.legR = { a1: -0.45, a2: 0.7 }; }
-
-    const r1 = kf(t, [[a0 - 0.2, 0.34], [a0 + 0.4, 0.58], [a0 + 1.2, 0.32], [a0 + 2.0, 0.62], [a1 - 0.3, 0.16]]);
-    const point = seg(t, a1 - 0.1, a1 + 0.4) * (1 - seg(t, a2 - 0.5, a2 - 0.1));
-    const hold = seg(t, a2 + 0.1, a2 + 0.7) * (1 - seg(t, a3 - 0.5, a3 - 0.1));
-    const cheer = seg(t, a3 + 0.15, a3 + 0.75) * (1 - seg(t, E - 1.7, E - 1.1));
-    const wave = seg(t, E - 1.5, E - 1.0);
-
-    let a1R = r1, a2R = 0.18 + Math.sin(t * 3.1) * 0.12;
-    a1R = lerp(a1R, 1.62 + Math.sin(t * 2.4) * 0.10, point); a2R = lerp(a2R, 0.05, point);
-    a1R = lerp(a1R, 0.85, hold); a2R = lerp(a2R, 0.95, hold);
-    a1R = lerp(a1R, 2.75 + Math.sin(t * 8) * 0.18, cheer); a2R = lerp(a2R, 0.12, cheer);
-    a1R = lerp(a1R, 2.45 + Math.sin(t * 12) * 0.35, wave); a2R = lerp(a2R, 0.25, wave);
-    p.armR = { a1: a1R, a2: a2R };
-
-    let a1L = -0.34 - sway, a2L = 0.08 + Math.sin(t * 2.6 + 1) * 0.10;
-    a1L = lerp(a1L, -0.95, hold * 0.9); a2L = lerp(a2L, 0.85, hold * 0.9);
-    a1L = lerp(a1L, -2.75 + Math.sin(t * 8 + 1) * 0.18, cheer); a2L = lerp(a2L, 0.12, cheer);
-    a1L = lerp(a1L, -1.9, wave * 0.6);
-    p.armL = { a1: a1L, a2: a2L };
-
-    p.lean = lerp(0, 7, point) + lerp(0, 4, hold) - lerp(0, 4, cheer);
-    p.headTurn = lerp(0, 0.75, point) - lerp(0, 0.2, hold) + Math.sin(t * 1.3) * 0.08;
-    p.headTilt = lerp(0, -6, point) + lerp(0, 4, hold) + lerp(0, -3, cheer);
-    p.eyeX = lerp(0, 0.7, point);
-    p.eyeY = lerp(0, -0.2, point) + lerp(0, 0.4, hold * 0.6);
-    p.eyeOpen = 1 + 0.16 * point + 0.10 * cheer;
-    p.brow = 0.9 * point + 0.5 * cheer;
+    if (f.lines[i].beat === 'sit') { p.legL = { a1: 1.15, a2: 1.35 }; p.legR = { a1: 1.05, a2: 1.3 }; }
+    if (f.lines[i].beat === 'walk') { p.legL = { a1: 0.35 + Math.sin(t * 4) * 0.22, a2: 0.5 }; p.legR = { a1: -0.35 - Math.sin(t * 4) * 0.22, a2: 0.5 }; }
+    p.headTurn += Math.sin(t * 1.3) * 0.08;
+    p.eyeX = Math.sin(t * 0.9) * 0.12;
     p.mouth = talkAt(f, t) ? 0.32 + 0.55 * Math.abs(Math.sin(t * 12.5)) : 0.06;
-    // التعبير بيتغيّر مع الحكاية
-    if (cheer > 0.5) p.face = 'happy';
-    else if (hold > 0.4) p.face = 'think';
-    else if (point > 0.4) p.face = 'wow';
-    else p.face = 'neutral';
+    p.face = k > 0.55 ? cur.face : prev.face;
 
-    const blinks = [1.35, a0 + 2.2, a1 + 1.4, a2 + 2.0, a3 + 1.3, E - 2.1];
+    const blinks = [1.35, E - 2.1];
+    for (const l of f.lines) blinks.push(l.t + 1.9);
     let bl = 0;
     for (const b of blinks) { const d = Math.abs(t - b); if (d < 0.075) bl = Math.max(bl, 1 - d / 0.075); }
     p.blink = bl;
@@ -132,13 +152,23 @@
 
   function shotsFor(f) {
     const L = f.lines, E = f.duration;
-    return [
-      { t0: 0, t1: L[0].t + 0.7, z0: 0.78, z1: 0.90, cx0: 0.44, cx1: 0.50, cy0: 0.58, cy1: 0.55, r0: 0.6, r1: -0.3 },
-      { t0: L[0].t + 0.7, t1: L[1].t + 0.5, z0: 0.90, z1: 1.02, cx0: 0.50, cx1: 0.52, cy0: 0.55, cy1: 0.54, r0: -0.3, r1: 0.2 },
-      { t0: L[1].t + 0.5, t1: L[2].t + 0.7, z0: 1.04, z1: 1.24, cx0: 0.54, cx1: 0.58, cy0: 0.53, cy1: 0.46, r0: 0.2, r1: -1.5 },
-      { t0: L[2].t + 0.7, t1: L[3].t + 0.6, z0: 1.22, z1: 1.30, cx0: 0.62, cx1: 0.58, cy0: 0.50, cy1: 0.50, r0: 0.9, r1: 0.6 },
-      { t0: L[3].t + 0.6, t1: E, z0: 1.30, z1: 0.94, cx0: 0.54, cx1: 0.50, cy0: 0.50, cy1: 0.57, r0: 0.4, r1: 0 }
-    ];
+    const shots = [];
+    const first = L[0].t + 0.7;
+    shots.push({ t0: 0, t1: first, z0: 0.80, z1: 0.92, cx0: 0.44, cx1: 0.50, cy0: 0.58, cy1: 0.55, r0: 0.6, r1: -0.3 });
+    for (let i = 0; i < L.length; i++) {
+      const t0 = (i === 0 ? first : L[i].t + 0.35);
+      const t1 = (i === L.length - 1 ? E : L[i + 1].t + 0.35);
+      const close = i % 3 === 2;
+      shots.push({
+        t0, t1,
+        z0: close ? 1.16 : 0.98, z1: close ? 1.28 : 1.08,
+        cx0: 0.50 + (i % 2 ? 0.05 : -0.03), cx1: 0.50 + (i % 2 ? -0.02 : 0.04),
+        cy0: 0.55, cy1: close ? 0.48 : 0.53,
+        r0: (i % 2 ? 0.4 : -0.4), r1: (i % 2 ? -0.5 : 0.5)
+      });
+    }
+    shots.push({ t0: E - 1.6, t1: E, z0: 1.18, z1: 0.94, cx0: 0.54, cx1: 0.50, cy0: 0.50, cy1: 0.57, r0: 0.4, r1: 0 });
+    return shots;
   }
 
   function cameraAt(f, t) {
@@ -346,53 +376,56 @@
   }
 
   function drawFx(ctx, f, t, W, H, pose) {
-    const L = f.lines, E = f.duration;
-    if (f.world === 'garden') {
-      const show = seg(t, L[1].t - 0.15, L[1].t + 0.35);
-      const fly = seg(t, L[3].t + 0.1, E - 0.9);
-      if (show > 0.01 && fly < 1) {
-        ctx.save();
-        ctx.globalAlpha = show * (1 - fly);
-        const bx = pose.x + 158 + fly * 40;
-        const by = pose.y - 62 - fly * 520;
-        A.drawBird(ctx, bx, by, 1.05 - fly * 0.45, t, fly > 0.02 ? 1 : 0.15);
-        ctx.restore();
-      }
-    }
-    const sp = seg(t, L[1].t - 0.1, L[1].t + 0.4) * (1 - seg(t, L[2].t - 0.5, L[2].t - 0.1));
-    if (sp > 0.01) {
-      const cx = pose.x + 150, cy = pose.y - 150;
-      for (let i = 0; i < 3; i++) {
-        const a = t * 3 + i * 2.1;
-        A.sparkle(ctx, cx + Math.cos(a) * 40, cy + Math.sin(a * 1.3) * 30, 26 + Math.sin(a) * 10, sp * (0.55 + 0.45 * Math.sin(a * 2)));
-      }
-    }
-    const b = seg(t, L[1].t, L[1].t + 0.3) * (1 - seg(t, L[1].t + 1.7, L[1].t + 2.0));
-    if (b > 0.01) A.bubble(ctx, pose.x + 120, pose.y - 410, 0.9 + 0.06 * Math.sin(t * 6), '!', b);
+    const E = f.duration;
+    const i = lineIndexAt(f, t);
+    const beat = f.lines[i].beat;
+    const sinceLine = t - f.lines[i].t;
 
-    const hh = seg(t, L[2].t + 0.5, L[2].t + 1.0) * (1 - seg(t, L[3].t - 0.7, L[3].t - 0.2));
-    if (hh > 0.01) {
-      for (let i = 0; i < 4; i++) {
-        const a = t * 1.7 + i * 1.6;
-        A.sparkle(ctx, pose.x + 96 + Math.cos(a) * 46, pose.y - 390 + Math.sin(a * 1.4) * 34, 16 + Math.sin(a) * 5, hh * 0.8);
+    if (f.world === 'garden') {
+      const showBeats = ['notice', 'careful', 'hold', 'help', 'wait', 'worry', 'hope'];
+      const on = showBeats.indexOf(beat) >= 0 || beat === 'cheer';
+      const fly = beat === 'hope' ? seg(t, f.lines[i].t + 0.6, f.lines[i].t + 2.2) : (beat === 'cheer' ? 1 : 0);
+      if (on && fly < 1) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, sinceLine * 2) * (1 - fly);
+        const bx = pose.x + 150 + fly * 40;
+        const by = pose.y - 58 - fly * 460;
+        A.drawBird(ctx, bx, by, 1.02 - fly * 0.45, t, fly > 0.02 ? 1 : 0.15);
+        ctx.restore();
       }
     }
-    const ch = seg(t, L[3].t + 0.2, L[3].t + 0.5) * (1 - seg(t, E - 1.4, E - 1.0));
-    if (ch > 0.01) {
-      const cols = ['#FFC94D', '#EF6F8B', '#4C7DF0', '#35C2B0', '#C79BFF'];
-      for (let i = 0; i < 24; i++) {
-        const st = L[3].t + 0.2 + (i % 7) * 0.12;
-        const life = clamp((t - st) / 2.8, 0, 1);
-        if (life <= 0 || life >= 1) continue;
-        const px = (i * 97) % W;
-        const py = -40 + life * (H * 0.92) + Math.sin(t * 2 + i) * 16;
-        ctx.save();
-        ctx.globalAlpha = (1 - life) * ch;
-        ctx.translate(px + Math.sin(t * 1.4 + i) * 26, py);
-        ctx.rotate(t * 2 + i);
-        ctx.fillStyle = cols[i % cols.length];
-        ctx.fillRect(-7, -4, 14, 8);
-        ctx.restore();
+
+    if (beat === 'notice') {
+      const b = Math.min(1, sinceLine * 2) * (1 - seg(t, f.lines[i].t + 1.6, f.lines[i].t + 2.0));
+      if (b > 0.01) A.bubble(ctx, pose.x + 120, pose.y - 410, 0.9 + 0.06 * Math.sin(t * 6), '!', b);
+    }
+    if (beat === 'hold' || beat === 'give') {
+      const hh = Math.min(1, sinceLine * 1.5) * (1 - seg(t, f.lines[i].t + 2.2, f.lines[i].t + 2.8));
+      if (hh > 0.01) {
+        for (let k = 0; k < 4; k++) {
+          const a = t * 1.7 + k * 1.6;
+          A.sparkle(ctx, pose.x + 96 + Math.cos(a) * 46, pose.y - 390 + Math.sin(a * 1.4) * 34, 16 + Math.sin(a) * 5, hh * 0.8);
+        }
+      }
+    }
+    if (beat === 'cheer') {
+      const ch = Math.min(1, sinceLine * 2) * (1 - seg(t, E - 1.4, E - 1.0));
+      if (ch > 0.01) {
+        const cols = ['#FFC94D', '#EF6F8B', '#4C7DF0', '#35C2B0', '#C79BFF'];
+        for (let k = 0; k < 24; k++) {
+          const st = f.lines[i].t + (k % 7) * 0.12;
+          const life = clamp((t - st) / 2.8, 0, 1);
+          if (life <= 0 || life >= 1) continue;
+          const px = (k * 97) % W;
+          const py = -40 + life * (H * 0.92) + Math.sin(t * 2 + k) * 16;
+          ctx.save();
+          ctx.globalAlpha = (1 - life) * ch;
+          ctx.translate(px + Math.sin(t * 1.4 + k) * 26, py);
+          ctx.rotate(t * 2 + k);
+          ctx.fillStyle = cols[k % cols.length];
+          ctx.fillRect(-7, -4, 14, 8);
+          ctx.restore();
+        }
       }
     }
   }
