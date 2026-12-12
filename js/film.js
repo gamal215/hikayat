@@ -331,7 +331,7 @@
     ctx.fillStyle = 'rgba(26,22,40,0.80)';
     ctx.fillRect(0, 0, W, H);
     ctx.globalAlpha = k;
-    ctx.direction = 'rtl';
+    ctx.direction = f.lang === 'en' ? 'ltr' : 'rtl';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#FFF3D6';
     ctx.font = '800 54px Cairo, system-ui, sans-serif';
