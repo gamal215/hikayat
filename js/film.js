@@ -276,26 +276,31 @@
   function drawWordChip(ctx, f, t, W, H) {
     const chip = f.wordChips.find((w) => t >= w.at && t <= w.at + 2.7);
     if (!chip) return;
-    const k = seg(t, chip.at, chip.at + 0.32) * (1 - seg(t, chip.at + 2.4, chip.at + 2.7));
+    const k = seg(t, chip.at, chip.at + 0.24) * (1 - seg(t, chip.at + 2.5, chip.at + 2.7));
     if (k <= 0.01) return;
     ctx.save();
     ctx.globalAlpha = k;
     ctx.direction = 'rtl';
-    const cw = Math.min(W - 90, 470);
-    ctx.translate(W - 45 - cw / 2, H * 0.225 + (1 - k) * -18);
-    ctx.fillStyle = 'rgba(255,248,235,0.97)';
-    A.rr(ctx, -cw / 2, -62, cw, 124, 26); ctx.fill();
-    ctx.strokeStyle = '#FFC94D'; ctx.lineWidth = 5; ctx.stroke();
+    const cw = Math.min(W - 80, 480);
+    ctx.translate(W - 40 - cw / 2, H * 0.225 + (1 - k) * -18);
+    ctx.shadowColor = 'rgba(42,24,4,0.30)';
+    ctx.shadowBlur = 22; ctx.shadowOffsetY = 9;
+    ctx.fillStyle = '#FFFDF6';
+    A.rr(ctx, -cw / 2, -64, cw, 128, 26); ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = '#C97A16'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2;
+    A.rr(ctx, -cw / 2 + 6, -58, cw - 12, 116, 22); ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#8A5A12';
-    ctx.font = '600 24px Cairo, system-ui, sans-serif';
-    ctx.fillText((window.HKI18N[f.lang || 'ar'] || window.HKI18N.ar).wordLabel, 0, -34);
-    ctx.fillStyle = '#2A2036';
-    ctx.font = '800 44px Cairo, system-ui, sans-serif';
+    ctx.fillStyle = '#6E430A';
+    ctx.font = '700 23px Cairo, system-ui, sans-serif';
+    ctx.fillText((window.HKI18N[f.lang || 'ar'] || window.HKI18N.ar).wordLabel, 0, -36);
+    ctx.fillStyle = '#171225';
+    ctx.font = '800 46px Cairo, system-ui, sans-serif';
     ctx.fillText(chip.word, 0, 6);
-    ctx.fillStyle = '#5C5468';
-    ctx.font = '600 22px Cairo, system-ui, sans-serif';
-    ctx.fillText(chip.meaning, 0, 44);
+    ctx.fillStyle = '#3F3950';
+    ctx.font = '700 23px Cairo, system-ui, sans-serif';
+    ctx.fillText(chip.meaning, 0, 46);
     ctx.restore();
   }
 
