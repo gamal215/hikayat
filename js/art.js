@@ -34,7 +34,7 @@
     day: {
       id: 'day', name: 'نهار دافي',
       sky: ['#7CC9F0', '#CFEBFA', '#FFF3DC'], sun: '#FFD36E', glow: 'rgba(255,224,150,0.55)',
-      hill: '#9BD79A', hill2: '#74BE84', ground: '#A9DE7B', groundDark: '#84C258',
+      hill: '#A8D98A', hill2: '#86C47A', ground: '#B9DC6C', groundDark: '#8FBE4E',
       tree: '#4FA05A', treeDark: '#357C46', trunk: '#8B5E3C', trunkDark: '#6E472C',
       wall: '#FBEBD0', wallShade: '#E8CFA8', window: '#BFE9FA',
       shadow: 'rgba(60,50,70,0.16)', star: false, ray: 'rgba(255,245,200,0.28)',
@@ -97,10 +97,13 @@
     ctx.scale(s, s);
     ctx.translate(0, -(p.bob || 0));
 
-    ctx.fillStyle = 'rgba(48,38,60,0.16)';
-    ctx.beginPath();
-    ctx.ellipse(0, 4, 84 - (p.bob || 0) * 0.3, 16, 0, 0, TAU);
-    ctx.fill();
+    const shR = 88 - (p.bob || 0) * 0.3;
+    const shG = ctx.createRadialGradient(0, 6, 6, 0, 6, shR);
+    shG.addColorStop(0, 'rgba(40,30,55,0.30)');
+    shG.addColorStop(0.55, 'rgba(40,30,55,0.14)');
+    shG.addColorStop(1, 'rgba(40,30,55,0)');
+    ctx.fillStyle = shG;
+    ctx.beginPath(); ctx.ellipse(0, 6, shR, 22, 0, 0, TAU); ctx.fill();
 
     const geo = (side, a) => {
       const sx = side * 30, sy = shY + 16;
@@ -125,9 +128,7 @@
       ctx.save(); ctx.globalAlpha = 0.35;
       stroke2(ctx, g.el.x + 6, g.el.y, g.wr.x + 6, g.wr.y, 7, c.skinMid);
       ctx.restore();
-      ctx.fillStyle = c.skin;
-      ctx.beginPath(); ctx.arc(g.wr.x, g.wr.y, 14, 0, TAU); ctx.fill();
-      ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.stroke();
+      hand(ctx, g.wr.x, g.wr.y, g.a.a1 + g.a.a2, 13, c);
     };
 
     const legDraw = (side, leg) => {
@@ -185,10 +186,20 @@
     ctx.restore();
     torso();
     ctx.strokeStyle = OUT; ctx.lineWidth = 3.2; ctx.stroke();
+    // ياقة
     ctx.fillStyle = c.shirtDark;
     ctx.beginPath();
-    ctx.moveTo(-14, -134); ctx.quadraticCurveTo(0, -122, 14, -134);
-    ctx.quadraticCurveTo(0, -129, -14, -134); ctx.fill();
+    ctx.moveTo(-15, -136); ctx.quadraticCurveTo(0, -120, 15, -136);
+    ctx.quadraticCurveTo(0, -130, -15, -136); ctx.fill();
+    // خياطة تحت
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-22, -6); ctx.quadraticCurveTo(0, 4, 22, -6); ctx.stroke();
+    // جيب صغير
+    ctx.strokeStyle = c.shirtDark; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-14, -78); ctx.lineTo(-14, -58); ctx.lineTo(6, -58); ctx.lineTo(6, -78);
+    ctx.stroke();
     ctx.restore();
 
     fore(gL); fore(gR);
@@ -393,6 +404,22 @@
     ctx.restore();
   }
 
+  function hand(ctx, x, y, ang, r, c) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.fillStyle = c.skin;
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(0, 0, r * 0.92, r * 0.78, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      const fx = -r * 0.56 + i * r * 0.37;
+      rr(ctx, fx - 2.1, r * 0.5, 4.2, r * 0.72, 2.1); ctx.fill(); ctx.stroke();
+    }
+    rr(ctx, -r * 1.2, -r * 0.2, r * 0.5, r * 0.72, 2.6); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
   /* ================= العوالم ================= */
   function drawWorld(ctx, world, look, t, W, H) {
     const L = LOOKS[look] || LOOKS.day;
@@ -483,7 +510,16 @@
     ctx.lineTo(W + 420, hz + 240); ctx.lineTo(-420, hz + 240); ctx.closePath(); ctx.fill();
     ctx.globalAlpha = 1;
 
-    // مبنى المدرسة
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = L.hill2;
+    rr(ctx, W * 0.06, hz - 118, W * 0.34, 110, 6); ctx.fill();
+    rr(ctx, W * 0.62, hz - 96, W * 0.30, 92, 6); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    for (let i = 0; i < 6; i++) { rr(ctx, W * 0.09 + i * 40, hz - 96, 18, 26, 3); ctx.fill(); }
+    for (let i = 0; i < 5; i++) { rr(ctx, W * 0.65 + i * 40, hz - 76, 16, 22, 3); ctx.fill(); }
+    ctx.restore();
+
     const wy = hz - 46, wH = 196;
     ctx.fillStyle = L.wall;
     ctx.fillRect(-80, wy, W + 160, wH);
@@ -521,6 +557,17 @@
     g2.addColorStop(0, L.ground); g2.addColorStop(1, L.groundDark);
     ctx.fillStyle = g2;
     ctx.fillRect(-420, gy, W + 840, H + 700);
+    const bs = ctx.createLinearGradient(0, gy - 8, 0, gy + 70);
+    bs.addColorStop(0, 'rgba(50,60,35,0.28)');
+    bs.addColorStop(1, 'rgba(50,60,35,0)');
+    ctx.fillStyle = bs;
+    ctx.fillRect(-420, gy - 8, W + 840, 80);
+    const lg = ctx.createRadialGradient(W * 0.6, gy + 150, 20, W * 0.6, gy + 150, W * 1.0);
+    lg.addColorStop(0, 'rgba(255,244,180,0.50)');
+    lg.addColorStop(0.6, 'rgba(255,240,170,0.16)');
+    lg.addColorStop(1, 'rgba(255,240,170,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(-420, gy, W + 840, H + 400);
     // ممر
     ctx.fillStyle = L.star ? 'rgba(210,220,240,0.13)' : 'rgba(255,250,235,0.34)';
     ctx.beginPath(); ctx.ellipse(W * 0.5, H * 0.93, W * 0.42, H * 0.10, 0, 0, TAU); ctx.fill();
@@ -538,6 +585,12 @@
     tree(ctx, L, W - 66, gy + 8, 1.05, t, 1.7);
     tree(ctx, L, W * 0.30, gy + 2, 0.72, t, 3.1);
 
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = '#2E4A22';
+    ctx.beginPath(); ctx.ellipse(84, gy + 30, 120, 26, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(W - 66, gy + 16, 105, 22, 0, 0, TAU); ctx.fill();
+    ctx.restore();
     // شجيرات
     for (let i = 0; i < 8; i++) {
       const bx = 6 + i * 98;
@@ -564,6 +617,18 @@
       }
       ctx.fillStyle = '#FFE9A8';
       ctx.beginPath(); ctx.arc(fx + sway, fy, 3.2, 0, TAU); ctx.fill();
+    }
+    // أوراق طايرة
+    for (let i = 0; i < 8; i++) {
+      const lx = ((t * (14 + i * 3) + i * 180) % (W + 240)) - 120;
+      const ly = 120 + ((i * 97) % (H * 0.45)) + Math.sin(t * 1.4 + i) * 22;
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.translate(lx, ly);
+      ctx.rotate(t * 1.6 + i);
+      ctx.fillStyle = i % 2 ? L.tree : L.treeDark;
+      ctx.beginPath(); ctx.ellipse(0, 0, 9, 4.5, 0, 0, TAU); ctx.fill();
+      ctx.restore();
     }
     // عصافير
     if (!L.star) {
@@ -820,6 +885,56 @@
     ctx.restore();
   }
 
+  function drawFront(ctx, world, look, t, W, H) {
+    const L = LOOKS[look] || LOOKS.day;
+    ctx.save();
+    for (let i = 0; i < 14; i++) {
+      const px = (i * 137 + t * (6 + i % 4)) % W;
+      const py = 160 + ((i * 89) % (H * 0.6)) + Math.sin(t * 0.8 + i) * 14;
+      ctx.globalAlpha = 0.25 + 0.25 * Math.sin(t * 1.6 + i);
+      ctx.fillStyle = '#FFF6D8';
+      ctx.beginPath(); ctx.arc(px, py, 2.6 + (i % 3), 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+    const vg = ctx.createLinearGradient(0, H * 0.86, 0, H + 40);
+    vg.addColorStop(0, 'rgba(20,16,30,0)');
+    vg.addColorStop(1, 'rgba(20,16,30,0.34)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(-400, H * 0.86, W + 800, H * 0.3);
+    if (world !== 'garden') {
+      ctx.save();
+      ctx.globalAlpha = 0.12;
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(-400, H * 0.97, W + 800, 200);
+      ctx.restore();
+      return;
+    }
+    ctx.save();
+    ctx.globalAlpha = 0.20;
+    const bokeh = (cx, cy, r, col) => {
+      const g = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
+      g.addColorStop(0, col);
+      g.addColorStop(1, 'rgba(255,246,208,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+    };
+    bokeh(W * 0.10, H * 0.90, 96, 'rgba(255,248,215,0.9)');
+    bokeh(W * 0.88, H * 0.95, 74, 'rgba(255,240,190,0.8)');
+    bokeh(W * 0.62, H * 0.99, 60, 'rgba(255,250,230,0.7)');
+    ctx.restore();
+    for (let i = 0; i < 26; i++) {
+      const x = -20 + i * (W + 40) / 26 + Math.sin(t * 1.2 + i) * 3;
+      const h = 62 + (i % 5) * 20;
+      ctx.strokeStyle = i % 3 ? L.groundDark : L.treeDark;
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x, H + 34);
+      ctx.quadraticCurveTo(x + 8, H + 34 - h * 0.6, x + 16 + Math.sin(t + i) * 5, H + 34 - h);
+      ctx.stroke();
+    }
+  }
+
   function sparkle(ctx, x, y, r, a) {
     ctx.save();
     ctx.globalAlpha = a;
@@ -851,5 +966,5 @@
     ctx.restore();
   }
 
-  window.HKArt = { CAST, LOOKS, WORLDS, drawKid, drawWorld, sparkle, bubble, rr };
+  window.HKArt = { CAST, LOOKS, WORLDS, drawKid, drawWorld, drawFront, sparkle, bubble, rr };
 })();

@@ -341,14 +341,41 @@
     ctx.save();
     ctx.fillStyle = '#0B0A12';
     ctx.fillRect(0, 0, W, H);
+    // خلفية ناعمة (عمق ميدان): بترسم بنص الدقة وتتكبّر
+    const k = 0.5;
+    const bw = Math.max(2, Math.round(W * k)), bh = Math.max(2, Math.round(H * k));
+    if (!f._bg) { f._bg = document.createElement('canvas'); f._bg.width = bw; f._bg.height = bh; f._bgc = f._bg.getContext('2d'); }
+    const b = f._bgc;
+    b.setTransform(1, 0, 0, 1, 0, 0);
+    b.clearRect(0, 0, bw, bh);
+    b.save();
+    b.scale(k, k);
+    b.translate(W / 2, H / 2);
+    b.scale(cam.z, cam.z);
+    b.translate(-cam.cx * W, -cam.cy * H);
+    A.drawWorld(b, f.world, f.look, t, W, H);
+    b.restore();
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(f._bg, 0, 0, bw, bh, 0, 0, W, H);
+
+    // تلوين دافي موحّد
+    const grade = ctx.createRadialGradient(W * 0.72, H * 0.1, 40, W * 0.72, H * 0.1, H * 0.95);
+    grade.addColorStop(0, 'rgba(255,214,140,0.34)');
+    grade.addColorStop(1, 'rgba(64,44,96,0.20)');
+    ctx.save();
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.fillStyle = grade;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
     ctx.save();
     ctx.translate(W / 2, H / 2);
     ctx.scale(cam.z, cam.z);
     ctx.translate(-cam.cx * W, -cam.cy * H);
-    A.drawWorld(ctx, f.world, f.look, t, W, H);
     const pose = poseAt(f, t, W, H);
     A.drawKid(ctx, f.hero, pose);
     drawFx(ctx, f, t, W, H, pose);
+    A.drawFront(ctx, f.world, f.look, t, W, H);
     ctx.restore();
 
     const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.34, W / 2, H / 2, H * 0.76);
