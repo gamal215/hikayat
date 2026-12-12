@@ -15,7 +15,9 @@
 
   let film = null, raf = 0, busy = false, spoken = new Set(), resolvePlay = null, ready = false;
   let lang = 'ar';
-  try { const saved = localStorage.getItem('hk-lang'); if (saved === 'en' || saved === 'ar') lang = saved; } catch (e) {}
+  const LANGS = ['ar', 'en', 'ru'];
+  const MANIFEST = { ar: 'audio/manifest.json', en: 'audio/manifest-en.json', ru: 'audio/manifest-ru.json' };
+  try { const saved = localStorage.getItem('hk-lang'); if (LANGS.indexOf(saved) >= 0) lang = saved; } catch (e) {}
   const T = () => window.HKI18N[lang] || window.HKI18N.ar;
 
   /* ---------- صور مصغرة ---------- */
@@ -152,7 +154,7 @@
     ready = false;
     makeBtn.disabled = true;
     try {
-      await S.load(lang === 'en' ? 'audio/manifest-en.json' : 'audio/manifest.json');
+      await S.load(MANIFEST[lang] || MANIFEST.ar);
       await S.decodeAll();
       if (token === soundToken) { ready = true; makeBtn.disabled = false; if (player.hidden) renderPoster(); }
     } catch (e) {
@@ -245,7 +247,8 @@
 
   const lb = document.getElementById('langBtn');
   if (lb) lb.addEventListener('click', () => {
-    lang = lang === 'ar' ? 'en' : 'ar';
+    const idx = LANGS.indexOf(lang);
+    lang = LANGS[(idx + 1) % LANGS.length];
     try { localStorage.setItem('hk-lang', lang); } catch (e) {}
     applyLang();
   });

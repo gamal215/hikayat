@@ -42,7 +42,7 @@
     const world = sel.world || 'garden';
     const look = sel.look || 'day';
     const clips = manifest.clips;
-    const pre = L2 === 'en' ? 'en-' : '';
+    const pre = L2 === 'ar' ? '' : L2 + '-';
     const keys = [pre + hero.id + '-' + world + '-1', pre + world + '-2', pre + world + '-3', pre + world + '-4'];
     let t = 1.05;
     const lines = keys.map((k, i) => {
@@ -57,7 +57,7 @@
     const wordChips = st.words.map((w, i) => ({ ...w, at: lines[i + 1].t + 0.35 }));
     return {
       hero, world, look, duration, lines, wordChips, lang: L2,
-      title: L2 === 'en' ? nm : 'حكاية ' + nm,
+      title: L2 === 'ar' ? 'حكاية ' + nm : nm,
       place: I.worlds[world][L2],
       feeling: st.feeling,
       sel: { ...sel }
@@ -181,7 +181,7 @@
 
     const font = '700 34px Cairo, system-ui, sans-serif';
     ctx.save();
-    const ltr = f.lang === 'en';
+    const ltr = f.lang !== 'ar';
     ctx.font = font;
     const sp = ctx.measureText(' ').width;
     ctx.direction = ltr ? 'ltr' : 'rtl';
@@ -280,7 +280,7 @@
     if (k <= 0.01) return;
     ctx.save();
     ctx.globalAlpha = k;
-    ctx.direction = 'rtl';
+    ctx.direction = f.lang === 'ar' ? 'rtl' : 'ltr';
     const cw = Math.min(W - 80, 480);
     ctx.translate(W - 40 - cw / 2, H * 0.225 + (1 - k) * -18);
     ctx.shadowColor = 'rgba(42,24,4,0.30)';
@@ -331,7 +331,7 @@
     ctx.fillStyle = 'rgba(26,22,40,0.80)';
     ctx.fillRect(0, 0, W, H);
     ctx.globalAlpha = k;
-    ctx.direction = f.lang === 'en' ? 'ltr' : 'rtl';
+    ctx.direction = f.lang === 'ar' ? 'rtl' : 'ltr';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#FFF3D6';
     ctx.font = '800 54px Cairo, system-ui, sans-serif';
