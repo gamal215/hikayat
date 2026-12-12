@@ -23,7 +23,8 @@ window.HKI18N = {
     saved: 'الفيلم نزل على جهازك — الكلمات والصوت جواه.',
     noRec: 'المتصفح ده مش بيسجل فيديو. جرّب من كروم على الكمبيوتر أو الموبايل.',
     filmTitle: (h, p) => 'حكاية ' + h + ' — ' + p,
-    langBtn: 'English'
+    langBtn: 'English',
+    n1: '١', n2: '٢', n3: '٣'
   },
   en: {
     dir: 'ltr',
@@ -48,7 +49,8 @@ window.HKI18N = {
     saved: 'The film is on your device. The voice and words are inside.',
     noRec: 'This browser cannot record video. Try Chrome on a computer or an Android phone.',
     filmTitle: (h, p) => h + ' — ' + p,
-    langBtn: 'العربية'
+    langBtn: 'العربية',
+    n1: '1', n2: '2', n3: '3'
   }
 };
 
