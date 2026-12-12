@@ -128,6 +128,8 @@
 
   function playFromStart() {
     stopAll();
+    // تفعيل الصوت من نفس لمسة الزرار (مطلوب على آيفون)
+    try { window.HKVoice.speak(' '); } catch (e) {}
     const f = film || (film = F.buildFilm(state));
     spoken = new Set();
     window.HKAudio.ensure();

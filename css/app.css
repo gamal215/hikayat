@@ -216,7 +216,7 @@ body.locked { overflow: hidden; }
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(24, 19, 34, 0.94);
+  background: #17121F;
   display: flex;
   align-items: center;
   justify-content: center;
