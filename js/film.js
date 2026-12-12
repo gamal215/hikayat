@@ -112,6 +112,11 @@
     p.eyeOpen = 1 + 0.16 * point + 0.10 * cheer;
     p.brow = 0.9 * point + 0.5 * cheer;
     p.mouth = talkAt(f, t) ? 0.32 + 0.55 * Math.abs(Math.sin(t * 12.5)) : 0.06;
+    // التعبير بيتغيّر مع الحكاية
+    if (cheer > 0.5) p.face = 'happy';
+    else if (hold > 0.4) p.face = 'think';
+    else if (point > 0.4) p.face = 'wow';
+    else p.face = 'neutral';
 
     const blinks = [1.35, a0 + 2.2, a1 + 1.4, a2 + 2.0, a3 + 1.3, E - 2.1];
     let bl = 0;
@@ -123,11 +128,11 @@
   function shotsFor(f) {
     const L = f.lines, E = f.duration;
     return [
-      { t0: 0, t1: L[0].t + 0.7, z0: 0.80, z1: 0.92, cx0: 0.46, cx1: 0.50, cy0: 0.57, cy1: 0.55 },
-      { t0: L[0].t + 0.7, t1: L[1].t + 0.5, z0: 0.92, z1: 1.02, cx0: 0.50, cx1: 0.53, cy0: 0.55, cy1: 0.53 },
-      { t0: L[1].t + 0.5, t1: L[2].t + 0.7, z0: 1.02, z1: 1.18, cx0: 0.53, cx1: 0.57, cy0: 0.53, cy1: 0.51 },
-      { t0: L[2].t + 0.7, t1: L[3].t + 0.6, z0: 1.18, z1: 1.24, cx0: 0.57, cx1: 0.51, cy0: 0.51, cy1: 0.50 },
-      { t0: L[3].t + 0.6, t1: E, z0: 1.24, z1: 0.95, cx0: 0.51, cx1: 0.50, cy0: 0.50, cy1: 0.56 }
+      { t0: 0, t1: L[0].t + 0.7, z0: 0.78, z1: 0.90, cx0: 0.44, cx1: 0.50, cy0: 0.58, cy1: 0.55, r0: 0.6, r1: -0.3 },
+      { t0: L[0].t + 0.7, t1: L[1].t + 0.5, z0: 0.90, z1: 1.02, cx0: 0.50, cx1: 0.52, cy0: 0.55, cy1: 0.54, r0: -0.3, r1: 0.2 },
+      { t0: L[1].t + 0.5, t1: L[2].t + 0.7, z0: 1.04, z1: 1.24, cx0: 0.54, cx1: 0.58, cy0: 0.53, cy1: 0.46, r0: 0.2, r1: -1.5 },
+      { t0: L[2].t + 0.7, t1: L[3].t + 0.6, z0: 1.22, z1: 1.30, cx0: 0.62, cx1: 0.58, cy0: 0.50, cy1: 0.50, r0: 0.9, r1: 0.6 },
+      { t0: L[3].t + 0.6, t1: E, z0: 1.30, z1: 0.94, cx0: 0.54, cx1: 0.50, cy0: 0.50, cy1: 0.57, r0: 0.4, r1: 0 }
     ];
   }
 
@@ -137,7 +142,13 @@
       const s = sh[i];
       if (t <= s.t1 || i === sh.length - 1) {
         const k = seg(t, s.t0, s.t1);
-        return { z: lerp(s.z0, s.z1, k), cx: lerp(s.cx0, s.cx1, k), cy: lerp(s.cy0, s.cy1, k) };
+        const drift = Math.sin(t * 0.9) * 0.18 + Math.sin(t * 2.3) * 0.06;
+        return {
+          z: lerp(s.z0, s.z1, k),
+          cx: lerp(s.cx0, s.cx1, k) + Math.sin(t * 0.7) * 0.0025,
+          cy: lerp(s.cy0, s.cy1, k) + Math.cos(t * 0.6) * 0.002,
+          rot: (lerp(s.r0 || 0, s.r1 || 0, k) + drift) * Math.PI / 180
+        };
       }
     }
   }
@@ -351,6 +362,7 @@
     b.save();
     b.scale(k, k);
     b.translate(W / 2, H / 2);
+    b.rotate(cam.rot || 0);
     b.scale(cam.z, cam.z);
     b.translate(-cam.cx * W, -cam.cy * H);
     A.drawWorld(b, f.world, f.look, t, W, H);
@@ -370,6 +382,7 @@
 
     ctx.save();
     ctx.translate(W / 2, H / 2);
+    ctx.rotate(cam.rot || 0);
     ctx.scale(cam.z, cam.z);
     ctx.translate(-cam.cx * W, -cam.cy * H);
     const pose = poseAt(f, t, W, H);
