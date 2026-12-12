@@ -268,3 +268,94 @@ window.HKI18N.stories.home.ru = {
     { word: 'забота', meaning: 'быть рядом, когда страшно' }
   ]
 };
+
+/* ================= فرنسي (fr) ================= */
+window.HKI18N.fr = {
+  dir: "ltr",
+  title: "Hekayti — crée ton petit film",
+  brand: "Hekayti",
+  head: "Choisis un héros, un endroit et une lumière : ton histoire devient un petit film.",
+  lead: "D'abord qui, ensuite où, puis la lumière. Le film parle, et les mots s'affichent à l'écran.",
+  s1: "Qui vit l'histoire ?",
+  s2: "Où ça se passe ?",
+  s3: "Quelle lumière ?",
+  cta: "Faire le film",
+  fine: "Tout se passe sur ton appareil. Rien à télécharger, rien à payer.",
+  hint: "Touche « Télécharger le film » pour le garder. La voix et les mots sont dedans.",
+  dl: "Télécharger le film",
+  replay: "Revoir",
+  again: "Une autre histoire",
+  wordLabel: "Un mot de l'histoire",
+  endTitle: "Hekayti",
+  copyright: "© Gamal Ayman",
+  loading: "On prépare la voix…",
+  recording: "On enregistre le film. Garde l'onglet ouvert jusqu'à la fin.",
+  saved: "Le film est sur ton appareil — la voix et les mots sont dedans.",
+  noRec: "Ce navigateur n'enregistre pas la vidéo. Essaie Chrome sur ordinateur ou téléphone.",
+  filmTitle: function (h, p) { return h + " — " + p; },
+  langBtn: "العربية",
+  n1: "1", n2: "2", n3: "3",
+  freeK: "Gratuit", freeT: "Une histoire sur la page",
+  freeB: "Choisis un héros, un endroit et une lumière : un petit film se crée sur ton appareil en une minute. Sans compte et sans payer.",
+  freeNow: "Tu es ici",
+  premK: "Payant", premT: "Un film sur commande",
+  premB: "Un film de 30 à 60 secondes, avec une lumière de cinéma et une voix chaleureuse.",
+  premCta: "Voir les offres (en anglais) →"
+};
+
+window.HKI18N.heroes.najm.fr = { name: "Najm", line: "aime les livres et les aventures" };
+window.HKI18N.heroes.nouri.fr = { name: "Nouri", line: "aime dessiner et colorier" };
+window.HKI18N.heroes.salma.fr = { name: "Salma", line: "écrit tout dans son carnet" };
+
+window.HKI18N.worlds.garden.fr = "Le jardin de l'école";
+window.HKI18N.worlds.class.fr = "La classe";
+window.HKI18N.worlds.home.fr = "À la maison";
+
+window.HKI18N.looks.day.fr = "Matin doux";
+window.HKI18N.looks.sunset.fr = "Coucher de soleil";
+window.HKI18N.looks.night.fr = "Nuit de lune";
+
+window.HKI18N.stories.garden.fr = {
+  feeling: "une petite découverte, tout en douceur",
+  lines: [
+    "{n} se promenait dans le jardin de l'école par un matin doux.",
+    "Sous le grand arbre, il a trouvé un petit oiseau aux plumes brillantes.",
+    "Il l'a soulevé doucement et l'a remis dans son nid.",
+    "Une petite gentillesse peut commencer une grande histoire !"
+  ],
+  words: [
+    { word: "brillantes", meaning: "la lumière s'y reflète" },
+    { word: "doucement", meaning: "avec des mains très délicates" },
+    { word: "gentillesse", meaning: "aider sans rien demander" }
+  ]
+};
+
+window.HKI18N.stories.class.fr = {
+  feeling: "la curiosité, puis le bon geste",
+  lines: [
+    "{n} était en classe, à travailler avec ses amis.",
+    "Sur la table, il a trouvé un joli stylo que quelqu'un avait oublié.",
+    "Il a demandé à ses amis, et il a rendu le stylo à son propriétaire.",
+    "Une petite gentillesse peut commencer une grande histoire !"
+  ],
+  words: [
+    { word: "oublié", meaning: "laissé là par quelqu'un" },
+    { word: "propriétaire", meaning: "la personne à qui il appartient" },
+    { word: "gentillesse", meaning: "aider sans rien demander" }
+  ]
+};
+
+window.HKI18N.stories.home.fr = {
+  feeling: "le calme, puis la sécurité",
+  lines: [
+    "{n} était à la maison, un soir tranquille.",
+    "Il a entendu un petit bruit. Un chaton caché, un peu effrayé.",
+    "Il s'est approché lentement et l'a tenu contre lui jusqu'à ce qu'il se sente en sécurité.",
+    "Une petite gentillesse peut commencer une grande histoire !"
+  ],
+  words: [
+    { word: "tranquille", meaning: "sans bruit et sans agitation" },
+    { word: "lentement", meaning: "sans se presser" },
+    { word: "réconfort", meaning: "être là quand on a peur" }
+  ]
+};
