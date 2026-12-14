@@ -216,16 +216,18 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
   // ===== مخرج الفيلم: 3 لقطات بدل لقطة واحدة ثابتة =====
   function sm(x) { return x <= 0 ? 0 : (x >= 1 ? 1 : x * x * (3 - 2 * x)); }
   function filmP(t) { return Math.min(1, Math.max(0, t / Math.max(1, state.dur || 9))); }
+  var GY = 0.795;   // خط الأرض في الكادر بعد الكاميرا — ثابت عشان رجلين البطل ما تدخلش في السطر
   function camFor(t) {
     if (!state.cine) return { z: 1, cx: W / 2, cy: H * 0.5 };
-    var p = filmP(t), z, cx, cy;
-    if (p < 0.32) {
-      var a = sm(p / 0.32); z = 1 + 0.09 * a; cx = W * 0.5; cy = H * (0.55 - 0.01 * a);
-    } else if (p < 0.66) {
-      var b = sm((p - 0.32) / 0.34); z = 1.09 + 0.05 * b; cx = W * (0.5 + 0.05 * b); cy = H * 0.54;
-    } else {
-      var c = sm((p - 0.66) / 0.34); z = 1.14 + 0.26 * c; cx = W * (0.55 - 0.05 * c); cy = H * (0.54 - 0.06 * c);
+    var p = filmP(t), z, cx;
+    if (p < 0.32) {                      // لقطة ١: واسعة + دفع بطيء
+      var a = sm(p / 0.32); z = 1 + 0.05 * a; cx = W * 0.5;
+    } else if (p < 0.66) {               // لقطة ٢: زوم خفيف + بانت ناحية الرفيق
+      var b = sm((p - 0.32) / 0.34); z = 1.05 + 0.05 * b; cx = W * (0.5 + 0.06 * b);
+    } else {                             // لقطة ٣: قريب على البطل والرفيق
+      var c = sm((p - 0.66) / 0.34); z = 1.10 + 0.18 * c; cx = W * (0.56 - 0.06 * c);
     }
+    var cy = (z === 1) ? H * 0.5 : H * (GY - 0.815 * z) / (1 - z);
     return { z: z, cx: cx, cy: cy };
   }
   function heroPosAt(t) {
