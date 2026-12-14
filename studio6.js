@@ -1081,11 +1081,28 @@ var HEROES=window.HERO_ASSETS||{};
   var mt = document.getElementById('multiworld');
   if (mt) {
     mt.addEventListener('click', function () {
+      if (this.disabled) return;
       state.multi = !state.multi;
       this.classList.toggle('on', state.multi);
       drawStill();
     });
   }
+  function syncMulti() {
+    var b = document.getElementById('multiworld'); if (!b) return;
+    var ok = !!PROC[state.scene];
+    if (!ok && state.multi) { state.multi = false; b.classList.remove('on'); }
+    b.disabled = !ok;
+    b.style.opacity = ok ? '1' : '0.45';
+    b.textContent = ok ? '🎬 خلّي الفيلم يغيّر المكان' : '🎬 تغيير المكان شغال في العوالم المرسومة بس';
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && el !== document.body) {
+      if (el.classList && (el.classList.contains('world') || el.classList.contains('scene'))) { setTimeout(syncMulti, 0); return; }
+      el = el.parentNode;
+    }
+  });
+  setTimeout(syncMulti, 0);
   var wndb = document.querySelectorAll('.wind button');
   for (var wi3 = 0; wi3 < wndb.length; wi3++) {
     wndb[wi3].addEventListener('click', function () {
