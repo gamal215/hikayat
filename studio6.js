@@ -640,18 +640,42 @@ var HEROES=window.HERO_ASSETS||{};
         c2.beginPath(); c2.moveTo(W * 0.02, H * 0.700); c2.lineTo(W * 0.30, H * 0.700); c2.stroke();
       }
       if (w.props === 'pyramids') {
-        // 3 أهرامات
-        var pyr = [[0.26, 0.735, 0.20, '#DFB278', '#BE8B50'], [0.56, 0.735, 0.26, '#E6BC83', '#C69356'], [0.84, 0.735, 0.16, '#D8A96C', '#B27E44']];
+        // 3 أهرامات: وش مضيء + وش في الظل + خطوط حجر + ظل على الرمل
+        var pyr = [[0.20, 0.760, 0.19], [0.44, 0.760, 0.29], [0.78, 0.755, 0.12]];
         for (var pz = 0; pz < pyr.length; pz++) {
-          var q = pyr[pz], cxp = q[0] * W, byp = q[1] * H, hwp = q[2] * W, hp = q[2] * W * 1.30;
-          c2.fillStyle = q[3];
-          c2.beginPath(); c2.moveTo(cxp - hwp, byp); c2.lineTo(cxp, byp - hp); c2.lineTo(cxp + hwp, byp); c2.closePath(); c2.fill();
-          c2.fillStyle = q[4];
-          c2.beginPath(); c2.moveTo(cxp, byp - hp); c2.lineTo(cxp + hwp, byp); c2.lineTo(cxp + hwp * 0.18, byp); c2.closePath(); c2.fill();
+          var q = pyr[pz], cxp = q[0] * W, byp = q[1] * H, hwp = q[2] * W, hp = q[2] * W * 1.45;
+          // ظل على الأرض
+          c2.save(); c2.globalAlpha = 0.18; c2.fillStyle = '#8A6231';
+          c2.beginPath(); c2.ellipse(cxp + hwp * 0.35, byp + H * 0.004, hwp * 1.15, H * 0.010, 0, 0, 6.2832); c2.fill(); c2.restore();
+          // الوش المضيء (الشمال)
+          var lit = c2.createLinearGradient(cxp - hwp, byp - hp, cxp, byp);
+          lit.addColorStop(0, '#F0C98B'); lit.addColorStop(1, '#DDAE6A');
+          c2.fillStyle = lit;
+          c2.beginPath(); c2.moveTo(cxp - hwp, byp); c2.lineTo(cxp, byp - hp); c2.lineTo(cxp, byp); c2.closePath(); c2.fill();
+          // الوش في الظل (اليمين)
+          var shd = c2.createLinearGradient(cxp, byp - hp, cxp + hwp, byp);
+          shd.addColorStop(0, '#B47C3E'); shd.addColorStop(1, '#94612C');
+          c2.fillStyle = shd;
+          c2.beginPath(); c2.moveTo(cxp, byp - hp); c2.lineTo(cxp + hwp, byp); c2.lineTo(cxp, byp); c2.closePath(); c2.fill();
+          // خطوط الحجر
+          c2.strokeStyle = 'rgba(120,80,38,0.16)'; c2.lineWidth = 1.6;
+          for (var cl = 1; cl < 9; cl++) {
+            var ly = byp - hp * (cl / 9), lw = hwp * (cl / 9);
+            c2.beginPath(); c2.moveTo(cxp - lw, ly); c2.lineTo(cxp + lw, ly); c2.stroke();
+          }
+          // حد خارجي خفيف
+          c2.strokeStyle = 'rgba(110,72,32,0.35)'; c2.lineWidth = 2;
+          c2.beginPath(); c2.moveTo(cxp - hwp, byp); c2.lineTo(cxp, byp - hp); c2.lineTo(cxp + hwp, byp); c2.stroke();
         }
-        // كثبان رمل
-        c2.fillStyle = 'rgba(226,190,132,0.75)';
-        for (var dn = 0; dn < 3; dn++) { c2.beginPath(); c2.ellipse(W * (0.2 + dn * 0.3), H * 0.70, W * 0.26, H * 0.022, 0, 0, 6.2832); c2.fill(); }
+        // أطلال صغيرة على اليمين
+        c2.fillStyle = '#C69258';
+        c2.fillRect(W * 0.90, H * 0.700, W * 0.030, H * 0.060);
+        c2.fillRect(W * 0.945, H * 0.716, W * 0.022, H * 0.044);
+        c2.fillStyle = 'rgba(120,80,38,0.30)';
+        c2.fillRect(W * 0.90, H * 0.700, W * 0.012, H * 0.060);
+        // كثبان خفيفة قدام
+        c2.fillStyle = 'rgba(232,200,146,0.55)';
+        for (var dn = 0; dn < 3; dn++) { c2.beginPath(); c2.ellipse(W * (0.24 + dn * 0.28), H * 0.775, W * 0.22, H * 0.016, 0, 0, 6.2832); c2.fill(); }
       }
       if (w.props === 'street') {
         // عمارات على الجانبين
