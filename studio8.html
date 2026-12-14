@@ -103,6 +103,11 @@
 
   <div id="editor">
     <div class="card">
+      <h2><span class="num">★</span> حكايات جاهزة</h2>
+      <p class="hint">دوس على حكاية وكل حاجة تتظبط لوحدها: المكان والبطل والرفيق والكلام. تقدر تغيّر أي حاجة بعد كده.</p>
+      <div id="storyRow" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"></div>
+    </div>
+    <div class="card">
       <h2><span class="num">١</span> اختار المكان</h2>
       <div class="scenes">
         <button class="scene on" data-scene="garden"><img alt=""><span>الجنينة</span></button>
@@ -220,7 +225,9 @@
         <button class="chip">العصفورة بَصّت له… وسكتت شويّة</button>
         <button class="chip">خطوة واحدة… وغيرت كل حاجة</button>
       </div>
-      <p class="hint">السطر بيظهر مكتوب على الشاشة جوه الفيلم.</p>
+      <h3 class="sub">السطر التاني (اختياري)</h3>
+      <textarea id="line2" maxlength="90" placeholder="الحكاية تخلص إزاي؟"></textarea>
+      <p class="hint">السطر الأول بيظهر في أول الفيلم، والتاني في آخر الفيلم.</p>
       <div class="row" style="margin-top:10px"><label>مدة الفيلم</label>
         <div class="sizes durs">
           <button data-dur="6">٦ ثواني</button>
@@ -244,6 +251,6 @@
 <script src="cast-grownups.js?v=2"></script>
 <script src="cast-people.js?v=2"></script>
 <script src="famous.js?v=1"></script>
-<script src="studio8.js?v=2"></script>
+<script src="studio8.js?v=3"></script>
 </body>
 </html>
