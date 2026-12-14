@@ -383,6 +383,85 @@ var HEROES=window.HERO_ASSETS||{};
 
 
   // ===== ريح + عوالم مرسومة + شجر =====
+
+  // ===== مصغّرات العوالم: كل عالم بيتصوّر لوحده صورة صغيرة على الكارت =====
+  (function () {
+    try {
+      function thumb(key, w, h) {
+        var P = PROC[key]; if (!P) return null;
+        if (P.interior) {
+          var ic = document.createElement('canvas'); ic.width = w; ic.height = h;
+          var ix = ic.getContext('2d');
+          var ig = ix.createLinearGradient(0, 0, 0, h * 0.72);
+          ig.addColorStop(0, P.sky[0]); ig.addColorStop(1, P.sky[2]);
+          ix.fillStyle = ig; ix.fillRect(0, 0, w, h * 0.72);
+          var ifg = ix.createLinearGradient(0, h * 0.70, 0, h);
+          ifg.addColorStop(0, P.ground[0]); ifg.addColorStop(1, P.ground[1]);
+          ix.fillStyle = ifg; ix.fillRect(0, h * 0.70, w, h * 0.30);
+          ix.fillStyle = key === 'classroom' ? '#2F5A44' : '#9B6B8A';
+          if (key === 'classroom') ix.fillRect(w * 0.50, h * 0.14, w * 0.40, h * 0.24);
+          else ix.fillRect(w * 0.52, h * 0.48, w * 0.40, h * 0.16);
+          ix.fillStyle = key === 'classroom' ? '#BFE3F2' : '#FFE1B0';
+          ix.fillRect(w * 0.08, h * 0.14, w * 0.28, h * 0.28);
+          return ic.toDataURL('image/png');
+        }
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        var x = cv.getContext('2d');
+        var sky = x.createLinearGradient(0, 0, 0, h * 0.62);
+        sky.addColorStop(0, P.sky[0]); sky.addColorStop(0.6, P.sky[1]); sky.addColorStop(1, P.sky[2]);
+        x.fillStyle = sky; x.fillRect(0, 0, w, h * 0.62);
+        // شمس
+        var sx = P.sun[0] * w, sy = P.sun[1] * h, sr = Math.max(7, P.sun[2] * (w / 720) * 1.5);
+        var gl = x.createRadialGradient(sx, sy, 1, sx, sy, sr * 3.4);
+        gl.addColorStop(0, P.sun[3]); gl.addColorStop(0.28, P.sun[3]); gl.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = gl; x.beginPath(); x.arc(sx, sy, sr * 3.4, 0, 6.2832); x.fill();
+        // جبال بعيدة
+        x.fillStyle = P.far[0];
+        x.beginPath(); x.moveTo(-w * 0.1, h * 0.62);
+        x.lineTo(w * 0.20, h * 0.40); x.lineTo(w * 0.42, h * 0.62); x.closePath(); x.fill();
+        x.fillStyle = P.far[1];
+        x.beginPath(); x.moveTo(w * 0.34, h * 0.62);
+        x.lineTo(w * 0.64, h * 0.36); x.lineTo(w * 0.98, h * 0.62); x.closePath(); x.fill();
+        // أرض
+        var gr = x.createLinearGradient(0, h * 0.60, 0, h);
+        gr.addColorStop(0, P.ground[0]); gr.addColorStop(1, P.ground[1]);
+        x.fillStyle = gr; x.fillRect(0, h * 0.60, w, h * 0.40);
+        // مية
+        if (P.water) { x.fillStyle = 'rgba(140,205,225,0.85)'; x.beginPath(); x.ellipse(w * 0.5, h * 0.80, w * 0.30, h * 0.05, 0, 0, 6.2832); x.fill(); }
+        // شجر
+        for (var i = 0; i < P.trees.length && i < 3; i++) {
+          var tr = P.trees[i], tx = tr[1] * w, sc = Math.min(1.15, tr[2]) * (w / 720) * 2.2;
+          var base = h * 0.72;
+          x.strokeStyle = key === 'snow' ? '#6B4A33' : '#8A5A34'; x.lineWidth = Math.max(2, 5 * sc);
+          x.beginPath(); x.moveTo(tx, base); x.lineTo(tx + 1, base - 46 * sc); x.stroke();
+          if (key === 'snow') {
+            x.fillStyle = '#2E5A3C';
+            for (var t2 = 0; t2 < 3; t2++) {
+              var yy = base - 34 * sc - t2 * 16 * sc, hw = (26 - t2 * 6) * sc;
+              x.beginPath(); x.moveTo(tx - hw, yy); x.lineTo(tx + hw, yy); x.lineTo(tx, yy - 30 * sc); x.closePath(); x.fill();
+            }
+            x.fillStyle = 'rgba(255,255,255,0.75)';
+            x.beginPath(); x.moveTo(tx - 10 * sc, base - 62 * sc); x.lineTo(tx + 10 * sc, base - 62 * sc); x.lineTo(tx, base - 74 * sc); x.closePath(); x.fill();
+          } else {
+            x.fillStyle = key === 'jungle' ? '#2F6B3E' : '#3E8C4E';
+            for (var f = 0; f < 5; f++) {
+              var ang = -1.9 + f * 0.42;
+              x.save(); x.translate(tx, base - 46 * sc); x.rotate(ang);
+              x.beginPath(); x.ellipse(0, -16 * sc, 6 * sc, 18 * sc, 0, 0, 6.2832); x.fill(); x.restore();
+            }
+          }
+        }
+        return cv.toDataURL('image/png');
+      }
+      var btns = document.querySelectorAll('.world[data-world]');
+      for (var i = 0; i < btns.length; i++) {
+        var key = btns[i].getAttribute('data-world');
+        var url = thumb(key, 220, 150);
+        if (url) { btns[i].style.backgroundImage = 'url(' + url + ')'; btns[i].style.backgroundSize = 'cover'; btns[i].style.backgroundPosition = 'center'; }
+      }
+    } catch (e) { if (window.console) console.warn('thumb', e); }
+  })();
+
   var windState = { power: 0.55, dir: 1 };
   function windWave(t, seed) {
     var p = windState.power;
@@ -405,7 +484,26 @@ var HEROES=window.HERO_ASSETS||{};
     jungle: { sky: ['#B7D7B0', '#7FAE7C', '#4E7A55'], sun: [0.62, 0.16, 44, '#EAF7C8'],
              far: ['#5C8A5E', '#3F6A48'], ground: ['#5F7F45', '#456031'],
              trees: [['broad', 0.18, 1.06], ['broad', 0.82, 0.98], ['palm', 0.52, 0.86]],
-             grass: '#3F6A3A', cloud: 0.2, mist: true }
+             grass: '#3F6A3A', cloud: 0.2, mist: true },
+    garden: { sky: ['#DCEFFB', '#B6DDF2', '#8CC6E4'], sun: [0.24, 0.18, 54, '#FFF7D6'],
+             far: ['#9ECB9A', '#7BB27C'], ground: ['#8CC46A', '#5E9B4C'],
+             trees: [['broad', 0.12, 1.05], ['broad', 0.86, 0.95], ['broad', 0.66, 0.8]],
+             grass: '#4E8B3F', cloud: 0.35, water: true, props: 'garden' },
+    pyramids: { sky: ['#FCE9C2', '#F6CE8C', '#E9A85E'], sun: [0.78, 0.20, 62, '#FFF2BE'],
+             far: ['#DDB277', '#C79154'], ground: ['#EBCB90', '#D3A868'],
+             trees: [['palm', 0.90, 0.98]], grass: null, cloud: 0.12, props: 'pyramids' },
+    street: { sky: ['#CFE6F7', '#A9CDE8', '#7FA9C9'], sun: [0.30, 0.16, 46, '#FFF4CC'],
+             far: ['#8FA7BC', '#6E879C'], ground: ['#9AA3AC', '#6F7780'],
+             trees: [['broad', 0.50, 0.6]], grass: null, cloud: 0.3, props: 'street' },
+    school: { sky: ['#DCEFFB', '#BBDCF0', '#93C4E2'], sun: [0.72, 0.18, 50, '#FFF8DA'],
+             far: ['#A9B8C6', '#8496A6'], ground: ['#C9C3B2', '#9E9782'],
+             trees: [['broad', 0.10, 0.9]], grass: null, cloud: 0.35, props: 'school' },
+    classroom: { interior: true, sky: ['#F3E7CF', '#EFDFC2', '#E6D3B0'], sun: [0.20, 0.22, 40, '#FFF3D0'],
+             far: ['#E2CFAC', '#D8C39C'], ground: ['#C9A87A', '#A98A5F'],
+             trees: [], grass: null, cloud: 0, props: 'classroom' },
+    home: { interior: true, sky: ['#F7E6D2', '#F3DCC4', '#EBD0B4'], sun: [0.78, 0.24, 36, '#FFE9BC'],
+             far: ['#EBD3B8', '#DFC0A0'], ground: ['#C99A6B', '#A87A4E'],
+             trees: [], grass: null, cloud: 0, props: 'home' }
   };
 
   function drawCloud(c2, cx, cy, s, a) {
@@ -519,8 +617,149 @@ var HEROES=window.HERO_ASSETS||{};
     c2.restore();
   }
 
+
+  // ===== ديكور العوالم الجديدة (كلها بالكود) =====
+  function drawProps(c2, t, id, w) {
+    try {
+      if (w.props === 'garden') {
+        // شجيرات + ورد
+        for (var b = 0; b < 7; b++) {
+          var bx = (b * 0.16 + 0.05) * W, by = H * (0.735 + (b % 2) * 0.012);
+          c2.fillStyle = b % 2 ? '#3E7A38' : '#4A8C41';
+          c2.beginPath(); c2.ellipse(bx, by, W * 0.075, H * 0.028, 0, 0, 6.2832); c2.fill();
+          for (var fl = 0; fl < 3; fl++) {
+            c2.fillStyle = ['#F2A6B8', '#F6D46A', '#E88C7A'][fl % 3];
+            c2.beginPath(); c2.arc(bx - W * 0.03 + fl * W * 0.028, by - H * 0.020, 4.2, 0, 6.2832); c2.fill();
+          }
+        }
+        // سور خشبي قصير
+        c2.strokeStyle = '#B98450'; c2.lineWidth = 5;
+        c2.beginPath(); c2.moveTo(W * 0.02, H * 0.700); c2.lineTo(W * 0.30, H * 0.700); c2.stroke();
+      }
+      if (w.props === 'pyramids') {
+        // 3 أهرامات
+        var pyr = [[0.30, 0.66, 0.20, '#D9A96A', '#B98449'], [0.62, 0.66, 0.27, '#E0B276', '#C08C4E'], [0.86, 0.66, 0.15, '#D2A264', '#AE7B42']];
+        for (var pz = 0; pz < pyr.length; pz++) {
+          var q = pyr[pz], cxp = q[0] * W, byp = q[1] * H, hwp = q[2] * W, hp = q[2] * W * 0.78;
+          c2.fillStyle = q[3];
+          c2.beginPath(); c2.moveTo(cxp - hwp, byp); c2.lineTo(cxp, byp - hp); c2.lineTo(cxp + hwp, byp); c2.closePath(); c2.fill();
+          c2.fillStyle = q[4];
+          c2.beginPath(); c2.moveTo(cxp, byp - hp); c2.lineTo(cxp + hwp, byp); c2.lineTo(cxp + hwp * 0.18, byp); c2.closePath(); c2.fill();
+        }
+        // كثبان رمل
+        c2.fillStyle = 'rgba(226,190,132,0.75)';
+        for (var dn = 0; dn < 3; dn++) { c2.beginPath(); c2.ellipse(W * (0.2 + dn * 0.3), H * 0.70, W * 0.26, H * 0.022, 0, 0, 6.2832); c2.fill(); }
+      }
+      if (w.props === 'street') {
+        // عمارات على الجانبين
+        var bl = [[0.02, 0.20, 0.44, '#D8CFC2'], [0.20, 0.26, 0.36, '#C9BFB0'], [0.74, 0.22, 0.42, '#D2C7B8'], [0.92, 0.28, 0.34, '#C3B8A8']];
+        for (var i2 = 0; i2 < bl.length; i2++) {
+          var b2 = bl[i2], x2 = b2[0] * W, w2 = b2[1] * W, h2 = b2[2] * H, y2 = H * 0.655 - h2;
+          c2.fillStyle = b2[3]; c2.fillRect(x2, y2, w2, h2);
+          c2.fillStyle = 'rgba(120,150,175,0.85)';
+          for (var wy = 0; wy < 3; wy++) for (var wx2 = 0; wx2 < 2; wx2++) {
+            c2.fillRect(x2 + w2 * (0.18 + wx2 * 0.42), y2 + h2 * (0.14 + wy * 0.24), w2 * 0.24, h2 * 0.14);
+          }
+        }
+        // رصيف + أسفلت + خطوط
+        c2.fillStyle = '#B9B3A8'; c2.fillRect(0, H * 0.655, W, H * 0.035);
+        c2.fillStyle = '#5E666E'; c2.fillRect(0, H * 0.69, W, H * 0.31);
+        c2.fillStyle = 'rgba(250,246,232,0.85)';
+        for (var ln = 0; ln < 5; ln++) c2.fillRect(W * (0.06 + ln * 0.20), H * 0.845, W * 0.09, H * 0.012);
+        // عمود نور
+        c2.strokeStyle = '#4E5860'; c2.lineWidth = 7;
+        c2.beginPath(); c2.moveTo(W * 0.86, H * 0.70); c2.lineTo(W * 0.86, H * 0.40); c2.stroke();
+        c2.fillStyle = '#FFE9A8'; c2.beginPath(); c2.arc(W * 0.86, H * 0.385, 11, 0, 6.2832); c2.fill();
+      }
+      if (w.props === 'school') {
+        // مبنى المدرسة
+        c2.fillStyle = '#E8DCC4'; c2.fillRect(W * 0.14, H * 0.30, W * 0.72, H * 0.36);
+        c2.fillStyle = '#C9704E'; c2.fillRect(W * 0.14, H * 0.285, W * 0.72, H * 0.035);
+        c2.fillStyle = 'rgba(120,150,175,0.9)';
+        for (var sw = 0; sw < 4; sw++) c2.fillRect(W * (0.19 + sw * 0.17), H * 0.36, W * 0.10, H * 0.10);
+        c2.fillStyle = '#8A5A34'; c2.fillRect(W * 0.44, H * 0.48, W * 0.12, H * 0.18);
+        // سور + سلة
+        c2.strokeStyle = '#9AA7B2'; c2.lineWidth = 4;
+        c2.beginPath(); c2.moveTo(0, H * 0.70); c2.lineTo(W, H * 0.70); c2.stroke();
+        for (var f2 = 0; f2 < 12; f2++) { c2.beginPath(); c2.moveTo(W * (0.02 + f2 * 0.085), H * 0.70); c2.lineTo(W * (0.02 + f2 * 0.085), H * 0.665); c2.stroke(); }
+        c2.fillStyle = '#E8E2D2'; c2.fillRect(W * 0.80, H * 0.60, W * 0.03, H * 0.10);
+        c2.strokeStyle = '#D2694A'; c2.lineWidth = 4;
+        c2.beginPath(); c2.arc(W * 0.815, H * 0.575, W * 0.045, 0, 6.2832); c2.stroke();
+      }
+    } catch (e) { if (window.console) console.warn('props', e); }
+  }
+
+  function drawInterior(c2, t, id) {
+    try {
+      var room = (id === 'classroom');
+      // حيطة
+      var wg2 = c2.createLinearGradient(0, 0, 0, H * 0.72);
+      if (room) { wg2.addColorStop(0, '#F4E9D2'); wg2.addColorStop(1, '#E7D6B4'); }
+      else { wg2.addColorStop(0, '#F9E9D7'); wg2.addColorStop(1, '#EFD6BC'); }
+      c2.fillStyle = wg2; c2.fillRect(0, 0, W, H * 0.72);
+      // أرضية
+      var fg = c2.createLinearGradient(0, H * 0.70, 0, H);
+      if (room) { fg.addColorStop(0, '#C9A87A'); fg.addColorStop(1, '#A3835A'); }
+      else { fg.addColorStop(0, '#C99A6B'); fg.addColorStop(1, '#9E7248'); }
+      c2.fillStyle = fg; c2.fillRect(0, H * 0.70, W, H * 0.30);
+      // خط الحيط/الأرض
+      c2.fillStyle = 'rgba(90,64,42,0.18)'; c2.fillRect(0, H * 0.70, W, 6);
+
+      var winX = room ? W * 0.06 : W * 0.62, winY = H * 0.14, winW = W * 0.30, winH = H * 0.30;
+      // نور الشباك
+      var lightC = room ? 'rgba(255,246,214,0.55)' : 'rgba(255,226,178,0.55)';
+      c2.fillStyle = lightC;
+      c2.beginPath();
+      c2.moveTo(winX, winY + winH);
+      c2.lineTo(winX + winW, winY + winH);
+      c2.lineTo(winX + winW + W * 0.26, H * 0.95);
+      c2.lineTo(winX - W * 0.10, H * 0.95);
+      c2.closePath(); c2.fill();
+      // الشباك
+      c2.fillStyle = room ? '#BFE3F2' : '#FFE1B0'; c2.fillRect(winX, winY, winW, winH);
+      c2.fillStyle = room ? 'rgba(150,205,230,0.75)' : 'rgba(255,196,120,0.65)';
+      c2.fillRect(winX, winY, winW, winH * 0.5);
+      c2.strokeStyle = '#8A6A4A'; c2.lineWidth = 6; c2.strokeRect(winX, winY, winW, winH);
+      c2.lineWidth = 4;
+      c2.beginPath(); c2.moveTo(winX + winW / 2, winY); c2.lineTo(winX + winW / 2, winY + winH); c2.stroke();
+      c2.beginPath(); c2.moveTo(winX, winY + winH / 2); c2.lineTo(winX + winW, winY + winH / 2); c2.stroke();
+
+      if (room) {
+        // سبورة
+        c2.fillStyle = '#2F5A44'; c2.fillRect(W * 0.52, H * 0.16, W * 0.42, H * 0.26);
+        c2.strokeStyle = '#8A6A4A'; c2.lineWidth = 7; c2.strokeRect(W * 0.52, H * 0.16, W * 0.42, H * 0.26);
+        c2.strokeStyle = 'rgba(255,255,255,0.55)'; c2.lineWidth = 4;
+        c2.beginPath(); c2.moveTo(W * 0.57, H * 0.26); c2.lineTo(W * 0.72, H * 0.26); c2.stroke();
+        c2.beginPath(); c2.moveTo(W * 0.57, H * 0.33); c2.lineTo(W * 0.66, H * 0.33); c2.stroke();
+        // ديسكات
+        for (var d2 = 0; d2 < 3; d2++) {
+          var dx2 = W * (0.10 + d2 * 0.30), dy2 = H * (0.62 + (d2 % 2) * 0.03);
+          c2.fillStyle = '#B9854F'; c2.fillRect(dx2, dy2, W * 0.24, H * 0.030);
+          c2.fillStyle = '#8A5F38'; c2.fillRect(dx2 + W * 0.02, dy2 + H * 0.030, W * 0.02, H * 0.10);
+          c2.fillRect(dx2 + W * 0.20, dy2 + H * 0.030, W * 0.02, H * 0.10);
+        }
+      } else {
+        // كنبة + سجادة + لمبة
+        c2.fillStyle = '#9B6B8A'; c2.fillRect(W * 0.52, H * 0.50, W * 0.40, H * 0.16);
+        c2.fillStyle = '#B57C9E'; c2.fillRect(W * 0.52, H * 0.46, W * 0.40, H * 0.07);
+        c2.fillStyle = 'rgba(214,120,110,0.85)';
+        c2.beginPath(); c2.ellipse(W * 0.50, H * 0.90, W * 0.34, H * 0.045, 0, 0, 6.2832); c2.fill();
+        c2.strokeStyle = '#6B5A48'; c2.lineWidth = 6;
+        c2.beginPath(); c2.moveTo(W * 0.20, H * 0.06); c2.lineTo(W * 0.20, H * 0.18); c2.stroke();
+        c2.fillStyle = '#F6D98C';
+        c2.beginPath(); c2.moveTo(W * 0.14, H * 0.18); c2.lineTo(W * 0.26, H * 0.18); c2.lineTo(W * 0.22, H * 0.10); c2.lineTo(W * 0.18, H * 0.10); c2.closePath(); c2.fill();
+        var lampG = c2.createRadialGradient(W * 0.20, H * 0.22, 8, W * 0.20, H * 0.22, W * 0.42);
+        lampG.addColorStop(0, 'rgba(255,222,150,0.42)'); lampG.addColorStop(1, 'rgba(255,222,150,0)');
+        c2.fillStyle = lampG; c2.fillRect(0, 0, W, H);
+      }
+    } catch (e) { if (window.console) console.warn('interior', e); }
+  }
+
   function drawWorld(c2, t, id) {
     var w = PROC[id]; if (!w) return;
+    if (w.interior) {
+      drawInterior(c2, t, id);
+    } else {
     var g = c2.createLinearGradient(0, 0, 0, H * 0.66);
     g.addColorStop(0, w.sky[0]); g.addColorStop(0.55, w.sky[1]); g.addColorStop(1, w.sky[2]);
     c2.fillStyle = g; c2.fillRect(0, 0, W, H * 0.66);
@@ -585,6 +824,8 @@ var HEROES=window.HERO_ASSETS||{};
       var mg = c2.createLinearGradient(0, H * 0.52, 0, H * 0.74);
       mg.addColorStop(0, 'rgba(226,242,214,0)'); mg.addColorStop(1, 'rgba(226,242,214,0.45)');
       c2.fillStyle = mg; c2.fillRect(0, H * 0.52, W, H * 0.22);
+    }
+    if (w.props) drawProps(c2, t, id, w);
     }
     // ستايل ليلي
     if (state.style === 'night') { c2.fillStyle = 'rgba(26,24,58,0.42)'; c2.fillRect(0, 0, W, H); }
