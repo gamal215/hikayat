@@ -92,7 +92,7 @@ var HEROES=window.HERO_ASSETS||{};
   }
   var heroStyled = null, heroStyledFor = null;
   function styledHero() {
-    if (state.hero === 'rig') return null;
+    if (state.hero && state.hero.indexOf('rig') === 0) return null;
     if (state.style === 'warm') return hero;
     if (heroStyledFor === state.style) return heroStyled;
     if (!hero.complete || !hero.naturalWidth) return hero;
@@ -947,137 +947,201 @@ var HEROES=window.HERO_ASSETS||{};
     return p;
   }
 
-  function drawRig(c2, t, poseName, hOverride) {
+  // ===== شخصيات أصلية مرسومة بالكود (نفس نظام الستايل) =====
+  var RIG_CHARS = {
+    rig:       { name: 'الولد',      skin: '#F2C7A3', skinD: '#DCA57E', hair: '#3A2A22', hairHi: '#503A2C', shirt: '#3E9E8A', shirtD: '#2E7F6E', bottom: '#3E6FA8', bottomD: '#2F5A8C', shoe: '#F7F6F2', outfit: 'tee', hairStyle: 'curly', headScale: 1.0, eyeScale: 1.0 },
+    rig_anime: { name: 'أنمي',       skin: '#F6D2B4', skinD: '#E0B492', hair: '#1F1B33', hairHi: '#3B3560', shirt: '#E4633F', shirtD: '#C44E2F', bottom: '#2B2F45', bottomD: '#20233A', shoe: '#2E2E38', outfit: 'jacket', hairStyle: 'spiky', headScale: 1.02, eyeScale: 1.45 },
+    rig_girl:  { name: 'بنت كرتون',  skin: '#F7D0B0', skinD: '#E2B08C', hair: '#6B3B22', hairHi: '#8A5233', shirt: '#E4699B', shirtD: '#C9507F', bottom: '#E4699B', bottomD: '#C9507F', shoe: '#FFFFFF', outfit: 'dress', hairStyle: 'pony', headScale: 1.0, eyeScale: 1.3 },
+    rig_cap:   { name: 'بطل كاب',    skin: '#E8B98F', skinD: '#D2A176', hair: '#2C2320', hairHi: '#463830', shirt: '#5B8FD6', shirtD: '#4774B4', bottom: '#4A4F5A', bottomD: '#3A3E47', shoe: '#F2F0EA', outfit: 'hoodie', hairStyle: 'cap', headScale: 1.0, eyeScale: 1.1 }
+  };
+
+  function drawRig(c2, t, poseName, heroKey, hOverride) {
     try {
+      var C = RIG_CHARS[heroKey] || RIG_CHARS.rig;
       var h = hOverride || H * state.size * 0.86;
       var x = state.pos * W, yb = H * 0.815;
       var P = rigPose(poseName || 'idle', t);
-      var headR = h * 0.135;
-      var lw = Math.max(3, h * 0.045);
-      var neckY = yb - h * 0.735 + P.bob * h;
-      var hipY = yb - h * 0.400 + P.bob * h;
-      var shY = neckY + h * 0.030;
-      var torsoW = h * 0.105;
-      var armU = h * 0.160, armF = h * 0.150;
-      var thigh = h * 0.210, shin = h * 0.190;
-
-      c2.save();
-      // ظل
-      c2.globalAlpha = 0.18; c2.fillStyle = '#5E4630';
-      c2.beginPath(); c2.ellipse(x, yb + h * 0.008, h * 0.115, h * 0.020, 0, 0, 6.2832); c2.fill();
-      c2.globalAlpha = 1;
-      c2.translate(x, yb);
-      c2.rotate((P.lean * Math.PI / 180) * 0.4);
-      c2.translate(-x, -yb);
+      var line = '#2C2230';
+      var outW = Math.max(1.8, h * 0.009);
+      var headR = h * 0.135 * C.headScale;
+      var headCy = yb - h + headR * 1.04 + P.bob * h;
+      var neckY = headCy + headR * 0.86 + P.bob * h;
+      var hipY = yb - h * 0.40 + P.bob * h;
+      var shY = neckY + h * 0.018;
+      var shW = h * 0.085, waistW = h * 0.078;
+      var armU = h * 0.155, armF = h * 0.145, armW = h * 0.040;
+      var thigh = h * 0.205, shin = h * 0.185, legW = h * 0.048;
 
       function endOf(px, py, a1, l1, a2, l2) {
         var r1 = a1 * Math.PI / 180, r2 = (a1 + a2) * Math.PI / 180;
         return { x: px - Math.sin(r1) * l1 - Math.sin(r2) * l2, y: py + Math.cos(r1) * l1 + Math.cos(r2) * l2 };
       }
       function limb(px, py, a1, l1, a2, l2, w, col) {
-        var mx = px - Math.sin(a1 * Math.PI / 180) * l1, my = py + Math.cos(a1 * Math.PI / 180) * l1;
-        c2.strokeStyle = col; c2.lineWidth = w; c2.lineCap = 'round';
-        c2.beginPath(); c2.moveTo(px, py); c2.lineTo(mx, my); c2.stroke();
-        var e = endOf(px, py, a1, l1, a2, l2);
-        c2.beginPath(); c2.moveTo(mx, my); c2.lineTo(e.x, e.y); c2.stroke();
-        return e;
+        var r1 = a1 * Math.PI / 180, r2 = (a1 + a2) * Math.PI / 180;
+        var mx = px - Math.sin(r1) * l1, my = py + Math.cos(r1) * l1;
+        var ex = mx - Math.sin(r2) * l2, ey = my + Math.cos(r2) * l2;
+        c2.lineCap = 'round';
+        c2.strokeStyle = line; c2.lineWidth = w + outW * 1.6;
+        c2.beginPath(); c2.moveTo(px, py); c2.lineTo(mx, my); c2.lineTo(ex, ey); c2.stroke();
+        c2.strokeStyle = col; c2.lineWidth = w;
+        c2.beginPath(); c2.moveTo(px, py); c2.lineTo(mx, my); c2.lineTo(ex, ey); c2.stroke();
+        return { x: ex, y: ey };
+      }
+      function shoe(ex, ey, s) {
+        c2.fillStyle = C.shoe; c2.strokeStyle = line; c2.lineWidth = outW;
+        c2.beginPath(); c2.ellipse(ex + h * 0.012 * s, ey + h * 0.012, h * 0.042, h * 0.023, 0, 0, 6.2832);
+        c2.fill(); c2.stroke();
+      }
+      function hand(ex, ey) {
+        c2.fillStyle = C.skin; c2.strokeStyle = line; c2.lineWidth = outW;
+        c2.beginPath(); c2.arc(ex, ey, h * 0.026, 0, 6.2832); c2.fill(); c2.stroke();
       }
 
-      // الرجل البعيدة + الإيد البعيدة
-      limb(x - torsoW * 0.36, hipY, P.lR, thigh, P.kR, shin, lw * 1.5, STY.shortsD);
-      var eBack = endOf(x - torsoW * 0.36, hipY, P.lR, thigh, P.kR, shin);
-      c2.fillStyle = STY.sole; c2.beginPath(); c2.ellipse(eBack.x + h * 0.010, eBack.y + h * 0.010, h * 0.040, h * 0.021, 0, 0, 6.2832); c2.fill();
-      limb(x - torsoW * 0.62, shY, P.aL, armU, P.fL, armF, lw * 1.35, STY.shirtD);
+      c2.save();
+      c2.globalAlpha = 0.18; c2.fillStyle = '#5E4630';
+      c2.beginPath(); c2.ellipse(x, yb + h * 0.010, h * 0.125, h * 0.021, 0, 0, 6.2832); c2.fill();
+      c2.globalAlpha = 1;
+      c2.translate(x, yb); c2.rotate((P.lean * Math.PI / 180) * 0.35); c2.translate(-x, -yb);
 
-      // الجسم
-      c2.fillStyle = STY.shirt;
-      c2.beginPath();
-      c2.moveTo(x - torsoW, shY - h * 0.012);
-      c2.quadraticCurveTo(x - torsoW * 1.08, hipY - h * 0.04, x - torsoW * 0.92, hipY + h * 0.012);
-      c2.lineTo(x + torsoW * 0.92, hipY + h * 0.012);
-      c2.quadraticCurveTo(x + torsoW * 1.08, hipY - h * 0.04, x + torsoW, shY - h * 0.012);
-      c2.quadraticCurveTo(x, shY - h * 0.055, x - torsoW, shY - h * 0.012);
-      c2.closePath(); c2.fill();
-      // شورت
-      c2.fillStyle = STY.shorts;
-      c2.beginPath();
-      c2.moveTo(x - torsoW * 0.92, hipY - h * 0.012);
-      c2.lineTo(x + torsoW * 0.92, hipY - h * 0.012);
-      c2.lineTo(x + torsoW * 0.86, hipY + h * 0.075);
-      c2.lineTo(x + torsoW * 0.10, hipY + h * 0.075);
-      c2.lineTo(x - torsoW * 0.10, hipY + h * 0.075);
-      c2.lineTo(x - torsoW * 0.86, hipY + h * 0.075);
-      c2.closePath(); c2.fill();
+      // الرجل والإيد البعيدة
+      var eBack = limb(x - h * 0.040, hipY, P.lR, thigh, P.kR, shin, legW, C.skinD);
+      shoe(eBack.x, eBack.y, -0.4);
+      var eBackArm = limb(x - shW * 0.92, shY, P.aL, armU, P.fL, armF, armW, C.shirtD);
+      hand(eBackArm.x, eBackArm.y);
 
       // الرجل القريبة
-      limb(x + torsoW * 0.34, hipY + h * 0.020, P.lL, thigh, P.kL, shin, lw * 1.5, STY.shorts);
-      var eFront = endOf(x + torsoW * 0.34, hipY + h * 0.020, P.lL, thigh, P.kL, shin);
-      c2.fillStyle = STY.shoe; c2.beginPath(); c2.ellipse(eFront.x + h * 0.012, eFront.y + h * 0.012, h * 0.044, h * 0.024, 0, 0, 6.2832); c2.fill();
-      c2.fillStyle = STY.sole; c2.beginPath(); c2.ellipse(eFront.x + h * 0.012, eFront.y + h * 0.026, h * 0.044, h * 0.011, 0, 0, 6.2832); c2.fill();
+      var eFront = limb(x + h * 0.040, hipY, P.lL, thigh, P.kL, shin, legW, C.skin);
+      shoe(eFront.x, eFront.y, 1);
 
-      // الرقبة + الراس
-      c2.fillStyle = STY.skinD;
-      c2.fillRect(x - h * 0.026, neckY - h * 0.020, h * 0.052, h * 0.038);
-      var hx = x + Math.sin(P.tilt * Math.PI / 180) * headR * 0.35, hy = neckY - headR * 0.92;
-      c2.save(); c2.translate(hx, hy); c2.rotate(P.tilt * Math.PI / 180);
-      c2.fillStyle = STY.skin;
-      c2.beginPath(); c2.ellipse(0, 0, headR * 0.96, headR * 1.02, 0, 0, 6.2832); c2.fill();
-      // ودان
-      c2.beginPath(); c2.ellipse(-headR * 0.94, headR * 0.05, headR * 0.17, headR * 0.22, 0, 0, 6.2832); c2.fill();
-      c2.beginPath(); c2.ellipse(headR * 0.94, headR * 0.05, headR * 0.17, headR * 0.22, 0, 0, 6.2832); c2.fill();
-      // شعر
-      c2.fillStyle = STY.hair;
-      c2.beginPath();
-      c2.ellipse(0, -headR * 0.42, headR * 1.02, headR * 0.72, 0, Math.PI, 6.2832);
-      c2.fill();
-      for (var cu = 0; cu < 5; cu++) {
-        var cang = -1.9 + cu * 0.55;
+      // تحت (شورت / جيبة)
+      c2.strokeStyle = line; c2.lineWidth = outW;
+      if (C.outfit === 'dress') {
+        c2.fillStyle = C.bottom;
         c2.beginPath();
-        c2.arc(Math.cos(cang) * headR * 0.80, -headR * 0.30 + Math.sin(cang) * headR * 0.34, headR * 0.30, 0, 6.2832);
-        c2.fill();
+        c2.moveTo(x - waistW * 1.05, hipY - h * 0.02);
+        c2.lineTo(x + waistW * 1.05, hipY - h * 0.02);
+        c2.lineTo(x + waistW * 1.75, hipY + h * 0.115);
+        c2.lineTo(x - waistW * 1.75, hipY + h * 0.115);
+        c2.closePath(); c2.fill(); c2.stroke();
+      } else {
+        c2.fillStyle = C.bottom;
+        c2.beginPath();
+        c2.moveTo(x - waistW * 1.02, hipY - h * 0.030);
+        c2.lineTo(x + waistW * 1.02, hipY - h * 0.030);
+        c2.lineTo(x + waistW * 0.98, hipY + h * 0.075);
+        c2.lineTo(x + h * 0.012, hipY + h * 0.075);
+        c2.lineTo(x + h * 0.012, hipY + h * 0.010);
+        c2.lineTo(x - h * 0.012, hipY + h * 0.010);
+        c2.lineTo(x - h * 0.012, hipY + h * 0.075);
+        c2.lineTo(x - waistW * 0.98, hipY + h * 0.075);
+        c2.closePath(); c2.fill(); c2.stroke();
       }
-      c2.fillStyle = STY.hairHi;
-      c2.beginPath(); c2.ellipse(-headR * 0.30, -headR * 0.62, headR * 0.30, headR * 0.16, -0.5, 0, 6.2832); c2.fill();
-      // عينين
-      var ey = headR * 0.10, ex = headR * 0.36, ew = headR * 0.145 * P.eye, eh = headR * 0.185 * P.eye;
+
+      // الجسم
+      c2.fillStyle = C.shirt; c2.strokeStyle = line; c2.lineWidth = outW;
+      c2.beginPath();
+      c2.moveTo(x - shW, shY);
+      c2.quadraticCurveTo(x - shW * 1.12, shY + h * 0.10, x - waistW, hipY - h * 0.015);
+      c2.lineTo(x + waistW, hipY - h * 0.015);
+      c2.quadraticCurveTo(x + shW * 1.12, shY + h * 0.10, x + shW, shY);
+      c2.quadraticCurveTo(x, shY - h * 0.035, x - shW, shY);
+      c2.closePath(); c2.fill(); c2.stroke();
+      if (C.outfit === 'jacket' || C.outfit === 'hoodie') {
+        c2.strokeStyle = C.shirtD; c2.lineWidth = Math.max(2, h * 0.010);
+        c2.beginPath(); c2.moveTo(x, shY + h * 0.010); c2.lineTo(x, hipY - h * 0.020); c2.stroke();
+        c2.fillStyle = C.shirtD;
+        c2.beginPath(); c2.moveTo(x - shW * 0.55, shY - h * 0.005); c2.lineTo(x, shY + h * 0.045); c2.lineTo(x - shW * 0.95, shY + h * 0.050); c2.closePath(); c2.fill();
+        c2.beginPath(); c2.moveTo(x + shW * 0.55, shY - h * 0.005); c2.lineTo(x, shY + h * 0.045); c2.lineTo(x + shW * 0.95, shY + h * 0.050); c2.closePath(); c2.fill();
+      }
+
+      // الرقبة
+      c2.fillStyle = C.skinD;
+      c2.beginPath(); c2.rect(x - h * 0.026, neckY - h * 0.030, h * 0.052, h * 0.045); c2.fill();
+
+      // الراس
+      var hx = x + Math.sin(P.tilt * Math.PI / 180) * headR * 0.30, hy = headCy;
+      c2.save(); c2.translate(hx, hy); c2.rotate(P.tilt * Math.PI / 180);
+      if (C.hairStyle === 'pony') {
+        c2.fillStyle = C.hair;
+        c2.beginPath(); c2.ellipse(-headR * 1.05, headR * 0.30, headR * 0.34, headR * 0.62, 0.35, 0, 6.2832); c2.fill();
+      }
+      c2.fillStyle = C.skin; c2.strokeStyle = line; c2.lineWidth = outW;
+      c2.beginPath(); c2.ellipse(0, 0, headR * 0.94, headR * 1.00, 0, 0, 6.2832); c2.fill(); c2.stroke();
+      c2.beginPath(); c2.ellipse(-headR * 0.92, headR * 0.06, headR * 0.16, headR * 0.21, 0, 0, 6.2832); c2.fill(); c2.stroke();
+      c2.beginPath(); c2.ellipse(headR * 0.92, headR * 0.06, headR * 0.16, headR * 0.21, 0, 0, 6.2832); c2.fill(); c2.stroke();
+
+      // الشعر
+      c2.fillStyle = C.hair; c2.strokeStyle = line; c2.lineWidth = outW * 0.8;
+      if (C.hairStyle === 'spiky') {
+        c2.beginPath();
+        c2.moveTo(-headR * 0.98, -headR * 0.20);
+        for (var sp = 0; sp < 6; sp++) {
+          var sx2 = -headR * 0.98 + sp * headR * 0.36;
+          c2.lineTo(sx2 + headR * 0.16, -headR * (1.30 + (sp % 2) * 0.20));
+          c2.lineTo(sx2 + headR * 0.36, -headR * 0.30);
+        }
+        c2.lineTo(headR * 0.98, -headR * 0.10);
+        c2.quadraticCurveTo(0, -headR * 1.05, -headR * 0.98, -headR * 0.20);
+        c2.closePath(); c2.fill(); c2.stroke();
+      } else if (C.hairStyle === 'cap') {
+        c2.beginPath(); c2.ellipse(0, -headR * 0.62, headR * 0.99, headR * 0.56, 0, Math.PI, 6.2832); c2.fill(); c2.stroke();
+        c2.fillStyle = C.shirtD;
+        c2.beginPath(); c2.ellipse(headR * 0.30, -headR * 0.50, headR * 0.86, headR * 0.22, 0, 0, Math.PI); c2.fill(); c2.stroke();
+      } else {
+        c2.beginPath(); c2.ellipse(0, -headR * 0.40, headR * 1.00, headR * 0.70, 0, Math.PI, 6.2832); c2.fill(); c2.stroke();
+        for (var cu = 0; cu < 5; cu++) {
+          var cang = -1.95 + cu * 0.55;
+          c2.beginPath();
+          c2.arc(Math.cos(cang) * headR * 0.78, -headR * 0.26 + Math.sin(cang) * headR * 0.32, headR * 0.29, 0, 6.2832);
+          c2.fill();
+        }
+        if (C.hairStyle === 'pony') {
+          c2.beginPath(); c2.ellipse(0, -headR * 0.30, headR * 1.00, headR * 0.60, 0, Math.PI, 6.2832); c2.fill();
+        }
+      }
+      c2.fillStyle = C.hairHi;
+      c2.beginPath(); c2.ellipse(-headR * 0.28, -headR * 0.62, headR * 0.26, headR * 0.13, -0.5, 0, 6.2832); c2.fill();
+
+      // العينين
+      var eS = C.eyeScale;
+      var ey = headR * 0.12, ex = headR * 0.36, ew = headR * 0.150 * eS * P.eye, eh = headR * 0.190 * eS * P.eye;
+      c2.fillStyle = '#FFFFFF'; c2.strokeStyle = line; c2.lineWidth = outW * 0.8;
+      c2.beginPath(); c2.ellipse(-ex, ey, ew, eh, 0, 0, 6.2832); c2.fill(); c2.stroke();
+      c2.beginPath(); c2.ellipse(ex, ey, ew, eh, 0, 0, 6.2832); c2.fill(); c2.stroke();
+      c2.fillStyle = C.hairStyle === 'spiky' ? '#4A3FA8' : '#3A2A2A';
+      c2.beginPath(); c2.arc(-ex + headR * 0.02, ey + headR * 0.015, headR * 0.085 * eS, 0, 6.2832); c2.fill();
+      c2.beginPath(); c2.arc(ex + headR * 0.02, ey + headR * 0.015, headR * 0.085 * eS, 0, 6.2832); c2.fill();
       c2.fillStyle = '#FFFFFF';
-      c2.beginPath(); c2.ellipse(-ex, ey, ew, eh, 0, 0, 6.2832); c2.fill();
-      c2.beginPath(); c2.ellipse(ex, ey, ew, eh, 0, 0, 6.2832); c2.fill();
-      c2.fillStyle = STY.line;
-      c2.beginPath(); c2.arc(-ex + headR * 0.02, ey + headR * 0.01, headR * 0.085, 0, 6.2832); c2.fill();
-      c2.beginPath(); c2.arc(ex + headR * 0.02, ey + headR * 0.01, headR * 0.085, 0, 6.2832); c2.fill();
-      c2.fillStyle = '#FFFFFF';
-      c2.beginPath(); c2.arc(-ex + headR * 0.06, ey - headR * 0.02, headR * 0.030, 0, 6.2832); c2.fill();
-      c2.beginPath(); c2.arc(ex + headR * 0.06, ey - headR * 0.02, headR * 0.030, 0, 6.2832); c2.fill();
-      // حواجب
-      c2.strokeStyle = STY.hair; c2.lineWidth = Math.max(1.6, headR * 0.075); c2.lineCap = 'round';
-      var browLift = P.mouth === 'o' ? -headR * 0.06 : 0;
-      c2.beginPath(); c2.moveTo(-ex - headR * 0.13, ey - headR * 0.34 + browLift); c2.lineTo(-ex + headR * 0.13, ey - headR * 0.40 + browLift); c2.stroke();
-      c2.beginPath(); c2.moveTo(ex - headR * 0.13, ey - headR * 0.40 + browLift); c2.lineTo(ex + headR * 0.13, ey - headR * 0.34 + browLift); c2.stroke();
-      // بوز
-      c2.fillStyle = 'rgba(232,142,120,0.32)';
-      c2.beginPath(); c2.ellipse(-headR * 0.60, headR * 0.42, headR * 0.16, headR * 0.10, 0, 0, 6.2832); c2.fill();
-      c2.beginPath(); c2.ellipse(headR * 0.60, headR * 0.42, headR * 0.16, headR * 0.10, 0, 0, 6.2832); c2.fill();
+      c2.beginPath(); c2.arc(-ex + headR * 0.06, ey - headR * 0.02, headR * 0.032, 0, 6.2832); c2.fill();
+      c2.beginPath(); c2.arc(ex + headR * 0.06, ey - headR * 0.02, headR * 0.032, 0, 6.2832); c2.fill();
+
+      // الحواجب
+      c2.strokeStyle = C.hair; c2.lineWidth = Math.max(1.8, headR * 0.075); c2.lineCap = 'round';
+      var bl = (P.mouth === 'o' || P.mouth === 'open') ? -headR * 0.07 : 0;
+      c2.beginPath(); c2.moveTo(-ex - headR * 0.13, ey - headR * 0.36 + bl); c2.lineTo(-ex + headR * 0.13, ey - headR * 0.42 + bl); c2.stroke();
+      c2.beginPath(); c2.moveTo(ex - headR * 0.13, ey - headR * 0.42 + bl); c2.lineTo(ex + headR * 0.13, ey - headR * 0.36 + bl); c2.stroke();
+
+      // خدود + بوز
+      c2.fillStyle = 'rgba(232,142,120,0.30)';
+      c2.beginPath(); c2.ellipse(-headR * 0.58, headR * 0.42, headR * 0.15, headR * 0.09, 0, 0, 6.2832); c2.fill();
+      c2.beginPath(); c2.ellipse(headR * 0.58, headR * 0.42, headR * 0.15, headR * 0.09, 0, 0, 6.2832); c2.fill();
       if (P.mouth === 'o') {
         c2.fillStyle = STY.mouth;
-        c2.beginPath(); c2.ellipse(0, headR * 0.50, headR * 0.13, headR * 0.17, 0, 0, 6.2832); c2.fill();
+        c2.beginPath(); c2.ellipse(0, headR * 0.50, headR * 0.12, headR * 0.16, 0, 0, 6.2832); c2.fill();
       } else if (P.mouth === 'open') {
         c2.fillStyle = STY.mouth;
-        c2.beginPath(); c2.ellipse(0, headR * 0.50, headR * 0.19, headR * 0.13, 0, 0, 6.2832); c2.fill();
+        c2.beginPath(); c2.ellipse(0, headR * 0.50, headR * 0.18, headR * 0.12, 0, 0, 6.2832); c2.fill();
         c2.fillStyle = '#FFFFFF';
-        c2.beginPath(); c2.ellipse(0, headR * 0.44, headR * 0.15, headR * 0.045, 0, 0, 6.2832); c2.fill();
+        c2.beginPath(); c2.ellipse(0, headR * 0.44, headR * 0.14, headR * 0.040, 0, 0, 6.2832); c2.fill();
       } else {
-        c2.strokeStyle = STY.mouth; c2.lineWidth = Math.max(1.8, headR * 0.075); c2.lineCap = 'round';
-        c2.beginPath(); c2.arc(0, headR * 0.36, headR * 0.26, 0.35, Math.PI - 0.35); c2.stroke();
+        c2.strokeStyle = STY.mouth; c2.lineWidth = Math.max(2, headR * 0.070); c2.lineCap = 'round';
+        c2.beginPath(); c2.arc(0, headR * 0.34, headR * 0.24, 0.35, Math.PI - 0.35); c2.stroke();
       }
       c2.restore();
 
       // الإيد القريبة
-      var eArm = limb(x + torsoW * 0.60, shY, P.aR, armU, P.fR, armF, lw * 1.35, STY.shirt);
-      c2.fillStyle = STY.skin;
-      c2.beginPath(); c2.arc(eArm.x, eArm.y, lw * 0.95, 0, 6.2832); c2.fill();
-      var eBackArm = endOf(x - torsoW * 0.62, shY, P.aL, armU, P.fL, armF);
-      c2.beginPath(); c2.arc(eBackArm.x, eBackArm.y, lw * 0.95, 0, 6.2832); c2.fill();
+      var eArm = limb(x + shW * 0.92, shY, P.aR, armU, P.fR, armF, armW, C.shirt);
+      hand(eArm.x, eArm.y);
 
       c2.restore();
     } catch (e) { if (window.console) console.warn('rig', e); }
@@ -1142,9 +1206,9 @@ var HEROES=window.HERO_ASSETS||{};
       c2.restore();
     }
 
-    if (state.hero === 'rig') {
+    if (state.hero && state.hero.indexOf('rig') === 0) {
       var pn = (state.pose && state.pose !== 'auto') ? state.pose : (mode === 'new' ? rigPoseForTime(t) : 'idle');
-      drawRig(c2, t, pn);
+      drawRig(c2, t, pn, state.hero);
     }
 
     if (isNew) overlay(c2, t, m);
@@ -1265,7 +1329,7 @@ var HEROES=window.HERO_ASSETS||{};
   // بوزات البطل المرسوم
   function syncPoseRow() {
     var row = document.getElementById('poseRow'); if (!row) return;
-    row.style.display = (state.hero === 'rig') ? 'flex' : 'none';
+    row.style.display = (state.hero && state.hero.indexOf('rig') === 0) ? 'flex' : 'none';
     var bs = row.querySelectorAll('button');
     for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-pose') === state.pose);
   }
@@ -1283,17 +1347,20 @@ var HEROES=window.HERO_ASSETS||{};
   // مصغّر البطل المرسوم على الكارت
   setTimeout(function () {
     try {
-      var btn = document.querySelector('.hero[data-hero=rig] img');
-      if (!btn) return;
-      var off = document.createElement('canvas'); off.width = W; off.height = H;
-      var oc = off.getContext('2d');
+      var keys = ['rig', 'rig_anime', 'rig_girl', 'rig_cap'];
       var savePos = state.pos, saveHero = state.hero;
-      state.pos = 0.5; state.hero = 'rig';
-      drawRig(oc, 0, 'idle');
+      state.pos = 0.5;
+      for (var q = 0; q < keys.length; q++) {
+        var btn = document.querySelector('.hero[data-hero=' + keys[q] + '] img');
+        if (!btn) continue;
+        var off = document.createElement('canvas'); off.width = W; off.height = H;
+        state.hero = keys[q];
+        drawRig(off.getContext('2d'), 0, 'idle', keys[q]);
+        var th = document.createElement('canvas'); th.width = 240; th.height = 300;
+        th.getContext('2d').drawImage(off, W * 0.30, H * 0.30, W * 0.40, H * 0.54, 0, 0, 240, 300);
+        btn.src = th.toDataURL('image/png');
+      }
       state.pos = savePos; state.hero = saveHero;
-      var th = document.createElement('canvas'); th.width = 240; th.height = 300;
-      th.getContext('2d').drawImage(off, W * 0.30, H * 0.30, W * 0.40, H * 0.54, 0, 0, 240, 300);
-      btn.src = th.toDataURL('image/png');
     } catch (e) { if (window.console) console.warn('rigthumb', e); }
   }, 60);
 
