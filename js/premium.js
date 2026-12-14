@@ -56,6 +56,119 @@ window.HKP = (function () {
     return money(pack.usd / films) + ' per standard film';
   }
 
+
+  /* ================= العروض: محرك واحد، إجابة واحدة =================
+     كل عرض هنا بيتحسب في المكان ده بس. أي صفحة بتعرض سعر لازم تاخده من quote().
+     القواعد بالحرف:
+     - عرض الباقة (bundle): خصم 15% لو الطفل/العميل بياخد باقتين أو أكتر.
+     - أول شراء (first): خصم 10% لو عدد الطلبات المكتملة = صفر.
+     - عرض محدود (window): خصم 20% بين تاريخين حقيقيين (UTC)، بيبدأ وينتهي لوحده.
+     - عميل راجع (returning): +20% كريدت زيادة على نفس السعر (مش خصم فلوس).
+     - رصيد إحالة (referral): بيتخصم من الإجمالي بعد الخصم، ومش بينزل تحت الصفر.
+     - الخصومات بالنسبة المئوية مش بتتجمع فوق بعض: بيتطبق أعلى واحد بس.
+     - الكريدت الزيادة ورصيد الإحالة بيتجمعوا مع أي خصم.
+     - مفيش أي دفع حقيقي: كل ده حساب على الشاشة بس. */
+
+  var OFFERS = {
+    bundle:    { id: 'bundle',    type: 'percent', value: 0.15, minPacks: 2 },
+    first:     { id: 'first',     type: 'percent', value: 0.10 },
+    window:    { id: 'window',    type: 'percent', value: 0.20, from: '2026-12-10T00:00:00Z', to: '2026-12-31T23:59:59Z' },
+    returning: { id: 'returning', type: 'bonus',   value: 0.20 },
+    referral:  { id: 'referral',  type: 'credit',  usd: 5 }
+  };
+
+  var BUYER_KEY = 'hkp_buyer_v1';
+
+  function buyer() {
+    var d = { orders: 0, referralUsd: 0 };
+    try {
+      var raw = window.localStorage.getItem(BUYER_KEY);
+      if (raw) { var o = JSON.parse(raw); if (o && typeof o === 'object') { if (o.orders != null) d.orders = +o.orders || 0; if (o.referralUsd != null) d.referralUsd = +o.referralUsd || 0; } }
+    } catch (e) {}
+    return d;
+  }
+  function saveBuyer(patch) {
+    var b = buyer(); for (var k in patch) if (patch.hasOwnProperty(k)) b[k] = patch[k];
+    try { window.localStorage.setItem(BUYER_KEY, JSON.stringify(b)); } catch (e) {}
+    return b;
+  }
+
+  function windowLive(now) {
+    var t = (now ? new Date(now) : new Date()).getTime();
+    return t >= Date.parse(OFFERS.window.from) && t <= Date.parse(OFFERS.window.to);
+  }
+  function windowEndsText() {
+    var d = new Date(OFFERS.window.to);
+    var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    return d.getUTCDate() + ' ' + months[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  }
+  function pct(n) { return Math.round(n * 100) + '%'; }
+
+  /* الحسبة الوحيدة. ids = مصفوفة معرفات باقات. بترجع كل التفاصيل اللي الصفحة بتعرضها. */
+  function quote(ids, opts) {
+    opts = opts || {};
+    var b = opts.buyer || buyer();
+    var now = opts.now || null;
+    var seen = {}, packs = [];
+    (ids || []).forEach(function (id) { var p = packById(id); if (p && !seen[p.id]) { seen[p.id] = 1; packs.push(p); } });
+
+    var subtotal = 0, baseCredits = 0;
+    packs.forEach(function (p) { subtotal += p.usd; baseCredits += p.credits; });
+
+    var eligible = [];
+    if (packs.length >= OFFERS.bundle.minPacks) eligible.push({ id: 'bundle', value: OFFERS.bundle.value, text: 'Bundle: ' + pct(OFFERS.bundle.value) + ' off when you take ' + OFFERS.bundle.minPacks + ' packs or more' });
+    if (b.orders === 0) eligible.push({ id: 'first', value: OFFERS.first.value, text: 'First order: ' + pct(OFFERS.first.value) + ' off' });
+    if (windowLive(now)) eligible.push({ id: 'window', value: OFFERS.window.value, text: 'Limited offer: ' + pct(OFFERS.window.value) + ' off until ' + windowEndsText() });
+
+    /* عرض الكمية (bundle) بيتجمع مع أقوى عرض وقت/عميل واحد بس — تراكم ضربي واضح، مش جمع خصومات */
+    var qty = null, timed = null;
+    eligible.forEach(function (o) {
+      if (o.id === 'bundle') { qty = o; return; }
+      if (!timed || o.value > timed.value) timed = o;
+    });
+    var afterQty = qty ? subtotal * (1 - qty.value) : subtotal;
+    var afterDiscount = timed ? afterQty * (1 - timed.value) : afterQty;
+    afterDiscount = Math.round(afterDiscount * 100) / 100;
+    var discount = Math.round((subtotal - afterDiscount) * 100) / 100;
+    var discountLines = [];
+    if (qty) discountLines.push({ id: qty.id, amount: Math.round(subtotal * qty.value * 100) / 100 });
+    if (timed) discountLines.push({ id: timed.id, amount: Math.round(afterQty * timed.value * 100) / 100 });
+    var best = timed;
+    var referralUsed = Math.min(Math.round((b.referralUsd || 0) * 100) / 100, afterDiscount);
+    var total = Math.round((afterDiscount - referralUsed) * 100) / 100;
+
+    var bonusPct = b.orders >= 1 ? OFFERS.returning.value : 0;
+    var credits = Math.round(baseCredits * (1 + bonusPct));
+
+    var lines = [];
+    packs.forEach(function (p) { lines.push({ label: p.name, value: money(p.usd) }); });
+    eligible.forEach(function (o) {
+      var dl = null;
+      discountLines.forEach(function (d) { if (d.id === o.id) dl = d; });
+      var why = '';
+      if (!dl && o.id !== 'bundle' && timed && timed.id !== o.id) why = ' (not applied today: another offer is better)';
+      lines.push({ label: o.text + why, value: dl ? '-' + money(dl.amount) : '—', used: !!dl });
+    });
+    if (referralUsed > 0) lines.push({ label: 'Referral credit', value: '-' + money(referralUsed) });
+    if (bonusPct > 0) lines.push({ label: 'Returning buyer: +' + pct(bonusPct) + ' credits on the same price', value: '+' + Math.round(baseCredits * bonusPct) + ' credits' });
+
+    return {
+      packs: packs.map(function (p) { return p.id; }),
+      count: packs.length, subtotal: subtotal, discount: discount, afterDiscount: afterDiscount,
+      referralUsed: referralUsed, total: total, baseCredits: baseCredits, bonusCredits: credits - baseCredits,
+      credits: credits, applied: discountLines.map(function(d){return d.id;}), eligible: eligible, lines: lines, discountLines: discountLines,
+      windowLive: windowLive(now), windowEnds: windowEndsText(),
+      buyer: { orders: b.orders, referralUsd: b.referralUsd },
+      nothingCharged: true
+    };
+  }
+
+  /* سعر باقة واحدة بعد العرض، عشان الكارت يعرض نفس الرقم اللي هيتحسب */
+  function priceFor(packId, opts) {
+    var q = quote([packId], opts);
+    return { usd: q.total, credits: q.credits, applied: q.applied, quote: q };
+  }
+
   /* ---------------- order page ---------------- */
   function heroById(id) {
     for (var i = 0; i < HEROES.length; i++) if (HEROES[i].id === id) return HEROES[i];
@@ -123,6 +236,8 @@ window.HKP = (function () {
     FEELINGS: FEELINGS, STAGES: STAGES,
     creditsFor: creditsFor, lengthById: lengthById, packById: packById, money: money,
     filmsIn: filmsIn, perFilm: perFilm,
+    OFFERS: OFFERS, buyer: buyer, saveBuyer: saveBuyer, quote: quote, priceFor: priceFor,
+    windowLive: windowLive, windowEndsText: windowEndsText,
     heroById: heroById, worldById: worldById, moodById: moodById,
     shotPlan: shotPlan, filmSpec: filmSpec
   };
