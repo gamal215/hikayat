@@ -953,7 +953,7 @@ var HEROES=window.HERO_ASSETS||{};
   // ===== شخصيات أصلية مرسومة بالكود (نفس نظام الستايل) =====
   var RIG_CHARS = {
     rig:       { name: 'الولد',      skin: '#F2C7A3', skinD: '#DCA57E', hair: '#3A2A22', hairHi: '#503A2C', shirt: '#3E9E8A', shirtD: '#2E7F6E', bottom: '#3E6FA8', bottomD: '#2F5A8C', shoe: '#F7F6F2', outfit: 'tee', hairStyle: 'curly', headScale: 1.0, eyeScale: 1.0 },
-    rig_anime: { name: 'أنمي',       skin: '#F6D2B4', skinD: '#E0B492', hair: '#1F1B33', hairHi: '#3B3560', shirt: '#E4633F', shirtD: '#C44E2F', bottom: '#2B2F45', bottomD: '#20233A', shoe: '#2E2E38', outfit: 'jacket', hairStyle: 'spiky', headScale: 1.02, eyeScale: 1.45 },
+    rig_anime: { name: 'أنمي',       skin: '#F6D2B4', skinD: '#E0B492', hair: '#2E2748', hairHi: '#6A5F9E', shirt: '#E4633F', shirtD: '#C44E2F', bottom: '#2B2F45', bottomD: '#20233A', shoe: '#2E2E38', outfit: 'jacket', hairStyle: 'spiky', headScale: 1.02, eyeScale: 1.45 },
     rig_girl:  { name: 'بنت كرتون',  skin: '#F7D0B0', skinD: '#E2B08C', hair: '#6B3B22', hairHi: '#8A5233', shirt: '#E4699B', shirtD: '#C9507F', bottom: '#E4699B', bottomD: '#C9507F', shoe: '#FFFFFF', outfit: 'dress', hairStyle: 'pony', headScale: 1.0, eyeScale: 1.3 },
     rig_cap:   { name: 'بطل كاب',    skin: '#E8B98F', skinD: '#D2A176', hair: '#2C2320', hairHi: '#463830', shirt: '#5B8FD6', shirtD: '#4774B4', bottom: '#4A4F5A', bottomD: '#3A3E47', shoe: '#F2F0EA', outfit: 'hoodie', hairStyle: 'cap', headScale: 1.0, eyeScale: 1.1 }
   };
@@ -1076,13 +1076,13 @@ var HEROES=window.HERO_ASSETS||{};
       // الشعر
       c2.fillStyle = C.hair; c2.strokeStyle = line; c2.lineWidth = outW * 0.8;
       if (C.hairStyle === 'spiky') {
-        c2.beginPath(); c2.ellipse(0, -headR * 0.30, headR * 0.99, headR * 0.62, 0, Math.PI, 6.2832); c2.fill(); c2.stroke();
+        c2.beginPath(); c2.ellipse(0, -headR * 0.26, headR * 0.97, headR * 0.52, 0, Math.PI, 6.2832); c2.fill(); c2.stroke();
         for (var sp = 0; sp < 7; sp++) {
           var a2 = Math.PI * 1.045 + sp * (Math.PI * 0.91 / 6);
           var ux2 = Math.cos(a2), uy2 = Math.sin(a2);
           var bx2 = ux2 * headR * 0.90, by2 = uy2 * headR * 0.86 - headR * 0.05;
-          var tx2 = ux2 * headR * 1.30, ty2 = uy2 * headR * 1.26 - headR * 0.05;
-          var w2 = headR * 0.175;
+          var tx2 = ux2 * headR * 1.46, ty2 = uy2 * headR * 1.42 - headR * 0.05;
+          var w2 = headR * 0.20;
           c2.beginPath();
           c2.moveTo(bx2 - uy2 * w2, by2 + ux2 * w2);
           c2.lineTo(tx2, ty2);
@@ -1110,8 +1110,10 @@ var HEROES=window.HERO_ASSETS||{};
           c2.beginPath(); c2.ellipse(0, -headR * 0.30, headR * 1.00, headR * 0.60, 0, Math.PI, 6.2832); c2.fill();
         }
       }
-      c2.fillStyle = C.hairHi;
-      c2.beginPath(); c2.ellipse(-headR * 0.28, -headR * 0.62, headR * 0.26, headR * 0.13, -0.5, 0, 6.2832); c2.fill();
+      if (C.hairStyle !== 'cap') {
+        c2.fillStyle = C.hairHi;
+        c2.beginPath(); c2.ellipse(-headR * 0.28, -headR * 0.62, headR * 0.26, headR * 0.13, -0.5, 0, 6.2832); c2.fill();
+      }
 
       // العينين
       var eS = C.eyeScale;
