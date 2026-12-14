@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حكايتي — مقارنة الحركة</title>
+<style>
+  :root{--cream:#FFF7E8;--ink:#2A2036;--curtain:#1B1118;--gold:#E8B23A}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--curtain);color:var(--cream);font-family:Cairo,"Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",sans-serif}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px}
+  .brand svg{width:26px;height:26px;fill:var(--gold)}
+  .back{color:var(--cream);opacity:.75;text-decoration:none;font-size:14px;border:1px solid rgba(255,247,232,.35);border-radius:999px;padding:6px 12px}
+  main{max-width:560px;margin:0 auto;padding:6px 14px 40px}
+  h1{font-size:20px;margin:8px 0 4px;text-align:center}
+  .sub{text-align:center;font-size:13.5px;opacity:.72;margin:0 0 14px;line-height:1.7}
+  .row{display:flex;gap:10px;align-items:flex-start}
+  .col{flex:1;min-width:0}
+  canvas{width:100%;display:block;border-radius:14px;background:#0F0A12}
+  .lbl{text-align:center;font-size:13px;font-weight:700;margin-top:7px}
+  .lbl small{display:block;font-weight:400;opacity:.6;font-size:11.5px;margin-top:2px}
+  .new .lbl{color:var(--gold)}
+  .beats{display:flex;gap:6px;justify-content:center;margin:16px 0 4px;height:14px}
+  .beats i{width:10px;height:10px;border-radius:50%;background:var(--gold);opacity:.18;transition:opacity .06s linear}
+  .bpm{text-align:center;font-size:12.5px;opacity:.7;margin:0 0 16px}
+  .card{background:rgba(255,247,232,.06);border:1px solid rgba(255,247,232,.14);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.85}
+  .card b{color:var(--gold);font-weight:700}
+  .card ul{margin:6px 0 0;padding-inline-start:18px}
+  footer{text-align:center;font-size:11.5px;opacity:.5;margin-top:20px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l7.6 15.5 17.1 2.5-12.4 12 2.9 17-15.2-8-15.2 8 2.9-17L6.3 24l17.1-2.5z"/></svg><span>حكايتي</span></div>
+  <a class="back" href="studio-live.html">الاستوديو</a>
+</header>
+
+<main>
+  <h1>الحركة القديمة جنب الجديدة</h1>
+  <p class="sub">نفس اللحظة في الاتنين، قريب من البطل عشان الفرق يبان. القديم كان تمويج بسيط، والجديد ماشي على نبض ١٢٠: تحضير قبل الحركة، خطوتين في الثانية، ووقفة قصيرة في الآخر.</p>
+
+  <div class="row">
+    <div class="col">
+      <canvas id="cvOld" width="360" height="504"></canvas>
+      <div class="lbl">النسخة القديمة<small>تمويج ناعم، بلا تحضير</small></div>
+    </div>
+    <div class="col new">
+      <canvas id="cvNew" width="360" height="504"></canvas>
+      <div class="lbl">النسخة الجديدة<small>نبض ١٢٠ — خطوتين في الثانية</small></div>
+    </div>
+  </div>
+
+  <div class="beats" id="beats"><i></i><i></i><i></i><i></i></div>
+  <p class="bpm" id="bpmTxt">١٢٠ نبضة في الدقيقة — خطوتين كل ثانية</p>
+
+  <div class="card">
+    <b>اللي اتغيّر في الرسم:</b>
+    <ul>
+      <li>٣ طبقات عمق: الخلفية، البطل وظله، وحافة قدام الموبايل.</li>
+      <li>ظل واحد على الأرض، وحافة ضوء واحدة من ناحية الشمس.</li>
+      <li>الإيقاع واحد في المشهد كله، والغبار بيتنفّس على النبضة.</li>
+    </ul>
+  </div>
+
+  <footer>© جمال أيمن</footer>
+</main>
+
+<script>
+(function () {
+  var W = 720, H = 1280;
+  var BPM = 120, BEAT = 60 / BPM;           // 0.5s = خطوتين في الثانية
+  var cvO = document.getElementById('cvOld'), cvN = document.getElementById('cvNew');
+  var cO = cvO.getContext('2d'), cN = cvN.getContext('2d');
+  var plate = new Image(), hero = new Image(), rim = null;
+  var ready = false, nload = 0;
+
+  // كاميرا قريبة من البطل: نفس القص في اللوحتين
+  var CAM = { x: 82, y: 282, w: 557, h: 780 };
+
+  function loaded() { if (++nload < 2) return; ready = true; buildRim(); }
+  plate.onload = loaded; plate.onerror = loaded;
+  hero.onload = loaded; hero.onerror = loaded;
+  plate.src = 'img/studio-yard.jpg';
+  hero.src = 'img/studio-hero.png';
+
+  // حافة الضوء: نسخة من البطل مصبوغة بلون الشمس
+  function buildRim() {
+    if (!hero.naturalWidth) return;
+    var c = document.createElement('canvas');
+    c.width = hero.naturalWidth; c.height = hero.naturalHeight;
+    var x = c.getContext('2d');
+    x.drawImage(hero, 0, 0);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = '#FFDFAE';
+    x.fillRect(0, 0, c.width, c.height);
+    rim = c;
+  }
+
+  // غبار ثابت في أماكنه، بيتحرك مع الوقت
+  var dust = [];
+  for (var i = 0; i < 22; i++) {
+    dust.push({ x: Math.random(), y: Math.random(), s: 0.012 + Math.random() * 0.02, r: 1.6 + Math.random() * 3.2, a: 0.10 + Math.random() * 0.16 });
+  }
+
+  function motion(t, mode) {
+    if (mode === 'old') {
+      return { dy: Math.sin(t * 6.2832 * 0.6) * 3, lean: 0, sway: 0, sq: 1, glow: 0.5, ph: 0 };
+    }
+    var ph = (t % BEAT) / BEAT;
+    var bob = -11 * Math.cos(ph * 6.2832);        // نازل عند الارتطام، طالع في نص الخطوة
+    var sq = 1 + 0.014 * Math.cos(ph * 6.2832);   // ضغط بسيط عند الارتطام
+    var prep = (t < BEAT) ? -9 * Math.sin((t / BEAT) * Math.PI) : 0;   // تحضير قبل أول خطوة
+    var settle = 0;
+    var endT = 8 - BEAT;
+    if (t > endT) { var k = Math.min(1, (t - endT) / BEAT); settle = -8 * Math.sin(k * Math.PI) * (1 - 0.4 * k); }
+    return {
+      dy: bob + prep + settle,
+      lean: 2.6 * Math.sin(t * 6.2832 / (BEAT * 2)),
+      sway: 3 * Math.sin(t * 6.2832 / BEAT),
+      sq: sq,
+      glow: Math.max(0, 1 - ph * 1.6),
+      ph: ph
+    };
+  }
+
+  function renderTo(c2, cw, ch, t, mode) {
+    var k = Math.max(cw / CAM.w, ch / CAM.h);
+    c2.setTransform(1, 0, 0, 1, 0, 0);
+    c2.clearRect(0, 0, cw, ch);
+    c2.save();
+    c2.scale(k, k);
+    c2.translate(-CAM.x, -CAM.y);
+
+    var m = motion(t, mode);
+    var isNew = (mode === 'new');
+
+    // الطبقة ١: اللوحة
+    c2.fillStyle = '#FFF7E8'; c2.fillRect(0, 0, W, H);
+    if (plate.naturalWidth) c2.drawImage(plate, 0, 0, W, H);
+
+    // شمس بتتنفّس مع النبضة (جديد بس)
+    if (isNew) {
+      c2.save();
+      c2.globalCompositeOperation = 'lighter';
+      var g = c2.createRadialGradient(250, 300, 20, 250, 300, 430);
+      g.addColorStop(0, 'rgba(255,226,168,' + (0.13 + 0.09 * m.glow).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,226,168,0)');
+      c2.fillStyle = g; c2.fillRect(0, 0, W, H);
+      c2.restore();
+    }
+
+    // غبار
+    for (var i = 0; i < dust.length; i++) {
+      var d = dust[i];
+      var yy = (d.y - d.s * t) % 1; if (yy < 0) yy += 1;
+      var a = isNew ? d.a * (0.7 + 0.7 * m.glow) : d.a;
+      c2.beginPath(); c2.arc(d.x * W, (0.10 + yy * 0.78) * H, d.r, 0, 6.2832);
+      c2.fillStyle = 'rgba(255,247,224,' + a.toFixed(3) + ')'; c2.fill();
+    }
+
+    // الطبقة ٢: البطل وظله
+    if (hero.naturalWidth) {
+      var hh = H * 0.55 * m.sq, hw = hh * hero.naturalWidth / hero.naturalHeight;
+      var groundY = H * 0.815;
+      var bx = 0.5 * W - hw / 2 + m.sway, by = groundY - hh + m.dy;
+      // ظل واحد على الأرض
+      c2.save();
+      c2.globalAlpha = 0.20; c2.fillStyle = '#5E4630';
+      c2.beginPath();
+      c2.ellipse(bx + hw * 0.55, groundY - 2, hw * 0.40, 14 - m.dy * 0.25, 0, 0, 6.2832);
+      c2.fill();
+      c2.restore();
+
+      c2.save();
+      c2.translate(bx + hw / 2, by + hh);
+      c2.rotate(m.lean * Math.PI / 180);
+      if (isNew && rim) {                 // حافة ضوء واحدة من ناحية الشمس (فوق شمال)
+        c2.globalAlpha = 0.8;
+        c2.drawImage(rim, -hw / 2 - 5, -hh - 2, hw, hh);
+        c2.globalAlpha = 1;
+      }
+      c2.drawImage(hero, -hw / 2, -hh, hw, hh);
+      c2.restore();
+    }
+
+    // الطبقة ٣: حافة قدام (جديد بس)
+    if (isNew) {
+      var g2 = c2.createLinearGradient(0, H * 0.93, 0, H);
+      g2.addColorStop(0, 'rgba(96,66,46,0)'); g2.addColorStop(1, 'rgba(96,66,46,0.20)');
+      c2.fillStyle = g2; c2.fillRect(0, H * 0.93, W, H * 0.07);
+    }
+    c2.restore();
+  }
+
+  var beatsEl = document.getElementById('beats'), dots = beatsEl.getElementsByTagName('i');
+  var t0 = performance.now();
+  var still = /still=([\d.]+)/.exec(location.search);
+  function loop() {
+    if (!still || !ready) requestAnimationFrame(loop);
+    if (!ready) return;
+    var t = still ? parseFloat(still[1]) : ((performance.now() - t0) / 1000) % 8;
+    renderTo(cO, cvO.width, cvO.height, t, 'old');
+    renderTo(cN, cvN.width, cvN.height, t, 'new');
+    var beatIdx = Math.floor((t % 2) / BEAT);
+    for (var j = 0; j < dots.length; j++) dots[j].style.opacity = (j === beatIdx) ? 0.95 : 0.16;
+  }
+  loop();
+})();
+</script>
+</body>
+</html>
