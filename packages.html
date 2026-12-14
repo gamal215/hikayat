@@ -136,24 +136,25 @@
   function renderQuote() {
     var ids = Object.keys(chosen).filter(function (k) { return chosen[k]; });
     var q = P.quote(ids);
-    var L = 'display:flex !important;justify-content:space-between !important;align-items:baseline;gap:14px;width:100%;padding:5px 0;text-align:initial !important';
-    var SL = 'text-align:start !important;flex:1 1 auto';
-    var SR = 'text-align:end !important;flex:0 0 auto;font-variant-numeric:tabular-nums';
+    var cellL = 'text-align:left !important;padding:5px 0;vertical-align:baseline';
+    var cellR = 'text-align:right !important;padding:5px 0;vertical-align:baseline;white-space:nowrap;font-variant-numeric:tabular-nums';
     var rows = q.lines.map(function (l) {
-      return '<div style="' + L + (l.used ? ';font-weight:700' : ';opacity:.8') + '"><span style="' + SL + '">' + l.label +
-        '</span><span style="' + SR + '">' + l.value + '</span></div>';
+      return '<tr' + (l.used ? ' style="font-weight:700"' : ' style="opacity:.8"') + '><td style="' + cellL + '">' + l.label +
+        '</td><td style="' + cellR + '">' + l.value + '</td></tr>';
     }).join('');
+    var TB = '<table style="width:100%;border-collapse:collapse;text-align:initial;font-size:15px">';
     var head = ids.length
-      ? '<div style="' + L + '"><span style="' + SL + '">Packs chosen</span><b style="' + SR + '">' + ids.length + '</b></div>'
+      ? TB + '<tr><td style="' + cellL + '">Packs chosen</td><td style="' + cellR + '"><b>' + ids.length + '</b></td></tr></table>'
       : '<p style="margin:0 0 8px;color:var(--ink2)">Tick a package above to see the price you would pay today. Nothing is charged on this page.</p>';
     var total = ids.length
-      ? '<div style="' + L + ';padding:12px 0 4px;border-top:1px solid #EEE3CF;margin-top:8px"><span style="' + SL + '"><b>Total today</b></span><b style="' + SR + ';font-size:22px">' + P.money(q.total) + '</b></div>' +
-        '<div style="' + L + '"><span style="' + SL + '">Credits you get</span><b style="' + SR + '">' + q.credits + '</b></div>' +
+      ? '<table style="width:100%;border-collapse:collapse;margin-top:10px;border-top:1px solid #EEE3CF">' +
+        '<tr><td style="' + cellL + ';padding-top:12px"><b style="font-size:17px">Total today</b></td><td style="' + cellR + ';padding-top:12px"><b style="font-size:24px">' + P.money(q.total) + '</b></td></tr>' +
+        '<tr><td style="' + cellL + '">Credits you get</td><td style="' + cellR + '"><b>' + q.credits + '</b></td></tr></table>' +
         '<p style="margin:8px 0 0;color:var(--ink2);font-size:13px">You pay ' + P.money(q.total) + ' once and get ' + q.credits + ' credits. That is ' +
         P.money(q.total / q.credits) + ' per credit' + (q.bonusCredits ? ', including ' + q.bonusCredits + ' bonus credits for ordering with us before' : '') + '.' +
         (q.referralUsed ? ' Your referral credit of ' + P.money(q.referralUsed) + ' is already taken off.' : '') + '</p>'
       : '';
-    summary.innerHTML = '<h3 style="margin:0 0 6px">Your price today</h3>' + head + rows + total +
+    summary.innerHTML = '<h3 style="margin:0 0 6px;text-align:center">Your price today</h3>' + head + (rows ? TB + rows + '</table>' : '') + total +
       '<p style="margin:10px 0 0;font-size:13px;color:var(--ink2)">Preview only: no payment is taken, no account is created, and no card is stored. ' +
       (q.windowLive ? 'The limited offer is live and ends on its own on ' + q.windowEnds + '.' : 'No limited-time offer is running right now.') + '</p>';
   }
