@@ -9,7 +9,7 @@ var HEROES=window.HERO_ASSETS||{};
   var editor = document.getElementById('editor'), result = document.getElementById('result');
   var vid = document.getElementById('vid'), dl = document.getElementById('dl');
 
-  var state = { scene: 'garden', hero: 'boy', pos: 0.62, size: 0.52, line: '', mic: true, style: 'warm', dur: 9 };
+  var state = { scene: 'garden', hero: 'boy', pos: 0.62, size: 0.52, line: '', mic: true, style: 'warm', dur: 9, multi: false };
 
   var plates = {}; Object.keys(ASSETS).forEach(function(k){ plates[k]=new Image(); });
   var hero = new Image();
@@ -919,8 +919,16 @@ var HEROES=window.HERO_ASSETS||{};
     c2.save(); c2.scale(k, k);
     c2.clearRect(0, 0, W, H);
     c2.fillStyle = '#FFF7E8'; c2.fillRect(0, 0, W, H);
-    if (PROC[state.scene]) {
-      drawWorld(c2, t, state.scene);
+    var sceneId = state.scene;
+    if (state.multi && PROC[state.scene]) {
+      var ord = ['garden', 'pyramids', 'street', 'school', 'classroom', 'home', 'oasis', 'snow', 'coast', 'jungle'];
+      var i0 = ord.indexOf(state.scene); if (i0 < 0) i0 = 0;
+      var seg = t / Math.max(0.5, state.dur);
+      if (seg >= 0.67) sceneId = ord[(i0 + 6) % ord.length];
+      else if (seg >= 0.34) sceneId = ord[(i0 + 3) % ord.length];
+    }
+    if (PROC[sceneId]) {
+      drawWorld(c2, t, sceneId);
     } else {
       var p = styledFor(state.scene) || plates[state.scene] || plates.garden;
       if ((p.naturalWidth === undefined && p.width) || (p.complete && p.naturalWidth)) c2.drawImage(p, 0, 0, W, H);
@@ -1067,6 +1075,14 @@ var HEROES=window.HERO_ASSETS||{};
       for (var k2 = 0; k2 < scn.length; k2++) scn[k2].classList.remove('on');
       this.classList.add('on');
       state.scene = this.getAttribute('data-world');
+      drawStill();
+    });
+  }
+  var mt = document.getElementById('multiworld');
+  if (mt) {
+    mt.addEventListener('click', function () {
+      state.multi = !state.multi;
+      this.classList.toggle('on', state.multi);
       drawStill();
     });
   }
