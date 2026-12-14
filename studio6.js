@@ -453,12 +453,15 @@ var HEROES=window.HERO_ASSETS||{};
         }
         return cv.toDataURL('image/png');
       }
-      var btns = document.querySelectorAll('.world[data-world]');
-      for (var i = 0; i < btns.length; i++) {
-        var key = btns[i].getAttribute('data-world');
-        var url = thumb(key, 220, 150);
-        if (url) { btns[i].style.backgroundImage = 'url(' + url + ')'; btns[i].style.backgroundSize = 'cover'; btns[i].style.backgroundPosition = 'center'; }
+      function paintThumbs() {
+        var btns = document.querySelectorAll('.world[data-world]');
+        for (var i = 0; i < btns.length; i++) {
+          var key = btns[i].getAttribute('data-world');
+          var url = thumb(key, 220, 150);
+          if (url) { btns[i].style.backgroundImage = 'url(' + url + ')'; btns[i].style.backgroundSize = 'cover'; btns[i].style.backgroundPosition = 'center'; }
+        }
       }
+      setTimeout(paintThumbs, 0);
     } catch (e) { if (window.console) console.warn('thumb', e); }
   })();
 
@@ -638,9 +641,9 @@ var HEROES=window.HERO_ASSETS||{};
       }
       if (w.props === 'pyramids') {
         // 3 أهرامات
-        var pyr = [[0.30, 0.66, 0.20, '#D9A96A', '#B98449'], [0.62, 0.66, 0.27, '#E0B276', '#C08C4E'], [0.86, 0.66, 0.15, '#D2A264', '#AE7B42']];
+        var pyr = [[0.26, 0.735, 0.20, '#DFB278', '#BE8B50'], [0.56, 0.735, 0.26, '#E6BC83', '#C69356'], [0.84, 0.735, 0.16, '#D8A96C', '#B27E44']];
         for (var pz = 0; pz < pyr.length; pz++) {
-          var q = pyr[pz], cxp = q[0] * W, byp = q[1] * H, hwp = q[2] * W, hp = q[2] * W * 0.78;
+          var q = pyr[pz], cxp = q[0] * W, byp = q[1] * H, hwp = q[2] * W, hp = q[2] * W * 1.30;
           c2.fillStyle = q[3];
           c2.beginPath(); c2.moveTo(cxp - hwp, byp); c2.lineTo(cxp, byp - hp); c2.lineTo(cxp + hwp, byp); c2.closePath(); c2.fill();
           c2.fillStyle = q[4];
