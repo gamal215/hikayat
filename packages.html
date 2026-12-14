@@ -101,7 +101,7 @@
   </footer>
 </div>
 
-<script src="js/premium.js"></script>
+<script src="js/premium.js?v=2"></script>
 <script>
 (function () {
   var P = window.HKP, host = document.getElementById('packs');
@@ -124,6 +124,49 @@
       '</div>';
   }).join('');
   host.innerHTML = html;
+  /* ---- العروض: كل الأرقام جاية من HKP.quote، مفيش حساب سعر في مكان تاني ---- */
+  var chosen = {};
+  var summary = document.createElement('div');
+  summary.className = 'card soft';
+  summary.id = 'quoteBox';
+  summary.style.marginTop = '18px';
+  document.getElementById('packs').parentNode.appendChild(summary);
+
+  function renderQuote() {
+    var ids = Object.keys(chosen).filter(function (k) { return chosen[k]; });
+    var q = P.quote(ids);
+    var rows = q.lines.map(function (l) {
+      return '<div class="row" style="display:flex;justify-content:space-between;gap:12px;padding:4px 0' +
+        (l.used ? ';font-weight:700' : ';opacity:.75') + '"><span>' + l.label + '</span><span>' + l.value + '</span></div>';
+    }).join('');
+    var head = ids.length
+      ? '<div style="display:flex;justify-content:space-between;padding:4px 0"><span>Packs chosen</span><b>' + ids.length + '</b></div>'
+      : '<p style="margin:0 0 8px;color:var(--ink2)">Tick a package above to see the price you would pay today. Nothing is charged on this page.</p>';
+    var total = ids.length
+      ? '<div style="display:flex;justify-content:space-between;padding:10px 0 4px;border-top:1px solid #EEE3CF;margin-top:8px"><span><b>Total today</b></span><b style="font-size:22px">' + P.money(q.total) + '</b></div>' +
+        '<div style="display:flex;justify-content:space-between;padding:2px 0"><span>Credits you get</span><b>' + q.credits + '</b></div>' +
+        '<p style="margin:8px 0 0;color:var(--ink2);font-size:13px">You pay ' + P.money(q.total) + ' once and get ' + q.credits + ' credits. That is ' +
+        P.money(q.total / q.credits) + ' per credit' + (q.bonusCredits ? ', including ' + q.bonusCredits + ' bonus credits for ordering with us before' : '') + '.' +
+        (q.referralUsed ? ' Your referral credit of ' + P.money(q.referralUsed) + ' is already taken off.' : '') + '</p>'
+      : '';
+    summary.innerHTML = '<h3 style="margin:0 0 6px">Your price today</h3>' + head + rows + total +
+      '<p style="margin:10px 0 0;font-size:13px;color:var(--ink2)">Preview only: no payment is taken, no account is created, and no card is stored. ' +
+      (q.windowLive ? 'The limited offer is live and ends on its own on ' + q.windowEnds + '.' : 'No limited-time offer is running right now.') + '</p>';
+  }
+
+  host.querySelectorAll('.pack').forEach(function (card, i) {
+    var p = P.PACKS[i];
+    var wrap = document.createElement('label');
+    wrap.style.cssText = 'display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-weight:700;cursor:pointer';
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.addEventListener('change', function () { chosen[p.id] = cb.checked; renderQuote(); });
+    wrap.appendChild(cb);
+    wrap.appendChild(document.createTextNode('Add to a bundle'));
+    card.insertBefore(wrap, card.querySelector('a.btn-p'));
+  });
+  renderQuote();
+
   var best = P.PACKS.filter(function (p) { return p.best; })[0] || P.PACKS[0];
   document.getElementById('packsNote').textContent =
     'The cheapest way to try it is ' + P.PACKS[0].name + ' at ' + P.money(P.PACKS[0].usd) + '. The best value for a family is ' +
