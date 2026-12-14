@@ -949,17 +949,17 @@ var HEROES=window.HERO_ASSETS||{};
 
   function drawRig(c2, t, poseName, hOverride) {
     try {
-      var h = hOverride || H * state.size * 1.75;
+      var h = hOverride || H * state.size * 0.86;
       var x = state.pos * W, yb = H * 0.815;
       var P = rigPose(poseName || 'idle', t);
-      var lw = Math.max(2.2, h * 0.013);
-      var headR = h * 0.105;
-      var neckY = yb - h * 0.655 + P.bob * h;
-      var hipY = yb - h * 0.355 + P.bob * h;
-      var shY = neckY + h * 0.042;
-      var torsoW = h * 0.115;
-      var armU = h * 0.155, armF = h * 0.145;
-      var thigh = h * 0.190, shin = h * 0.170;
+      var headR = h * 0.135;
+      var lw = Math.max(3, h * 0.045);
+      var neckY = yb - h * 0.735 + P.bob * h;
+      var hipY = yb - h * 0.400 + P.bob * h;
+      var shY = neckY + h * 0.030;
+      var torsoW = h * 0.105;
+      var armU = h * 0.160, armF = h * 0.150;
+      var thigh = h * 0.210, shin = h * 0.190;
 
       c2.save();
       // ظل
@@ -986,7 +986,7 @@ var HEROES=window.HERO_ASSETS||{};
       // الرجل البعيدة + الإيد البعيدة
       limb(x - torsoW * 0.36, hipY, P.lR, thigh, P.kR, shin, lw * 1.5, STY.shortsD);
       var eBack = endOf(x - torsoW * 0.36, hipY, P.lR, thigh, P.kR, shin);
-      c2.fillStyle = STY.sole; c2.beginPath(); c2.ellipse(eBack.x + h * 0.008, eBack.y + h * 0.006, h * 0.030, h * 0.016, 0, 0, 6.2832); c2.fill();
+      c2.fillStyle = STY.sole; c2.beginPath(); c2.ellipse(eBack.x + h * 0.010, eBack.y + h * 0.010, h * 0.040, h * 0.021, 0, 0, 6.2832); c2.fill();
       limb(x - torsoW * 0.62, shY, P.aL, armU, P.fL, armF, lw * 1.35, STY.shirtD);
 
       // الجسم
@@ -1012,13 +1012,13 @@ var HEROES=window.HERO_ASSETS||{};
       // الرجل القريبة
       limb(x + torsoW * 0.34, hipY + h * 0.020, P.lL, thigh, P.kL, shin, lw * 1.5, STY.shorts);
       var eFront = endOf(x + torsoW * 0.34, hipY + h * 0.020, P.lL, thigh, P.kL, shin);
-      c2.fillStyle = STY.shoe; c2.beginPath(); c2.ellipse(eFront.x + h * 0.010, eFront.y + h * 0.008, h * 0.034, h * 0.018, 0, 0, 6.2832); c2.fill();
-      c2.fillStyle = STY.sole; c2.beginPath(); c2.ellipse(eFront.x + h * 0.010, eFront.y + h * 0.020, h * 0.034, h * 0.009, 0, 0, 6.2832); c2.fill();
+      c2.fillStyle = STY.shoe; c2.beginPath(); c2.ellipse(eFront.x + h * 0.012, eFront.y + h * 0.012, h * 0.044, h * 0.024, 0, 0, 6.2832); c2.fill();
+      c2.fillStyle = STY.sole; c2.beginPath(); c2.ellipse(eFront.x + h * 0.012, eFront.y + h * 0.026, h * 0.044, h * 0.011, 0, 0, 6.2832); c2.fill();
 
       // الرقبة + الراس
       c2.fillStyle = STY.skinD;
-      c2.fillRect(x - h * 0.022, neckY - h * 0.030, h * 0.044, h * 0.045);
-      var hx = x + Math.sin(P.tilt * Math.PI / 180) * headR * 0.35, hy = neckY - headR * 1.05;
+      c2.fillRect(x - h * 0.026, neckY - h * 0.020, h * 0.052, h * 0.038);
+      var hx = x + Math.sin(P.tilt * Math.PI / 180) * headR * 0.35, hy = neckY - headR * 0.92;
       c2.save(); c2.translate(hx, hy); c2.rotate(P.tilt * Math.PI / 180);
       c2.fillStyle = STY.skin;
       c2.beginPath(); c2.ellipse(0, 0, headR * 0.96, headR * 1.02, 0, 0, 6.2832); c2.fill();
@@ -1292,7 +1292,7 @@ var HEROES=window.HERO_ASSETS||{};
       drawRig(oc, 0, 'idle');
       state.pos = savePos; state.hero = saveHero;
       var th = document.createElement('canvas'); th.width = 240; th.height = 300;
-      th.getContext('2d').drawImage(off, W * 0.26, H * 0.26, W * 0.48, H * 0.60, 0, 0, 240, 300);
+      th.getContext('2d').drawImage(off, W * 0.30, H * 0.30, W * 0.40, H * 0.54, 0, 0, 240, 300);
       btn.src = th.toDataURL('image/png');
     } catch (e) { if (window.console) console.warn('rigthumb', e); }
   }, 60);
