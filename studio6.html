@@ -71,6 +71,11 @@
 .tgl button:disabled { cursor: default; }
 .tgl.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .tgl.row button { width: auto; flex: 0 0 auto; padding: 9px 13px; font-size: 13px; }
+  details.lib{margin:8px 0;border-radius:14px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.06);padding:6px 12px}
+  details.lib>summary{cursor:pointer;font-weight:700;padding:8px 0;list-style:none;display:flex;align-items:center;gap:8px}
+  details.lib>summary::-webkit-details-marker{display:none}
+  details.lib>summary::before{content:"▾";color:#B08A5A}
+  details.lib[open]>summary::before{content:"▴"}
 </style>
 </head>
 <body>
@@ -229,8 +234,14 @@
 
   <footer>© جمال أيمن</footer>
 </div>
-<script src="worlds5.js?v=28"></script>
-<script src="heroes.js?v=28"></script>
-<script src="studio6.js?v=28"></script>
+<script src="worlds5.js?v=29"></script>
+<script src="heroes.js?v=29"></script>
+<script src="cast-animals.js?v=1"></script>
+<script src="cast-birds.js?v=1"></script>
+<script src="cast-sea.js?v=1"></script>
+<script src="cast-grownups.js?v=1"></script>
+<script src="cast-people.js?v=1"></script>
+<script src="famous.js?v=1"></script>
+<script src="studio6.js?v=29"></script>
 </body>
 </html>
