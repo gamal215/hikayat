@@ -69,6 +69,8 @@
 .tgl button { display: block; width: 100%; box-sizing: border-box; padding: 13px 10px; border-radius: 14px; border: 2px solid #E3D3B8; background: #FFF9EC; font-family: inherit; font-size: 15px; font-weight: 800; color: #5A4632; cursor: pointer; text-align: center; }
 .tgl button.on { background: #2E7D5B; border-color: #2E7D5B; color: #FFF9EC; }
 .tgl button:disabled { cursor: default; }
+.tgl.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tgl.row button { width: auto; flex: 0 0 auto; padding: 9px 13px; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -107,6 +109,15 @@
         <button class="hero on" data-hero="boy"><img alt=""><span>الولد</span></button>
       </div>
     </div>
+    <div class="tgl row" id="poseRow" style="display:none">
+      <button data-pose="auto" class="on">تلقائي</button>
+      <button data-pose="idle">واقف</button>
+      <button data-pose="walk">ماشي</button>
+      <button data-pose="wave">بيوحّي</button>
+      <button data-pose="point">بيشاور</button>
+      <button data-pose="jump">بينط</button>
+      <button data-pose="surprise">متعجب</button>
+    </div>
 
     <div class="card legend">
       <h2><span class="num">✦</span> عالم الأساطير</h2>
@@ -115,6 +126,7 @@
         <button class="scene" data-scene="ruins"><img alt=""><span>المدينة القديمة</span></button>
         <button class="hero" data-hero="knight"><img alt=""><span>الفارس</span></button>
         <button class="hero" data-hero="mage"><img alt=""><span>الساحر</span></button>
+        <button class="hero" data-hero="rig"><img alt=""><span>بطل مرسوم</span></button>
       </div>
     </div>
 
@@ -214,8 +226,8 @@
 
   <footer>© جمال أيمن</footer>
 </div>
-<script src="worlds5.js?v=22"></script>
-<script src="heroes.js?v=22"></script>
-<script src="studio6.js?v=22"></script>
+<script src="worlds5.js?v=23"></script>
+<script src="heroes.js?v=23"></script>
+<script src="studio6.js?v=23"></script>
 </body>
 </html>
