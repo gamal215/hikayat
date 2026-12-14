@@ -970,7 +970,7 @@ var HEROES=window.HERO_ASSETS||{};
       var shY = neckY + h * 0.018;
       var shW = h * 0.085, waistW = h * 0.078;
       var armU = h * 0.155, armF = h * 0.145, armW = h * 0.040;
-      var thigh = h * 0.205, shin = h * 0.185, legW = h * 0.048;
+      var thigh = h * 0.205, shin = h * 0.185, legW = h * 0.054;
 
       function endOf(px, py, a1, l1, a2, l2) {
         var r1 = a1 * Math.PI / 180, r2 = (a1 + a2) * Math.PI / 180;
@@ -989,7 +989,7 @@ var HEROES=window.HERO_ASSETS||{};
       }
       function shoe(ex, ey, s) {
         c2.fillStyle = C.shoe; c2.strokeStyle = line; c2.lineWidth = outW;
-        c2.beginPath(); c2.ellipse(ex + h * 0.012 * s, ey + h * 0.012, h * 0.042, h * 0.023, 0, 0, 6.2832);
+        c2.beginPath(); c2.ellipse(ex + h * 0.014 * s, ey + h * 0.012, h * 0.048, h * 0.025, 0, 0, 6.2832);
         c2.fill(); c2.stroke();
       }
       function hand(ex, ey) {
@@ -1073,20 +1073,20 @@ var HEROES=window.HERO_ASSETS||{};
       // الشعر
       c2.fillStyle = C.hair; c2.strokeStyle = line; c2.lineWidth = outW * 0.8;
       if (C.hairStyle === 'spiky') {
-        c2.beginPath();
-        c2.moveTo(-headR * 0.98, -headR * 0.20);
-        for (var sp = 0; sp < 6; sp++) {
-          var sx2 = -headR * 0.98 + sp * headR * 0.36;
-          c2.lineTo(sx2 + headR * 0.16, -headR * (1.30 + (sp % 2) * 0.20));
-          c2.lineTo(sx2 + headR * 0.36, -headR * 0.30);
+        c2.beginPath(); c2.ellipse(0, -headR * 0.46, headR * 1.00, headR * 0.66, 0, Math.PI, 6.2832); c2.fill(); c2.stroke();
+        for (var sp = 0; sp < 7; sp++) {
+          var a2 = -1.95 + sp * 0.30;
+          var bx2 = Math.cos(a2) * headR * 0.80, by2 = -headR * 0.40 + Math.sin(a2) * headR * 0.40;
+          c2.beginPath();
+          c2.moveTo(bx2 - headR * 0.14, by2);
+          c2.lineTo(bx2 + Math.cos(a2) * headR * 0.34, by2 + Math.sin(a2) * headR * 0.34);
+          c2.lineTo(bx2 + headR * 0.14, by2 + headR * 0.06);
+          c2.closePath(); c2.fill(); c2.stroke();
         }
-        c2.lineTo(headR * 0.98, -headR * 0.10);
-        c2.quadraticCurveTo(0, -headR * 1.05, -headR * 0.98, -headR * 0.20);
-        c2.closePath(); c2.fill(); c2.stroke();
       } else if (C.hairStyle === 'cap') {
-        c2.beginPath(); c2.ellipse(0, -headR * 0.62, headR * 0.99, headR * 0.56, 0, Math.PI, 6.2832); c2.fill(); c2.stroke();
+        c2.beginPath(); c2.ellipse(0, -headR * 0.60, headR * 0.97, headR * 0.52, 0, Math.PI, 6.2832); c2.fill(); c2.stroke();
         c2.fillStyle = C.shirtD;
-        c2.beginPath(); c2.ellipse(headR * 0.30, -headR * 0.50, headR * 0.86, headR * 0.22, 0, 0, Math.PI); c2.fill(); c2.stroke();
+        c2.beginPath(); c2.ellipse(headR * 0.42, -headR * 0.56, headR * 0.62, headR * 0.16, 0, Math.PI * 0.05, Math.PI * 0.98); c2.fill(); c2.stroke();
       } else {
         c2.beginPath(); c2.ellipse(0, -headR * 0.40, headR * 1.00, headR * 0.70, 0, Math.PI, 6.2832); c2.fill(); c2.stroke();
         for (var cu = 0; cu < 5; cu++) {
