@@ -1,6 +1,6 @@
 var ASSETS=window.WORLD_ASSETS||{};
 var HEROES=window.HERO_ASSETS||{};
-/* حكايتي — الاستوديو: الطفل يختار مكان، يحط البطل، يكتب سطره، ويتكلم. الفيلم بيتسجل على جهازه. */
+/* حكّاوي — الاستوديو: الطفل يختار مكان، يحط البطل، يكتب سطره، ويتكلم. الفيلم بيتسجل على جهازه. */
 (function () {
   var W = 720, H = 1280, FPS = 24;
   var DUR = 9000;
@@ -151,7 +151,7 @@ var HEROES=window.HERO_ASSETS||{};
     // التوقيع
     ctx.save();
     ctx.font = '600 20px Cairo, sans-serif'; ctx.textAlign = 'right'; ctx.direction = 'rtl';
-    ctx.fillStyle = 'rgba(42,32,54,0.65)'; ctx.fillText('© جمال أيمن', W - 20, 40);
+    ctx.fillStyle = 'rgba(42,32,54,0.65)'; ctx.fillText('حكّاوي · © جمال أيمن', W - 20, 40);
     ctx.restore();
   }
 
@@ -664,7 +664,7 @@ var HEROES=window.HERO_ASSETS||{};
     }
     c2.save();
     c2.font = '600 20px Cairo, sans-serif'; c2.textAlign = 'right'; c2.direction = 'rtl';
-    c2.fillStyle = 'rgba(42,32,54,0.65)'; c2.fillText('© جمال أيمن', W - 20, 40);
+    c2.fillStyle = 'rgba(42,32,54,0.65)'; c2.fillText('حكّاوي · © جمال أيمن', W - 20, 40);
     c2.restore();
     c2.restore();
   }
