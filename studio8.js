@@ -15,7 +15,7 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
   var editor = document.getElementById('editor'), result = document.getElementById('result');
   var vid = document.getElementById('vid'), dl = document.getElementById('dl');
 
-  var state = { scene: 'garden', hero: 'boy', pos: 0.62, size: 0.52, line: '', mic: true, style: 'warm', dur: 9, multi: false, pose: 'auto', cine: true };
+  var state = { scene: 'garden', hero: 'boy', pos: 0.62, size: 0.52, line: '', mic: true, style: 'warm', dur: 9, multi: false, pose: 'auto', cine: true, line2: '' };
   // رفيق البطل: بيقف جنبه في نفس المشهد
   var COMPANIONS = [
     { key: '',           name: 'لوحده',   scale: 0 },
@@ -235,6 +235,75 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
     var p = filmP(t);
     if (p >= 0.24) return state.pos;
     return -0.12 + (state.pos + 0.12) * sm(p / 0.24);
+  }
+
+  // السطر اللي بيظهر في اللحظة دي: سطر أول في الأول، وسطر تاني في الآخر
+  function captionAt(t) {
+    var l1 = (state.line || '').trim(), l2 = (state.line2 || '').trim();
+    var d = Math.max(1, state.dur || 9);
+    if (!state.cine) {
+      if (l2 && t > d * 0.5) return { text: l2, a: Math.min(1, Math.max(0, (t - d * 0.5) / 0.8)) };
+      return { text: l1, a: Math.min(1, Math.max(0, (t - 0.6) / 0.8)) };
+    }
+    var p = filmP(t);
+    if (l1 && p < 0.64) {
+      var fi = sm((p - 0.05) / 0.07), fo = 1 - sm((p - 0.56) / 0.08);
+      return { text: l1, a: Math.max(0, Math.min(fi, fo)) };
+    }
+    if (l2) return { text: l2, a: sm((p - 0.64) / 0.06) };
+    return { text: l1, a: p < 0.64 ? 0 : 1 };
+  }
+
+  // حكايات جاهزة: بضغطة واحدة كل حاجة تتظبط (مكان/بطل/رفيق/ستايل/سطرين/مدة)
+  var STORIES = [
+    { name: 'النجم اللي خاف', scene: 'garden', hero: 'boy', comp: 'c_cat', style: 'night', dur: 9,
+      l1: 'نجم قرّب منها على هدوء… وخاف يلمسها', l2: 'بس هي بَصّت له… وضحكت' },
+    { name: 'أول يوم مدرسة', scene: 'school', hero: 'rig_girl', comp: 'c_mother', style: 'warm', dur: 9,
+      l1: 'شنطة أكبر منها… ورجلين بترتعش', l2: 'وأول ما دخلت… لقيت صاحب' },
+    { name: 'القطة اللي ضاعت', scene: 'street', hero: 'rig', comp: 'c_cat', style: 'rain', dur: 9,
+      l1: 'قطة صغيرة وقفت في المطر', l2: 'شالها في هدومه… ورجّعها لبيتها' },
+    { name: 'سر الأهرامات', scene: 'pyramids', hero: 'rig_cap', comp: '', style: 'warm', dur: 12,
+      l1: 'رمل وحر… وحجر قديم بيسأل', l2: 'خطوة جوه… وسر كبير' },
+    { name: 'يمامة في الفصل', scene: 'classroom', hero: 'rig_anime', comp: 'c_dove', style: 'warm', dur: 9,
+      l1: 'يمامة دخلت من الشباك وسط الدرس', l2: 'والفصل كله سكت… وسِمع' },
+    { name: 'السلحفاة والشط', scene: 'coast', hero: 'rig', comp: 'c_turtle', style: 'warm', dur: 12,
+      l1: 'سلحفاة طلعت من الماية على الرمل', l2: 'وقالت له: استنى… الدنيا كبيرة' }
+  ];
+
+  function setSceneUI(id) {
+    var a = document.querySelectorAll('.scene'), b = document.querySelectorAll('.world');
+    for (var i = 0; i < a.length; i++) a[i].classList.toggle('on', a[i].getAttribute('data-scene') === id);
+    for (var j = 0; j < b.length; j++) b[j].classList.toggle('on', b[j].getAttribute('data-world') === id);
+  }
+  function setHeroUI(k) {
+    var h = document.querySelectorAll('.hero');
+    for (var i = 0; i < h.length; i++) {
+      if (h[i].getAttribute('data-comp') !== null) continue;
+      h[i].classList.toggle('on', h[i].getAttribute('data-hero') === k);
+    }
+    var im = heroImgs[k];
+    if (im) { hero = im; heroStyled = null; heroStyledFor = null; if (hero.complete && hero.naturalWidth) buildLayers(); }
+    if (typeof syncPoseRow === 'function') syncPoseRow();
+  }
+  function setCompUI(k) {
+    var b = document.querySelectorAll('[data-comp]');
+    for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', (b[i].getAttribute('data-comp') || '') === k);
+  }
+  function setStyleUI(v) {
+    var b = document.querySelectorAll('.styles button');
+    for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', b[i].getAttribute('data-style') === v);
+  }
+  function setDurUI(v) {
+    var b = document.querySelectorAll('.durs button');
+    for (var i = 0; i < b.length; i++) b[i].classList.toggle('on', b[i].getAttribute('data-dur') === String(v));
+  }
+  function applyStory(st) {
+    state.scene = st.scene; state.hero = st.hero; state.companion = st.comp || '';
+    state.style = st.style; state.dur = st.dur; state.line = st.l1; state.line2 = st.l2 || '';
+    setSceneUI(st.scene); setHeroUI(st.hero); setCompUI(state.companion); setStyleUI(st.style); setDurUI(st.dur);
+    var l1 = document.getElementById('line'); if (l1) l1.value = st.l1;
+    var l2 = document.getElementById('line2'); if (l2) l2.value = st.l2 || '';
+    drawStill();
   }
 
   var animalState = { animal: 'none' };
@@ -1294,11 +1363,10 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
     if (camOn) c2.restore();
     if (mode === 'new' && fgLayer) c2.drawImage(fgLayer, 0, 0, W, H);
 
-    var line = (state.line || '').trim();
-    if (line) {
-      var capT = state.cine ? Math.max(0.6, (state.dur || 9) * 0.30) : 0.6;
-      var fade = Math.min(1, Math.max(0, (t - capT) / 0.8));
-      var lines = wrap(line, W * 0.84);
+    var cap = captionAt(t);
+    if (cap.text) {
+      var fade = cap.a;
+      var lines = wrap(cap.text, W * 0.84);
       c2.save(); c2.globalAlpha = fade;
       var lh = 50, top = H * 0.865;
       var sc = (state.style === 'night') ? '24,16,26' : '255,247,232';
@@ -1648,7 +1716,22 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
 
   posEl.addEventListener('input', function () { state.pos = parseInt(this.value, 10) / 100; drawStill(); });
 
+  (function storyCards() {
+    var host = document.getElementById('storyRow');
+    if (!host) return;
+    STORIES.forEach(function (st) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.style.cssText = 'padding:12px 10px;border:2px solid #E8D9BE;background:#FFFDF7;border-radius:16px;font-family:inherit;font-weight:800;font-size:15px;color:#2A2036;cursor:pointer;line-height:1.5';
+      b.textContent = st.name;
+      b.addEventListener('click', function () { applyStory(st); });
+      host.appendChild(b);
+    });
+  })();
+
   var lineEl = document.getElementById('line');
+  var line2El = document.getElementById('line2');
+  if (line2El) line2El.addEventListener('input', function () { state.line2 = this.value; drawStill(); });
   state.line = lineEl.value;
   lineEl.addEventListener('input', function () { state.line = this.value; drawStill(); });
 
