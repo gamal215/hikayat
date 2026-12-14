@@ -9,7 +9,7 @@ var HEROES=window.HERO_ASSETS||{};
   var editor = document.getElementById('editor'), result = document.getElementById('result');
   var vid = document.getElementById('vid'), dl = document.getElementById('dl');
 
-  var state = { scene: 'garden', hero: 'boy', pos: 0.62, size: 0.52, line: '', mic: true, style: 'warm', dur: 9, multi: false };
+  var state = { scene: 'garden', hero: 'boy', pos: 0.62, size: 0.52, line: '', mic: true, style: 'warm', dur: 9, multi: false, pose: 'auto' };
 
   var plates = {}; Object.keys(ASSETS).forEach(function(k){ plates[k]=new Image(); });
   var hero = new Image();
@@ -92,6 +92,7 @@ var HEROES=window.HERO_ASSETS||{};
   }
   var heroStyled = null, heroStyledFor = null;
   function styledHero() {
+    if (state.hero === 'rig') return null;
     if (state.style === 'warm') return hero;
     if (heroStyledFor === state.style) return heroStyled;
     if (!hero.complete || !hero.naturalWidth) return hero;
@@ -913,6 +914,183 @@ var HEROES=window.HERO_ASSETS||{};
     }
   }
 
+
+  // ===== نظام ستايل موحّد + بطل مرسوم بالكود بوضعيات =====
+  var STY = {
+    skin: '#F2C7A3', skinD: '#DCA57E', hair: '#3A2A22', hairHi: '#503A2C',
+    shirt: '#3E9E8A', shirtD: '#2E7F6E', shorts: '#3E6FA8', shortsD: '#2F5A8C',
+    shoe: '#F7F6F2', sole: '#D9D5CB', line: '#2C2230', mouth: '#A94C3A'
+  };
+
+  function rigPose(name, t) {
+    var p = { aL: 9, fL: 4, aR: -9, fR: -4, lL: 3, lR: -3, kL: 0, kR: 0, lean: 0, bob: 0, mouth: 'smile', eye: 1, tilt: 0, open: 0 };
+    if (name === 'walk') {
+      var sw = Math.sin(t * 4.2);
+      p.lL = 26 * sw; p.lR = -26 * sw;
+      p.kL = 20 * Math.max(0, sw); p.kR = 20 * Math.max(0, -sw);
+      p.aL = -24 * sw + 5; p.aR = 24 * sw - 5;
+      p.bob = -Math.abs(sw) * 0.012;
+    } else if (name === 'wave') {
+      p.aR = -158; p.fR = -158 + Math.sin(t * 8.5) * 26; p.aL = 12; p.tilt = -5; p.mouth = 'open';
+    } else if (name === 'point') {
+      p.aR = -96; p.fR = -96; p.aL = 10; p.lean = 2; p.mouth = 'open'; p.eye = 1.05;
+    } else if (name === 'jump') {
+      var j = Math.abs(Math.sin(t * 2.1));
+      p.bob = -0.13 * j; p.aL = 150; p.aR = -150; p.fL = 168; p.fR = -168;
+      p.lL = 16 * j; p.lR = -16 * j; p.kL = 34 * j; p.kR = 34 * j; p.mouth = 'open'; p.eye = 1.1;
+    } else if (name === 'surprise') {
+      p.aL = 138; p.aR = -138; p.fL = 152; p.fR = -152; p.mouth = 'o'; p.eye = 1.25; p.bob = -0.012;
+    } else {
+      var br = Math.sin(t * 1.6);
+      p.aL = 9 + br * 2; p.aR = -9 - br * 2; p.bob = br * 0.004; p.tilt = br * 1.2;
+    }
+    return p;
+  }
+
+  function drawRig(c2, t, poseName, hOverride) {
+    try {
+      var h = hOverride || H * state.size * 1.75;
+      var x = state.pos * W, yb = H * 0.815;
+      var P = rigPose(poseName || 'idle', t);
+      var lw = Math.max(2.2, h * 0.013);
+      var headR = h * 0.105;
+      var neckY = yb - h * 0.655 + P.bob * h;
+      var hipY = yb - h * 0.355 + P.bob * h;
+      var shY = neckY + h * 0.042;
+      var torsoW = h * 0.115;
+      var armU = h * 0.155, armF = h * 0.145;
+      var thigh = h * 0.190, shin = h * 0.170;
+
+      c2.save();
+      // ظل
+      c2.globalAlpha = 0.18; c2.fillStyle = '#5E4630';
+      c2.beginPath(); c2.ellipse(x, yb + h * 0.008, h * 0.115, h * 0.020, 0, 0, 6.2832); c2.fill();
+      c2.globalAlpha = 1;
+      c2.translate(x, yb);
+      c2.rotate((P.lean * Math.PI / 180) * 0.4);
+      c2.translate(-x, -yb);
+
+      function endOf(px, py, a1, l1, a2, l2) {
+        var r1 = a1 * Math.PI / 180, r2 = (a1 + a2) * Math.PI / 180;
+        return { x: px - Math.sin(r1) * l1 - Math.sin(r2) * l2, y: py + Math.cos(r1) * l1 + Math.cos(r2) * l2 };
+      }
+      function limb(px, py, a1, l1, a2, l2, w, col) {
+        var mx = px - Math.sin(a1 * Math.PI / 180) * l1, my = py + Math.cos(a1 * Math.PI / 180) * l1;
+        c2.strokeStyle = col; c2.lineWidth = w; c2.lineCap = 'round';
+        c2.beginPath(); c2.moveTo(px, py); c2.lineTo(mx, my); c2.stroke();
+        var e = endOf(px, py, a1, l1, a2, l2);
+        c2.beginPath(); c2.moveTo(mx, my); c2.lineTo(e.x, e.y); c2.stroke();
+        return e;
+      }
+
+      // الرجل البعيدة + الإيد البعيدة
+      limb(x - torsoW * 0.36, hipY, P.lR, thigh, P.kR, shin, lw * 1.5, STY.shortsD);
+      var eBack = endOf(x - torsoW * 0.36, hipY, P.lR, thigh, P.kR, shin);
+      c2.fillStyle = STY.sole; c2.beginPath(); c2.ellipse(eBack.x + h * 0.008, eBack.y + h * 0.006, h * 0.030, h * 0.016, 0, 0, 6.2832); c2.fill();
+      limb(x - torsoW * 0.62, shY, P.aL, armU, P.fL, armF, lw * 1.35, STY.shirtD);
+
+      // الجسم
+      c2.fillStyle = STY.shirt;
+      c2.beginPath();
+      c2.moveTo(x - torsoW, shY - h * 0.012);
+      c2.quadraticCurveTo(x - torsoW * 1.08, hipY - h * 0.04, x - torsoW * 0.92, hipY + h * 0.012);
+      c2.lineTo(x + torsoW * 0.92, hipY + h * 0.012);
+      c2.quadraticCurveTo(x + torsoW * 1.08, hipY - h * 0.04, x + torsoW, shY - h * 0.012);
+      c2.quadraticCurveTo(x, shY - h * 0.055, x - torsoW, shY - h * 0.012);
+      c2.closePath(); c2.fill();
+      // شورت
+      c2.fillStyle = STY.shorts;
+      c2.beginPath();
+      c2.moveTo(x - torsoW * 0.92, hipY - h * 0.012);
+      c2.lineTo(x + torsoW * 0.92, hipY - h * 0.012);
+      c2.lineTo(x + torsoW * 0.86, hipY + h * 0.075);
+      c2.lineTo(x + torsoW * 0.10, hipY + h * 0.075);
+      c2.lineTo(x - torsoW * 0.10, hipY + h * 0.075);
+      c2.lineTo(x - torsoW * 0.86, hipY + h * 0.075);
+      c2.closePath(); c2.fill();
+
+      // الرجل القريبة
+      limb(x + torsoW * 0.34, hipY + h * 0.020, P.lL, thigh, P.kL, shin, lw * 1.5, STY.shorts);
+      var eFront = endOf(x + torsoW * 0.34, hipY + h * 0.020, P.lL, thigh, P.kL, shin);
+      c2.fillStyle = STY.shoe; c2.beginPath(); c2.ellipse(eFront.x + h * 0.010, eFront.y + h * 0.008, h * 0.034, h * 0.018, 0, 0, 6.2832); c2.fill();
+      c2.fillStyle = STY.sole; c2.beginPath(); c2.ellipse(eFront.x + h * 0.010, eFront.y + h * 0.020, h * 0.034, h * 0.009, 0, 0, 6.2832); c2.fill();
+
+      // الرقبة + الراس
+      c2.fillStyle = STY.skinD;
+      c2.fillRect(x - h * 0.022, neckY - h * 0.030, h * 0.044, h * 0.045);
+      var hx = x + Math.sin(P.tilt * Math.PI / 180) * headR * 0.35, hy = neckY - headR * 1.05;
+      c2.save(); c2.translate(hx, hy); c2.rotate(P.tilt * Math.PI / 180);
+      c2.fillStyle = STY.skin;
+      c2.beginPath(); c2.ellipse(0, 0, headR * 0.96, headR * 1.02, 0, 0, 6.2832); c2.fill();
+      // ودان
+      c2.beginPath(); c2.ellipse(-headR * 0.94, headR * 0.05, headR * 0.17, headR * 0.22, 0, 0, 6.2832); c2.fill();
+      c2.beginPath(); c2.ellipse(headR * 0.94, headR * 0.05, headR * 0.17, headR * 0.22, 0, 0, 6.2832); c2.fill();
+      // شعر
+      c2.fillStyle = STY.hair;
+      c2.beginPath();
+      c2.ellipse(0, -headR * 0.42, headR * 1.02, headR * 0.72, 0, Math.PI, 6.2832);
+      c2.fill();
+      for (var cu = 0; cu < 5; cu++) {
+        var cang = -1.9 + cu * 0.55;
+        c2.beginPath();
+        c2.arc(Math.cos(cang) * headR * 0.80, -headR * 0.30 + Math.sin(cang) * headR * 0.34, headR * 0.30, 0, 6.2832);
+        c2.fill();
+      }
+      c2.fillStyle = STY.hairHi;
+      c2.beginPath(); c2.ellipse(-headR * 0.30, -headR * 0.62, headR * 0.30, headR * 0.16, -0.5, 0, 6.2832); c2.fill();
+      // عينين
+      var ey = headR * 0.10, ex = headR * 0.36, ew = headR * 0.145 * P.eye, eh = headR * 0.185 * P.eye;
+      c2.fillStyle = '#FFFFFF';
+      c2.beginPath(); c2.ellipse(-ex, ey, ew, eh, 0, 0, 6.2832); c2.fill();
+      c2.beginPath(); c2.ellipse(ex, ey, ew, eh, 0, 0, 6.2832); c2.fill();
+      c2.fillStyle = STY.line;
+      c2.beginPath(); c2.arc(-ex + headR * 0.02, ey + headR * 0.01, headR * 0.085, 0, 6.2832); c2.fill();
+      c2.beginPath(); c2.arc(ex + headR * 0.02, ey + headR * 0.01, headR * 0.085, 0, 6.2832); c2.fill();
+      c2.fillStyle = '#FFFFFF';
+      c2.beginPath(); c2.arc(-ex + headR * 0.06, ey - headR * 0.02, headR * 0.030, 0, 6.2832); c2.fill();
+      c2.beginPath(); c2.arc(ex + headR * 0.06, ey - headR * 0.02, headR * 0.030, 0, 6.2832); c2.fill();
+      // حواجب
+      c2.strokeStyle = STY.hair; c2.lineWidth = Math.max(1.6, headR * 0.075); c2.lineCap = 'round';
+      var browLift = P.mouth === 'o' ? -headR * 0.06 : 0;
+      c2.beginPath(); c2.moveTo(-ex - headR * 0.13, ey - headR * 0.34 + browLift); c2.lineTo(-ex + headR * 0.13, ey - headR * 0.40 + browLift); c2.stroke();
+      c2.beginPath(); c2.moveTo(ex - headR * 0.13, ey - headR * 0.40 + browLift); c2.lineTo(ex + headR * 0.13, ey - headR * 0.34 + browLift); c2.stroke();
+      // بوز
+      c2.fillStyle = 'rgba(232,142,120,0.32)';
+      c2.beginPath(); c2.ellipse(-headR * 0.60, headR * 0.42, headR * 0.16, headR * 0.10, 0, 0, 6.2832); c2.fill();
+      c2.beginPath(); c2.ellipse(headR * 0.60, headR * 0.42, headR * 0.16, headR * 0.10, 0, 0, 6.2832); c2.fill();
+      if (P.mouth === 'o') {
+        c2.fillStyle = STY.mouth;
+        c2.beginPath(); c2.ellipse(0, headR * 0.50, headR * 0.13, headR * 0.17, 0, 0, 6.2832); c2.fill();
+      } else if (P.mouth === 'open') {
+        c2.fillStyle = STY.mouth;
+        c2.beginPath(); c2.ellipse(0, headR * 0.50, headR * 0.19, headR * 0.13, 0, 0, 6.2832); c2.fill();
+        c2.fillStyle = '#FFFFFF';
+        c2.beginPath(); c2.ellipse(0, headR * 0.44, headR * 0.15, headR * 0.045, 0, 0, 6.2832); c2.fill();
+      } else {
+        c2.strokeStyle = STY.mouth; c2.lineWidth = Math.max(1.8, headR * 0.075); c2.lineCap = 'round';
+        c2.beginPath(); c2.arc(0, headR * 0.36, headR * 0.26, 0.35, Math.PI - 0.35); c2.stroke();
+      }
+      c2.restore();
+
+      // الإيد القريبة
+      var eArm = limb(x + torsoW * 0.60, shY, P.aR, armU, P.fR, armF, lw * 1.35, STY.shirt);
+      c2.fillStyle = STY.skin;
+      c2.beginPath(); c2.arc(eArm.x, eArm.y, lw * 0.95, 0, 6.2832); c2.fill();
+      var eBackArm = endOf(x - torsoW * 0.62, shY, P.aL, armU, P.fL, armF);
+      c2.beginPath(); c2.arc(eBackArm.x, eBackArm.y, lw * 0.95, 0, 6.2832); c2.fill();
+
+      c2.restore();
+    } catch (e) { if (window.console) console.warn('rig', e); }
+  }
+
+  function rigPoseForTime(t) {
+    var seq = ['idle', 'walk', 'point', 'wave', 'jump', 'surprise'];
+    var dur = Math.max(2, state.dur || 9);
+    var idx = Math.floor((t / dur) * seq.length) % seq.length;
+    if (t < 0.6) return 'idle';
+    return seq[idx];
+  }
+
   function renderTo(c2, cw, ch, t, mode) {
     var isNew = (mode === 'new');
     var k = cw / W;
@@ -962,6 +1140,11 @@ var HEROES=window.HERO_ASSETS||{};
       }
       c2.drawImage(hs, -hw / 2, -hh, hw, hh);
       c2.restore();
+    }
+
+    if (state.hero === 'rig') {
+      var pn = (state.pose && state.pose !== 'auto') ? state.pose : (mode === 'new' ? rigPoseForTime(t) : 'idle');
+      drawRig(c2, t, pn);
     }
 
     if (isNew) overlay(c2, t, m);
@@ -1054,6 +1237,7 @@ var HEROES=window.HERO_ASSETS||{};
       for (var k = 0; k < hb.length; k++) hb[k].classList.remove('on');
       this.classList.add('on');
       state.hero = this.getAttribute('data-hero');
+      if (typeof syncPoseRow === 'function') syncPoseRow();
       var im = heroImgs[state.hero];
       if (!im) return;
       hero = im; heroStyled = null; heroStyledFor = null;
@@ -1078,6 +1262,41 @@ var HEROES=window.HERO_ASSETS||{};
       drawStill();
     });
   }
+  // بوزات البطل المرسوم
+  function syncPoseRow() {
+    var row = document.getElementById('poseRow'); if (!row) return;
+    row.style.display = (state.hero === 'rig') ? 'flex' : 'none';
+    var bs = row.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-pose') === state.pose);
+  }
+  (function () {
+    var row = document.getElementById('poseRow');
+    if (!row) return;
+    var bs = row.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].addEventListener('click', function () {
+        state.pose = this.getAttribute('data-pose');
+        syncPoseRow(); drawStill();
+      });
+    }
+  })();
+  // مصغّر البطل المرسوم على الكارت
+  setTimeout(function () {
+    try {
+      var btn = document.querySelector('.hero[data-hero=rig] img');
+      if (!btn) return;
+      var off = document.createElement('canvas'); off.width = W; off.height = H;
+      var oc = off.getContext('2d');
+      var savePos = state.pos, saveHero = state.hero;
+      state.pos = 0.5; state.hero = 'rig';
+      drawRig(oc, 0, 'idle');
+      state.pos = savePos; state.hero = saveHero;
+      var th = document.createElement('canvas'); th.width = 240; th.height = 300;
+      th.getContext('2d').drawImage(off, W * 0.26, H * 0.26, W * 0.48, H * 0.60, 0, 0, 240, 300);
+      btn.src = th.toDataURL('image/png');
+    } catch (e) { if (window.console) console.warn('rigthumb', e); }
+  }, 60);
+
   var mt = document.getElementById('multiworld');
   if (mt) {
     mt.addEventListener('click', function () {
