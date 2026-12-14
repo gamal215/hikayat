@@ -1,5 +1,11 @@
 var ASSETS=window.WORLD_ASSETS||{};
 var HEROES=window.HERO_ASSETS||{};
+// دمج مكتبة الشخصيات (cast.js) وحزمة الشخصيات المعروفة (famous.js) لو موجودين ومفعّلين
+var CAST=(window.CAST_PACK&&window.CAST_PACK.enabled!==false)?window.CAST_PACK:null;
+var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOUS_PACK:null;
+(function(){function add(l){(l||[]).forEach(function(it){if(it&&it.key&&it.img)HEROES[it.key]=it.img;});}
+ if(CAST)CAST.groups.forEach(function(g){add(g.items);});
+ if(FAMOUS)add(FAMOUS.items);})();
 /* حكّاوي — الاستوديو: الطفل يختار مكان، يحط البطل، يكتب سطره، ويتكلم. الفيلم بيتسجل على جهازه. */
 (function () {
   var W = 720, H = 1280, FPS = 24;
@@ -23,7 +29,7 @@ var HEROES=window.HERO_ASSETS||{};
     plates[k].src = ASSETS[k];
   });
   onLoad(); hero.onload = done; hero.onerror = done; hero.src = ASSETS.hero;
-  ['knight', 'mage'].forEach(function (k) {
+  Object.keys(HEROES).forEach(function (k) {
     if (!HEROES[k]) return;
     var im = new Image(); heroImgs[k] = im;
     im.onload = function () {
@@ -1308,6 +1314,52 @@ var HEROES=window.HERO_ASSETS||{};
       drawStill();
     });
   }
+  // ---------- مكتبة الشخصيات + حزمة الشخصيات المعروفة ----------
+  (function injectPacks() {
+    var anyHero = document.querySelector('.hero');
+    var anchorCard = anyHero ? anyHero.closest('.card') : null;
+    var host = anchorCard ? anchorCard.parentNode : document.body;
+    function makeCard(title, hint) {
+      var c = document.createElement('div'); c.className = 'card';
+      var h = document.createElement('h2');
+      h.innerHTML = '<span class="num">\u2726</span> ' + title;
+      c.appendChild(h);
+      if (hint) { var p = document.createElement('p'); p.className = 'hint'; p.textContent = hint; c.appendChild(p); }
+      return c;
+    }
+    function makeRow(items) {
+      var r = document.createElement('div'); r.className = 'scenes two';
+      items.forEach(function (it) {
+        var b = document.createElement('button');
+        b.className = 'hero'; b.setAttribute('data-hero', it.key);
+        var im = document.createElement('img'); im.alt = '';
+        var sp = document.createElement('span'); sp.textContent = it.name;
+        b.appendChild(im); b.appendChild(sp); r.appendChild(b);
+      });
+      return r;
+    }
+    var inserted = 0;
+    if (CAST) {
+      var c1 = makeCard('مكتبة الشخصيات', 'حيوانات وطيور وناس — دوس على المجموعة عشان تفتحها.');
+      CAST.groups.forEach(function (g) {
+        if (!g.items || !g.items.length) return;
+        var d = document.createElement('details'); d.className = 'lib';
+        var sm = document.createElement('summary');
+        sm.textContent = g.label + ' (' + g.items.length + ')';
+        d.appendChild(sm); d.appendChild(makeRow(g.items)); c1.appendChild(d);
+      });
+      if (anchorCard && anchorCard.parentNode) { anchorCard.parentNode.insertBefore(c1, anchorCard.nextSibling); inserted++; }
+      else host.appendChild(c1);
+    }
+    if (FAMOUS) {
+      var c2 = makeCard(FAMOUS.label, 'حزمة اختيارية — ممكن تتشال لوحدها من غير ما يأثر على باقي الشخصيات.');
+      c2.appendChild(makeRow(FAMOUS.items));
+      var after = (CAST && inserted) ? anchorCard.nextSibling.nextSibling : (anchorCard ? anchorCard.nextSibling : null);
+      if (anchorCard && anchorCard.parentNode) { anchorCard.parentNode.insertBefore(c2, after); }
+      else host.appendChild(c2);
+    }
+  })();
+
   var hb = document.querySelectorAll('.hero');
   for (var hi = 0; hi < hb.length; hi++) {
     hb[hi].addEventListener('click', function () {
