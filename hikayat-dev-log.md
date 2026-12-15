@@ -17,3 +17,203 @@
 **اللي بعده (أضعف حاجة دلوقتي):** البطل نفسه. لسه شخصية واحدة (ولد) وبوزة واحدة واقفة. محتاجين بنت، وبوزات (ماشي / بيبص / بيفرح)، وحيوان صغير (قطة أو عصفور) بنفس أسلوب الرسم.
 
 **قاعدة ثابتة:** كل صورة جديدة تتشاف بعين قبل ما تتحط في المنصة، ومفيش صورة مكسورة، ومفيش ذكر لأي أداة ذكاء اصطناعي في المنصة.
+
+## جولة ٢ — عوالم واستايلات وحيوانات (منشورة في studio4)
+- ٣ عوالم (جنينة، حوش المدرسة، صحرا) + ٦ استايلات (دافي/ليلي/خطوط/مطر/رمضان/أبيض وأسود) + حيوانات (عصفورة/فراشة) + موتور حركة على إيقاع ١٢٠.
+- اتشال شريط المقارنة القديم اللي كان بيبان كمربع أسود على الموبايل.
+
+## جولة ٣ — أصول جيمي الأربعة (منشورة في studio5)
+- الخلفية الخضرا بتتشال من كل بكسلة خضرا مش flood fill من الحدود، لأن الأخضر كان لازق جوه العبايات. + تمنيع spill على الحواف (g = min(g, max(r,b))) وتوسيع الماسك ٢ بكسل.
+- الأصول: knight + mage أبطال اختياريين، بوابة المدينة القديمة عالم جديد فوق سما دافية مركبة، صورة الولد كرت البطل الافتراضي.
+- ملفات الأصول: worlds5.js (عوالم + البطل القديم) و heroes.js (الأبطال). studio5.html بتحمّل worlds5 + heroes + studio5.
+- شبكة العوالم بقت ٢×٢ (٤ عوالم) فمفيش تايل لوحده بجنبه فراغ.
+- index.html بقى يفتح studio5.html.
+- ملاحظة مفتوحة: الفارس والساحر طابعهم داكن؛ مستني رأي جيمي لو عايزهم في قسم «عالم الأساطير» منفصل.
+- المرجع الفني: الأربع صور هي سقف الجودة المطلوب من أي صورة جديدة.
+
+## جولة ٤ — عالم الأساطير + الحيوانات + الجو (منشورة في studio5، سكربتات ?v=7)
+- **باج كبير اتصلح**: `isNew` كان مستخدم في renderTo وماكانش معرّف في studio4/studio5 → كل طبقة overlay (حيوانات، نجوم، قمر، مطر الاستايل) كانت بترمي ReferenceError كل فريم وماكانتش بتترسم. الحل: `var isNew = (mode === 'new');` أول renderTo. أي نسخة جديدة لازم تتأكد من الشرط ده.
+- قسم «عالم الأساطير» (كارت منقّط): المدينة القديمة + الفارس + الساحر. صف الأبطال الرئيسي للأطفال (الولد) في كارت وسط.
+- حيوانات: none/bird/butterfly/cat/rabbit — القطة والأرنب مرسومين بالكود، بسيطين (مش بمستوى الأرت المرجعي).
+- جو: clear/rain/snow/wind/storm — particles + فلاش برق، بيترسموا في الفيديو كمان.
+- ملفات الاستوديو بقت `<script src="...?v=N">` عشان كاش الموبايل ما يعلقش على نسخة قديمة. أي تعديل جديد = زوّد الرقم.
+- ملاحظة: صور الريبو القديمة (studio-roof/garden/yard في img/) أقل من البار الفني فما استخدمتهاش كعوالم.
+
+## جولة ٥ (تحت التنفيذ) — برامج جيمي الجديدة
+- برامج مفتوحة: مكتبة أصول مفتوحة (CC0) → أنواع مشاهد جديدة (بيئة/لعبة/قصة) → شخصيات أنمي أصلية → تحسينات من دراسة المنافسين. والاسم المقترح «حَكّاوي» (لسه ما اتطبقش).
+- اتعمل ملف `asset-library.md` (مسودة محلية، لسه ما اتنشرش): سجل الرخص. اتقرت رخصتين بنفسي: Kenney CC0 (kenney.nl/support) و Poly Haven CC0 (polyhaven.com/license). Quaternius وOpenGameArt لسه محتاجين قراءة لكل أصل.
+- القمر اتصلح: قرص كامل + هالة + فوهات (سبب المشكلة: destination-out كان بيفرّغ الكانفس). القطة والأرنب اتشالوا من الصف. النسخة ?v=9.
+- الخطوة الجاية: أول مشهد بيئة بأصل CC0 متسجل في الـ manifest، ينشر مع manifest في الريبو.
+
+## 14 Dec — studio6: عوالم مرسومة بالكود + ريح + حشرات حية (v14)
+- عوالم كاملة بدل خلفية واحدة: واحة / جبال تلج / بحر وشط / غابة مطيرة — كلها مرسومة بالكود (سما، شمس، جبال، أرض، مية، نخل/صنوبر) بدون صور خارجية.
+- نظام ريح واحد بيحرك النخل والعشب والسحاب والحشرات؛ تحكم في القوة (ساكنة/نسيم/قوية) والاتجاه.
+- 4 أنواع نخل + صنوبر للعوالم التلجية.
+- حشرات ambient دايماً في المشهد: نحلة وفراشة في السما + نملة ماشية على الأرض، كلها بتتحرك مع الريح.
+- إصلاح القمر: كان قرص أسود بسبب destination-out؛ بقى قرص كامل بهالة دافية وفوهات.
+- شيل القط والأرنب من قائمة الحيوانات (كانوا تحت المستوى).
+- index.html اتحول على studio6.
+- المشكلة اللي اتحلت: كل الـoverlays (حيوانات/نجوم/قمر/مطر) كانت بترمي ReferenceError كل فريم بسبب isNew غير معرّف.
+
+## 14 Dec (تكملة) — 6 عوالم جديدة + مصغّرات العوالم (v17)
+- عوالم جديدة كلها بالكود: جنينة، الأهرامات، شارع المدينة، فناء المدرسة، فصل دراسي (داخلي)، أوضة البيت (داخلية).
+- الداخلي (فصل/أوضة) ليه منطق إضاءة لوحده: مفيش سما، حيطة وأرضية، شباك بيعمل شعاع نور على الأرض، ولمبة/سماية دافية في الأوضة.
+- كارتات العوالم بقت مصغّرات حقيقية: كل كارت بيترسم بـcanvas صغير بنفس ألوان العالم (مش مربع لون فاضي).
+- درس: مصغّرات العوالم لازم تتنفّذ بعد تعريف PROC (كانت بتضرب ReferenceError لأن PROC لسه undefined وقت التنفيذ) — اتعملت في setTimeout.
+- درس تاني: GitHub Pages بيكاشي الـjs بـ10 دقايق؛ لو غيّرت الـjs لازم تزوّد ?v= في الـhtml كمان، مش بس تعمل reload بـ?v= جديد في عنوان الصفحة.
+- الأهرامات محتاجة لمسة تانية: الأشكال بتتقرا ككثبان رمل مش أهرامات (تباين اللون قليل + واقعة ورا البطل). مش منشورة كجودة نهائية.
+- البوزات (مشي/تلويح/قعدة/نطة/إشارة/شايل حاجة/متفاجئ): البطل نفسه صورة PNG مرسومة، فالبوزات مش ممكن تترسم بالكود بنفس المستوى. محتاج قرار: صور بوزات من نفس المصدر، أو نفضل على حركة الجسم الحالية.
+
+## 14 Dec (جولة 11ص) — تظبيط الأهرامات + الأوضة + المدرسة (v19)
+- الأهرامات: الوش المضيء والوش اللي في الظل بقوا لونين مختلفين واضحين، خطوط حجر، ظل على الرمل، حد خارجي، وأطلال صغيرة على اليمين، والكثبان بقت خفيفة. بقت تتقرا أهرامات فعلاً.
+- أوضة البيت: كنبة بحشوات ومسندين ورجلين، سجادة بنقشة، نبات في أصيص، برواز على الحيطة، ولمبة معلقة بضوء دافي. قبل كده كانت مستطيل بنفسجي مسطح.
+- فناء المدرسة: مبنى بدورين شبابيك، باب بدرجة، سور بأعمدة، وسلة بيسك بظهر ولوح. قبل كده كانت السلة دايرة طايرة.
+- طريقة تصوير 390px من غير ما أقدر أظبط مقاس نافذة المتصفح: بحقن iframe بعرض 390 جوه الصفحة — الـiframe بياخد viewport خاص بيه فالـmedia queries بتتطبق صح.
+- درس: config-c مش مسجل دخول على GitHub (مفيش editor) — لازم أطلب config-h بالاسم.
+
+## 14 Dec (جولة 2م) — الفيلم بقى يغيّر المكان لوحده (v22)
+- زرار جديد تحت كارت العوالم: «🎬 خلّي الفيلم يغيّر المكان». لما يتفعّل، الفيلم بيمشي: العالم اللي اختاره الطفل (0-34%) → عالم تاني (34-67%) → عالم تالت (67-100%)، والقطع بيجي على نبضة، والبطل والتعليق والريح والحشرات بيفضلوا موجودين.
+- الزرار بيتقفل (disabled + نص توضيحي) لو الطفل اختار مشهد صور مش عالم مرسوم، عشان ما يحصلش خلط بين رسم الكود وصور البلاد.
+- اتأكدت بصريًا: 3 فريمات أثناء التشغيل — جنينة → جنينة → واحة، يعني القطع شغال.
+- درس: أول محاولة لـCSS الزرار فشلت بصمت لأن الإندنت في الملف مش ٤ مسافات؛ الـreplace ما لقيش الـanchor وما رماش خطأ. لازم أتأكد إن الـCSS اتكتب فعلاً بعد كل patch (grep).
+
+## 14 Dec (جولة 3:40م) — ٤ شخصيات أصلية بالكود + بوزات (v23–v26)
+- قرار جيمي (اتقال لـMain): الوضعيات تترسم بالكود من غير صور جديدة، ويزودوا أبطال وشخصيات كرتون وأنمي (شخصيات أصلية، مش تقليد لمشهور).
+- نظام rig جديد في studio6.js: palette واحدة (STY) + دالة رسم جسم واحدة drawRig() + أوضاع rigPose() (واقف/ماشي/بيوحّي/بيشاور/بينط/متعجب) + ٤ شخصيات في RIG_CHARS: الولد (شعر كيرلي، تيشيرت تركواز)، أنمي (شعر سبايكي، جاكيت برتقالي، عيون أكبر)، بنت كرتون (ديل حصان، فستان بمبي)، بطل كاب (كاب، هودي أزرق).
+- زرار اختيار لكل شخصية + صف بوزات (#poseRow) بيظهر للشخصيات بالكود بس، ومصغّرات بتترسم تلقائي لل٤.
+- أثناء تشغيل الفيلم البوز بيتغير لوحده rigPoseForTime() — يعني الشخصية مش واقفة زي التمثال.
+- اتصلّح: شعر الأنمي (كان زي تاج كبير) بقى كتلة شعر مدمجة، والرجلين اتخنوا شوية، والجزم اتوسّعت.
+- الحكم الصريح: الأسلوب ده flat vector وهو أوضح وأضعف من صور البطل الـPNG (الأربع صور المرجعية هي السقف). الشخصيات بتتقرا وبقت متناسقة مع بعضها، بس مش بمستوى الـPNG. لازم جيمي يقرر: الشخصيات بالكود تفضل اختيار جنب البطل المرسوم، ولا تبقى الافتراضي للمشاهد الجديدة.
+- لسه ناقص: قبعة بطل كاب بتتقرا كشريط أسود على الجبهة (مش كاب)، وشعر الأنمي محتاج سبايكس أوضح، ووضعية النطة (الذراعين فوق) شكلها متخشب.
+- المتصفح: الـlease اتقفل بناءً على طلب Main (وكيل تاني محتاج الـsaving browser) — التصوير النهائي بعد التعديل الأخير لسه محتاج جولة متصفح.
+
+## 14 Dec (جولة 3:47م) — تصليح التلات عيوب (v27)
+- قرار Main: البطل المرسوم يفضل الافتراضي (state.hero = 'boy' أصلاً)، والشخصيات بالكود اختيارات إضافية. مفيش تغيير كود مطلوب للافتراضي.
+- الكاب: قبة بلون الهدوم + حرف (brim) بيطلع بره حدود الراس + زرار فوق + شعر غامق بسيط تحته. بقى يتقرا كاب فعلاً.
+- وضعية النطة: ذراعين مش متناظرين (aL=118/fL≈26 و aR=-142/fR≈-20) مع ميل بسيط ورجلين متنية بمقادير مختلفة. بقت نطة طبيعية بدل «عصايتين».
+- شعر الأنمي: ٧ سبايكس بتطلع من قوس الراس (من 1.045π لـ 1.955π) بنصف قطر 1.30R، بدل التاج القديم اللي كان جوه حدود الراس.
+- تأكيد بصري: ٣ سكرين شوت + تكبير على الرؤوس (heads.png). الكونسول نضيف.
+- لسه ناقص (اتسجّل للمرة الجاية): (١) طبقة «لمعة الشعر» بتترسم فوق الكاب وبتطلع كأنها وصمة غامقة على الحرف — لازم تتخطى لما hairStyle === 'cap'. (٢) سبايكس الأنمي قصيرة وغامقة، محتاجة تبقى أطول وأفتح (C.hair أفتح درجة + hairHi تتحرك فوق).
+- ملاحظة أداة: Noto Sans Arabic مش بيرندر الأقواس «()» ولا الشرطة «—» ولا النقطة الوسطى «·» (بتطلع مربعات فاضية) في صور PIL. استخدم فاصلة عربية أو مسافات.
+
+## 14 Dec (جولة 3:54م) — إصلاحين الكاب/الأنمي (v28) + أول طريق رسم حقيقي مجاني
+- v28: اتشالت طبقة لمعة الشعر للكاب (if hairStyle !== 'cap')، سبايكس الأنمي بقت 1.46R وأفتح (hair #2E2748 / hairHi #6A5F9E)، القاعدة أصغر. تأكدت بصريًا بتكبير على الراسين.
+- **اكتشاف كبير**: Cloudflare Workers AI + FLUX.1 schnell = رسم حقيقي مجاني. 10000 neuron/يوم على Workers Free (من غير كارت)، الموديل Apache-2.0 والاستخدام التجاري مسموح (كارت الموديل)، مخرج 1024×1024 JPEG base64، prompt ≤2048، steps ≤8.
+  - الـAPI: POST https://api.cloudflare.com/client/v4/accounts/<ACC>/ai/run/@cf/black-forest-labs/flux-1-schnell، body {"prompt":...,"steps":6}. **الحقل seed مرفوض** (schema error) — متبعتوش.
+  - التوكن في /tmp/cf.env في الـworkspace box (CF_ACC, CF_TOKEN). التوكن اسمه hikayat-img-2، صلاحية Workers AI: Read. **مش بيتبعت في أي رسالة**.
+  - لاحظ: صفحة التوكن بتعرض 51 حرف (cfut_ + 46)؛ أي regex بياخد 40 حرف بيقطع التوكن ويطلع Invalid API Token.
+- طرق قفلت: HF free = صفر كريدتس؛ Gemini image = Not available على الخطة المجانية؛ Pollinations = كريدتس مدفوعة.
+- تحذير ملكية لازم يتقال: مكتب حقوق النشر الأمريكية — صور AI من برومبت لوحده مش قابلة لحقوق نشر (Zarya of the Dear + إرشادات 2023).
+- أول مجموعة: ١٠ صور (٤ شخصيات) في /downloads/art/ + sheet-01.png. أسلوب موحّد وخلفية كريمي سهلة القص.
+
+## 14 Dec (جولة 4:05م) — مكتبة ٣٣ شخصية + حزمة معروفة + محرك العروض
+### مكتبة الشخصيات (v=29)
+- ٣٣ شخصية اتولدت على Cloudflare Workers AI (FLUX schnell) بنفس الأسلوب، واتقصت خلفيتها (flood-fill من الحدود، tol=14 — **tol=30 كان بياكل الأجزاء البيضا** زي الخروف واليمامة)، واتحولت WebP بارتفاع ٣٠٠px.
+- الملفات: cast-animals.js (١١) / cast-birds.js (٦) / cast-sea.js (٤) / cast-grownups.js (٧) / cast-people.js (٥). كل ملف تحت ٢٠٠KB.
+- **حد أداة مهم**: `form-input --value-file` بيرفض أي ملف أكبر من ٢٦٢٠٠٠ بايت. عشان كده cast.js الواحد (٧١١KB) فشل، فقسّمته ٥ ملفات.
+- studio6.js: بيدمج CAST_PACK و FAMOUS_PACK في HEROES، وبيرسم كارت «مكتبة الشخصيات» فيه details لكل مجموعة، وكارت «شخصيات معروفة (اختيارية)». الافتراضي لسه البطل المرسوم.
+- famous.js: ٦ شخصيات (ناروتو/لوفي/جوكو/إلسا/ميكي/باتمان). تانجيرو وسبونج بوب اترفضوا من الخدمة بحجة NSFW (رفض خاطئ) مرتين — ماعملتش نسخة قريبة منهم.
+- **درس**: بعد كل نشر للـhtml لازم أستنى ~٤٠ ثانية قبل ما أتحقق، وإلا الصفحة بتقرا النسخة القديمة وأنا أفتكر إن الكود بايظ.
+
+### محرك العروض (premium.js)
+- HKP.quote(ids, opts) هي المصدر الوحيد للسعر. OFFERS: bundle 15% (٢ باقات أو أكتر) / first 10% (طلبات=٠) / window 20% بين 2026-12-10 و2026-12-31 UTC / returning +20% كريدت / referral ٥ دولار.
+- التجميع: bundle × (أقوى واحد من first/window) تراكم ضربي، بعدين رصيد الإحالة، وبعدين الكريدت الزيادة.
+- حالة العميل من localStorage `hkp_buyer_v1` (orders, referralUsd) — مؤقت لحد ما يبقى في سيرفر.
+- packages.html: مربع «Add to a bundle» لكل باقة + كارت «Your price today». **العرض بـ flex كان بيطلع ملزوق ومتوسّط بسبب CSS الصفحة؛ الحل: جدول (table) مش flex.**
+
+## 14 Dec (جولة 4:55م) — قرار: الحزمة الحرة هي الأساس + حاجز الحصة
+- قرار جيمي (عن طريق Main): الأهم إن الترخيص يكون حر. الحزمة الجديدة = شخصيات ملك عام + ماسكوتات CC-BY، والحزمة المعروفة تتساب زي ما هي (متكبرهاش دلوقتي).
+- جهّزت خطة ١٩ شخصية بمصادر متأكد منها: أنوبيس/حورس/إيزيس/بس/أبو الهول (قدماء المصريين)، جحا، السندباد/علاء الدين/علي بابا/شهرزاد، عنترة، أليس (١٨٦٥)، سندريلا (١٦٩٧)، السلحفاة والثعلب (إيسوب)، فلفلة+جزرة (CC-BY 4.0)، الأرنب الكبير (CC-BY 3.0)، غوفر (CC-BY 4.0). الملف: /downloads/art/free-pack-plan.json
+- **حاجز**: حصة Cloudflare Workers AI المجانية (١٠٠٠٠ neuron/يوم) خلصت. بترجع 00:00 UTC = ٢:٠٠ القاهرة. wake مجدول 02:10 لتوليد الحزمة.
+- درس أداة: `agent_message send` بـ --message و --message-stdin مع بعض بيرجع مفيش output ومش بيبعت. لازم --message-stdin بس، والتأكد إن الرد فيه {"status":"queued"}.
+- تقدير الاستهلاك: ~٥٠ صورة ١٠٢٤×١٠٢٤ = ١٠٠٠٠ neuron تقريبًا → ~٢٠٠ neuron للصورة. الحصة اليومية تكفي ~٣٠-٤٠ صورة بالحجم ده.
+
+## 14 Dec (جولة 5م) — رفيق البطل (studio7)
+- أضعف حاجة كانت: الفيلم فيه بطل واحد وبس، والمكتبة الجديدة فيها ٣٣ شخصية مش مستخدمة في الحكاية.
+- studio7.js/studio7.html (جديدين، وindex.html بيشاور على studio7.html): كارت «ومين معاه؟» فيه ١١ اختيار (لوحده + قطة/كلب/أرنب/عصفور/سلحفاة/يمامة/بابا/ماما/جدو/تيتة).
+- الرفيق بيقف في الجهة الفاضية من الكادر (لو البطل يمين الكادر الرفيق شمال)، بحجمه المناسب (القطة ٠.٦٢ من طول البطل، بابا ٠.٩٤)، وظل على الأرض، وبيرسم قبل البطل عشان يبقى تحته.
+- ظبطت تعارض مهم: أزرار الرفيق بتحمل كلاس `hero` كمان، فبايندنج البطل كان هياخدها؛ اتحل بـ skip لو `data-comp` موجود، وكمان لوب تحميل صور الأزرار بيتخطى أي زرار من غير `data-hero`.
+- اتأكدت بصريًا عند ٣٩٠ بكسل (iframe بعرض ٣٩٠) — القطة والبابا الاتنين مركبين صح والظل مظبوط، والكونسول نضيف.
+- ملاحظة: القطة ممكن تبقى أصغر شوية (٠.٥٥) لو حسيناها كبيرة مع ولد صغير.
+
+## 14 Dec (جولة 8م) — مخرج الفيلم: ٣ لقطات + البطل بيدخل المشهد (studio8)
+- studio8.js/studio8.html (جديدين)، index.html بقى يفتح studio8.html، studio8.js?v=2.
+- المشكلة: الفيلم كان لقطة واحدة ثابتة طول التسع ثواني — البطل واقف في نفس المكان والكاميرا مابتتحركش. ده أكبر حاجة مخلّية الإحساس «سلايد شو» مش فيلم.
+- الحل: طبقة مخرج (camFor / heroPosAt) فوق نفس محرك الرسم، بدون أي أصول جديدة:
+  - لقطة ١ (٠-٣٢٪): واسعة + دفع بطيء (زوم ١ → ١.٠٥)، والبطل بيدخل من بره الشمال (من -٠.١٢ ل مكانه) بمشي فيه bob وميل خفيف.
+  - لقطة ٢ (٣٢-٦٦٪): زوم ١.٠٥ → ١.١ + بانت ناحية الجهة اللي فيها الرفيق، والرفيق بيدخل من بره مع fade.
+  - لقطة ٣ (٦٦-١٠٠٪): زوم ١.١ → ١.٢٨ قريب على البطل والرفيق.
+- **درس مهم**: أول نسخة كانت بتعمل زوم حوالين نص الكادر، فخط الأرض كان بينزل تحت والرجلين دخلوا في سطر التعليق. الحل: الكاميرا بتتحسب بحيث خط الأرض يفضل ثابت عند ٠.٧٩٥ من الكادر: cy = H*(0.795 - 0.815*z)/(1-z).
+- التعليق بقى يظهر مع بداية اللقطة التانية (٣٠٪ من مدة الفيلم) بدل أول ثانية، والبوستر (drawStill) بقى فريم من اللقطة التالتة (٠.٧٨ من المدة) مش فريم بدري.
+- سويتش «🎥 فيلم بمشاهد سينمائية» (شغال افتراضيًا، وممكن يطفى) + ?cine=0 للاختبار.
+- اتأكدت: الصفحة ٢٠٠، الـjs ٨٩٧١٢ بايت، الكونسول نضيف، والفيلم نفسه بيتسجل فعلاً (MediaRecorder طلع ١.٨٩ ميجا والتitle DONE). ٣ سكرين شوت أثناء التشغيل بتورّي انتقال اللقطات + سكرين ٣٩٠ للكارت الجديد.
+
+## 14 Dec (جولة 11م) — حكايات جاهزة + سطرين لكل حكاية (studio8، ?v=3)
+- أضعف حاجة: الطفل لازم يختار مكان + بطل + رفيق + ستايل ويكتب سطر — ٤ خطوات وإدخال نص قبل ما يشوف أي حاجة. وده أصعب حاجة على طفل ٦ سنين. وكمان الفيلم كان ليه سطر واحد بس، يعني مفيش «حكاية» (بداية ونهاية).
+- **حكايات جاهزة**: كارت في أول المحرر فيه ٦ حكايات (النجم اللي خاف / أول يوم مدرسة / القطة اللي ضاعت / سر الأهرامات / يمامة في الفصل / السلحفاة والشط). ضغطة واحدة بتظبط المكان والبطل والرفيق والستايل والمدة والسطرين، وكل الاختيارات في الواجهة بتتظبط معاها (setSceneUI/setHeroUI/setCompUI/setStyleUI/setDurUI). الطفل يقدر يغيّر أي حاجة بعد كده.
+- **سطرين**: textarea تانية «السطر التاني (اختياري)». captionAt(t) بترجع السطر المناسب: السطر الأول من ٥٪ لحد ٦٠٪ من الفيلم (بـ fade داخر وخارج)، والتاني من ٦٤٪ للآخر. في وضع cine=0 السطر الأول في النص الأول والتاني في النص التاني.
+- **درس واجهة**: أزرار الحكايات ما ينفعش تاخد كلاس `.hero` ولا `.world` ولا `.scene`، لأن كل واحد منهم عنده handler بيشيل `on` من كل الأزرار اللي بنفس الكلاس — يعني كان هيبوّظ اختيار البطل. عملتها بكلاس منفصل وستايل inline.
+- **درس نشر**: `form-input --value-file` نجح مع ٩٤٥٣٦ بايت (تحت حد ٢٦٢٠٠٠)، بس GitHub Pages قعد ٤ دورات (~٣٢ ثانية) قبل ما الـhtml الجديد يبان — لازم أتحقق من رقم ?v= نفسه في الـhtml المنشور، مش بس كود ٢٠٠.
+- اتأكدت بصريًا: الكارت عند ٣٩٠ بكسل (٦ أزرار في عمودين، الأسماء مقروءة)، ضغطة على «النجم اللي خاف» ظبطت الجنينة الليلية + القطة + السطر التاني في البوستر، فيلم مسجّل فعلاً من حكاية «القطة اللي ضاعت» (شارع + مطر + الولد)، وفريم من نص الفيلم بيبان فيه السطر الأول. الكونسول نضيف.
+
+## 15 Dec (جولة ٢:١٠ ص) — حزمة الشخصيات الحرة: متعطلة على الحصة (مفيش نشر)
+- جرّبت التوليد ٢:١٠ و ٢:٢٣ القاهرة (٠٠:١٠ و ٠٠:٢٣ UTC): 429 «used up your daily free allocation of 10,000 neurons». صفحة الأسعار بتقول الحدود بترجع ٠٠:٠٠ UTC بس العدّاد لسه مقلبش.
+- **درس**: الحصة مش بترجع مع الساعة بالظبط — لازم أعتبر ٢:١٠ احتياطي مش مضمون، وأجرب أكتر من مرة على ساعة.
+- جهّزت البايبلاين كامل في /downloads/art/scripts/ وجرّبته dry run: gen_free.py (توليد ١٩) → cut_free.py (tol=14، WebP ٣٠٠px، بيوطّي الجودة لحد <٢٤٠KB) → build_free_js.py (free-pack.js بمصادر كل شخصية + تقسيم أجزاء تحت ٢٤٠KB) → patch_free.py (FREE في studio8.js + كارت «شخصيات حرة» بالمصادر + سكربت تاجز + ?v=4). الباتش اتمسك صح والسينتاكس سليم على نسخة تجريبية.
+- wake مجدول ٣:٢٥ ص بشرط «التوليد رجع»، ولو لسه مقفول يبلغ ويجدول بعد ساعة.
+
+## 15 Dec (جولة ٨ص) — فتحة وقفلة الفيلم: كارت نهاية باسم حكّاوي (studio9)
+- studio9.js/studio9.html (جديدين)، index.html بقى يفتح studio9.html، studio9.js?v=1.
+- أضعف حاجة: الفيلم كان بيبدأ فجأة وينتهي فجأة، والحقوق كانت سطر صغير في الكورنر بس. الفيلم محتاج فتحة وقفلة زي أي فيلم.
+- اتعمل: (١) فتحة ٤.٥٪ من مدة الفيلم بتفتح من كريمي (تدريجي، مش قطع)، (٢) قفلة: آخر ~١١٪ كارت كريمي فيه «حكّاوي» + نجمة + «فيلم من صنعك» + «© جمال أيمن»، بيرسم بعد العلامة المائية عشان يغطيها فمافيش تكرار للحقوق.
+- اتضاف `?t=0.95` لتثبيت فريم المعاينة وقت الاختبار (افتراضي ٠.٧٨). الفتحة والقفلة شغالين في وضع cine بس، فالبوستر مش بيتأثر.
+- اتأكدت بصريًا: فريم ٩٥٪ = كارت النهاية واضح ومتوسّط، فريم ٥٠٪ = المشهد عادي مع السطر الأول والعلامة المائية، وسكرين ٣٩٠ للكارت. الكونسول نضيف.
+- **درس**: patch_free.py كان مثبّت على studio8؛ بقى بيلاقي أحدث studioN لوحده، عشان حزمة الشخصيات الحرة تنزل على الصفحة الحالية مش القديمة. اتجرب dry run على studio9.
+
+## 15 Dec (جولة ٨:٤٠ص) — حزمة «حكايات عالمية» من الرسم الحر: وقفت قبل النشر
+- قرار Main (عن جيمي): الحزمة تبقى ملك عام ١٠٠٪ بس (مفيش CC-BY نهائي، عشان ما يتحطش اسم مؤلف تاني في واجهة مشروعه)، اسم «حكايات عالمية»، ووصف «حبر قديم» في الواجهة، ومصادر في JSON جوه الريبو، وصور <٢٠٠KB.
+- نزّلت ٧ لوحات من ويكيميديا كومنز وكلها Public domain متأكد منها من صفحة الملف (LicenseShortName + الفنان + السنة + descriptionurl): Tenniel 1865 (أليس)، Doré 1865 (السندباد ×٢)، Rackham 1919 (سندريلا ×٣).
+- **الاكتشاف اللي وقف الشغل**: دي لوحات صفحات كاملة مش شخصيات. تينيل = مشهد أليس واليرقة، دوريه = زحمة ناس، ريكهام = صفحة بإطار وزخرفة. القص (flood fill بلون الحدود tol=24) ما نفعش مع ورق ريكهام القديم (طلع الصفحة كلها)، وأليس لوحدها اتقصت كويس بس شايلة فلامنجو وقنفذ = بتتقري مشهد.
+- قررت ما أنشرش: صفحة كتاب ملزوعة جنب بطل فلات فيكتور = تحت السقف الفني. بلّغت Main بالمرفقات و٣ اختيارات (خلفيات مشاهد / تدوير على لوحات شخصية واحدة / استنى التوليد).
+- **درس أداة**: upload.wikimedia.org بيرمي 429 بسرعة — لازم تباعد ~١٥ ثانية بين التنزيلات، وSpecial:FilePath?width= بينجح أكتر من thumburl.
+- الملفات في /downloads/pd (meta.json فيه الرخصة والمصدر لكل ملف).
+
+## 15 Dec (جولة ٨:٥٠ص) — عالم «حكايات عالمية» من رسم ملك عام (studio9، ?v=3)
+- قرار Main: اللوحات القديمة تبقى **عوالم** مش أبطال. اتعمل: قص عمودي ٧٢٠×١٢٨٠ + تون ورق دافي (سيبيا) + تقليل تشبّع ٤٥٪ + vignette ناعم + unsharp، وكل عالم معاه سطر صغير في الواجهة: اسم الحكاية + الفنان + السنة.
+- عوالم منشورة (٢): «وادي السندباد» (دوريه ١٨٦٥، الرحلة الخامسة) و«قاعة ألف ليلة» (دوريه ١٨٦٥، السندباد البحري).
+- ملفات: pd-world-1.js و pd-world-2.js (كل واحد بيضيف نفسه في window.WORLD_ASSETS + window.PD_WORLDS، فمحرك الرسم بيلقطه كصورة عالم عادي)، وpd-worlds-sources.json فيه المصدر والسنة والفنان لكل صورة.
+- **استُبعدت لوحة أليس (تينيل)**: القص لعمودي ٧٢٠×١٢٨٠ بيقطع أليس نفسها ويسيب اليرقة مليانة الكادر — مش منظر مفهوم. الملف pd-world-3.js موجود في الريبو بس مش متحمّل في الصفحة (مسجل هنا للمراجعة، يتشال بعدين).
+- كارت «حكايات عالمية»: عمود واحد، كل عالم صورة عريضة ٩٦px + اسمه في بادج + سطر المصدر تحته. (أول نسخة كانت شبكة ٣ أعمدة والسطر طلع غير مقروء عند ٣٩٠ — اتصلح.)
+- الوزن: ١٧٤KB + ١٧٦KB للعالمين (الصور نفسها ١٢٩KB + ١٣٢KB). تحت حد ٢٦٢٠٠٠ لـform-input.
+- **درس**: صورة العالم بتترسم drawImage على ٧٢٠×١٢٨٠، فأي قص مش ٩:١٦ بيتشوّه — لازم القص يحترم النسبة قبل الرفع.
+
+## 2026-12-15 09:05 — legibility/shadow round on PD worlds (v4→v9) + two real defects found
+- v4–v6: caption scrim (transparent→rgba(0,0,0,.45) over last 18%), white caption text, dark rounded badge behind the watermark, radial-gradient hero shadow for ink worlds.
+- v7 widened the ink predicate (plates[]/ASSETS[]), v8 added a temporary window.__ink probe, v9 set dir="rtl" on #cv.
+- Verified by pixel diff: v6 / v7 / v8 renders are effectively identical (194 px differ) -> the ink branch was already on in v6 (ASSETS['pd_sinbad'] is truthy), so the styling changes were never the issue.
+- Scrim confirmed by row brightness: 134 -> 93 across the last 18% of the frame.
+- DEFECT 1 (pre-existing): caption text renders with reversed visual order on the canvas. Same string, same font, in a DOM div on the same page renders correctly. Page html dir=rtl and #cv computed direction=rtl, so canvas ctx.direction/inherit is not the cause. v9 (dir attr) likely does not fix it. Next: draw the caption in a positioned HTML overlay above the canvas, or reverse word order manually in fillText.
+- DEFECT 2: the "shadow" under the hero is a baked peach/tan blob inside the hero PNG itself (visible in every build), drawn on top of the canvas shadow. Canvas styling cannot remove it. Needs the source art cut clean, or a different character source.
+- Decision handed to Main: PD engraving + modern 3D hero do not blend; options (a) plates as backdrop without a standing hero, (b) hero without plates, (c) wait for the free flat pack (Cloudflare quota still closed, next probe 12:05 Cairo).
+- Screenshots: /downloads/cloud-browser-20261215-070240.png (v8 frame), /downloads/pd/feet_zoom5.png, /downloads/pd/cap6x.png, /downloads/pd/cap_old5x.png (pre-scrim, same caption defect).
+
+## 2026-12-15 09:15 — A/B/C hero tests + caption legibility (v10)
+- CORRECTION: the caption was never mirrored. Four canvas settings (Cairo/Arial/system-ui x rtl/ltr) all rendered the string correctly. The "reversed" look was the shipped style: white 40px text with shadowBlur 16 over a busy engraving. Reported the wrong diagnosis to Main and corrected it.
+- CONSTRAINT: an HTML caption overlay would fix on-screen but break the film, because the film is recorded from the canvas (cv.captureStream, studio9.js ~1875). Caption must stay on the canvas.
+- v10 fix (live): caption 44px, line height 56, top 0.862H, dark 7px stroke at 0.55 alpha + shadowOffsetY 2 instead of the 16px blur, scrim unchanged. Verified at 5x: crisp and readable. /downloads/pd/cap_v10.png
+- HERO ASSET IS DAMAGED: WORLD_ASSETS.hero (the 3D boy, worlds5.js, 241x760) has transparent holes in the shoe toe caps and tongue, plus a flat salmon patch behind the shoes in the bottom ~12%. Verified in the raw PNG before any canvas work (/downloads/pd/hero_orig_grey.png). No blend mode or rect crop fixes it: crop 3% leaves the patch, crop 12% cuts the feet.
+- Variant tests on the live canvas (execute-js, no repo change): A multiply = muddy, engraving lines show through the boy's face. B 92% + 12% crop = feet gone. C clean cast kid (c_boy_galabeya) at 92% + soft ellipse shadow = works. Composite /downloads/pd/abc_compare.png
+- Waiting on Main: wire C as the default hero on PD worlds and hide/flag the damaged 3D boy in the picker.
+
+## 2026-12-15 09:19 — v11: variant C shipped + 390px stage
+- studio9 v11 live. New: inkSceneNow() + syncInkHero(). On a PD ("حكايات عالمية") world the default hero becomes c_boy_galabeya and the damaged 3D boy button is hidden; on procedural worlds the boy is back and selectable (verified on الحديقة: display=block, heroOn=boy).
+- Mobile frame was capped at 300px (#stage max-width). Raised to min(390px,100%) so the frame fills a phone width; caption at 390px verified readable (44px font / 7px stroke).
+- FINDINGS.md created in the repo with the damaged-asset record: https://github.com/gamal215/hikayat/blob/main/FINDINGS.md
+- Frame of record at real mobile size: /downloads/pd/frame390.png (390x693).
+
+## 2026-12-15 09:27 — v12: Arabic line order on canvas fixed (real cause, measured)
+- SECOND CORRECTION: my 09:15 entry ("the caption was never mirrored, all canvas settings render it correctly") was wrong. Main was right: the word order in v11 really was left-to-right. Cause: this Chrome lays the words of an Arabic line out LTR in fillText even with ctx.direction='rtl' and textAlign='center'. No bidi control (RLM/RLE) and no ctx.direction value changes it.
+- Method that finally settled it (no eyeballing): draw the same string three ways on the live page and compare per-word ink bounding boxes with the DOM's own span rects. DOM for "نجم قرّب هدوء": نجم [194,272] (rightmost), قرّب [108,194], هدوء [0,108] (leftmost). A manual right-to-left word layout reproduces exactly that order; plain fillText does not.
+- Fix in studio9.js: arSpan() / arText() / arCenter() measure each word and place it right-to-left from a given right edge, keeping the same fill/stroke/shadow. Applied to the film caption (both the ink and normal branches), the watermark «حكّاوي · © جمال أيمن», and the end card (حكّاوي / فيلم من صنعك / © جمال أيمن). No per-character drawing; progressive reveal stays a plain fade.
+- Verified on the live v12 frame with the acceptance string: caption line 1 ink span 121..596 px vs the browser's DOM render at 119..601; leftmost cluster 20px wide / 19px tall (the three dots), rightmost 62x43 (نجم). Acceptance test met: «...» at the far left, «نجم» at the far right. Proof: /downloads/pd/proof_rtl_v12.png, frame: /downloads/pd/frame390_v12.png (390x693).
+- Lesson: never judge Arabic glyph order by eye at small size. Measure ink boxes or word rects.
