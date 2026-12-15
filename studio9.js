@@ -1317,6 +1317,7 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
       else if (seg >= 0.34) sceneId = ord[(i0 + 3) % ord.length];
     }
     var ink = !PROC[sceneId] && (isInkWorld(sceneId) || !!(plates[sceneId] || ASSETS[sceneId]));
+    window.__ink = { ink: ink, scene: sceneId, proc: !!PROC[sceneId], plate: !!plates[sceneId] };
     if (PROC[sceneId]) {
       drawWorld(c2, t, sceneId);
     } else {
