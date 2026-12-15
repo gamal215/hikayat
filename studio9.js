@@ -1347,13 +1347,17 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
       // ظل واحد على الأرض
       c2.save(); c2.fillStyle = '#3A2A1E';
       if (ink) {
-        // على لوحة الحبر: ظل عريض وناعم تحت الرجلين على طول، مش بقعة صغيرة
-        c2.globalAlpha = 0.08;
-        c2.beginPath(); c2.ellipse(bx + hw * 0.5, H * 0.815 + 1, hw * 0.78, hh * 0.040, 0, 0, 6.2832); c2.fill();
-        c2.globalAlpha = 0.13;
-        c2.beginPath(); c2.ellipse(bx + hw * 0.5, H * 0.815 - 1, hw * 0.60, hh * 0.026, 0, 0, 6.2832); c2.fill();
-        c2.globalAlpha = 0.17;
-        c2.beginPath(); c2.ellipse(bx + hw * 0.5, H * 0.815 - 2, hw * 0.40, hh * 0.018, 0, 0, 6.2832); c2.fill();
+        // على لوحة الحبر: ظل بتدرّج شعاعي (بيبان على الحبر المزدحم أكتر من إهليلج شفاف)
+        var scx = bx + hw * 0.5, scy = H * 0.815 + 2;
+        var sg = c2.createRadialGradient(scx, scy, 1, scx, scy, hw * 0.52);
+        sg.addColorStop(0, 'rgba(26,17,10,0.50)');
+        sg.addColorStop(0.45, 'rgba(26,17,10,0.30)');
+        sg.addColorStop(1, 'rgba(26,17,10,0)');
+        c2.save();
+        c2.translate(scx, scy); c2.scale(1, (hh * 0.055) / (hw * 0.52)); c2.translate(-scx, -scy);
+        c2.fillStyle = sg;
+        c2.beginPath(); c2.arc(scx, scy, hw * 0.52, 0, 6.2832); c2.fill();
+        c2.restore();
       } else {
         c2.globalAlpha = 0.20;
         c2.beginPath(); c2.ellipse(bx + hw * 0.58, H * 0.815 - 2, hw * 0.36, hh * 0.020, 0, 0, 6.2832); c2.fill();
