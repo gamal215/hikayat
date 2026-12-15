@@ -1,6 +1,7 @@
 {
  "pack": "حكايات عالمية",
- "note": "رسومات ملك عام (Public domain) من ويكيميديا كومنز. كل صورة مقصوصة ٧٢٠×١٢٨٠ وموحّدة على تون ورق دافي. اللوحة الثالثة (أليس/تينيل) استُبعدت لأن قصّها لعمودي بيقطع الشخصية نفسها.",
+ "note": "رسومات ملك عام (Public domain) من ويكيميديا كومنز، كل لوحة مقصوصة ٧٢٠×١٢٨٠ على تون ورق دافي. الرخصة مؤكدة على صفحة المصدر نفسها قبل التنزيل. اللوحة الثالثة (أليس/تينيل) مستبعدة لأن قصّها لعمودي بيقطع الشخصية.",
+ "license": "Public domain",
  "items": [
   {
    "key": "pd_sinbad",
@@ -8,8 +9,8 @@
    "story": "السندباد — الرحلة الخامسة",
    "artist": "Gustave Doré",
    "year": 1865,
-   "src": "https://commons.wikimedia.org/wiki/File:Sinbad_the_Sailor_(5th_Voyage).jpg",
-   "bytes": 129822
+   "license": "Public domain",
+   "src": "https://commons.wikimedia.org/wiki/File:Sinbad_the_Sailor_(5th_Voyage).jpg"
   },
   {
    "key": "pd_nights",
@@ -17,8 +18,26 @@
    "story": "السندباد البحري",
    "artist": "Gustave Doré",
    "year": 1865,
-   "src": "https://commons.wikimedia.org/wiki/File:Gustave_Dor%C3%A9_%22Sinbad_le_marin%22_1865.jpg",
-   "bytes": 131702
+   "license": "Public domain",
+   "src": "https://commons.wikimedia.org/wiki/File:Gustave_Dor%C3%A9_%22Sinbad_le_marin%22_1865.jpg"
+  },
+  {
+   "key": "pd_cinderella",
+   "name": "بيت سندريلا",
+   "story": "سندريلا — آرثر راكهام",
+   "artist": "Arthur Rackham",
+   "year": 1919,
+   "license": "Public domain",
+   "src": "https://commons.wikimedia.org/wiki/File:MU_KPB_022_Cinderella_-_Arthur_Rackham_8.jpg"
+  },
+  {
+   "key": "pd_coach",
+   "name": "عربة سندريلا",
+   "story": "سندريلا — آرثر راكهام",
+   "artist": "Arthur Rackham",
+   "year": 1919,
+   "license": "Public domain",
+   "src": "https://commons.wikimedia.org/wiki/File:MU_KPB_022_Cinderella_-_Arthur_Rackham_19.jpg"
   }
  ]
 }
