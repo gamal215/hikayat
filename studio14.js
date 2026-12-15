@@ -2070,6 +2070,67 @@ var FREE=(window.FREE_PACK&&window.FREE_PACK.enabled!==false&&window.FREE_PACK.i
     }
   }
 
+
+  // ---------- بطاقة الحكاية: صورة صغيرة تتبعت واتساب ----------
+  function wrapLines(g, text, maxW, maxLines) {
+    var words = String(text || '').split(/\s+/).filter(Boolean);
+    var lines = [], cur = '', truncated = false;
+    for (var i = 0; i < words.length; i++) {
+      var t = cur ? cur + ' ' + words[i] : words[i];
+      if (g.measureText(t).width <= maxW || !cur) { cur = t; }
+      else {
+        if (lines.length === maxLines - 1) { truncated = true; break; }
+        lines.push(cur); cur = words[i];
+      }
+    }
+    if (cur) lines.push(cur);
+    if (truncated && lines.length) lines[lines.length - 1] = lines[lines.length - 1].replace(/\s+$/, '') + '…';
+    return lines;
+  }
+
+  function makeCard() {
+    drawStill();
+    var CW = 1080, CH = 1920;
+    var c = document.createElement('canvas'); c.width = CW; c.height = CH;
+    var g = c.getContext('2d');
+    g.drawImage(cv, 0, 0, CW, CH);
+
+    var bandH = 260;
+    var grd = g.createLinearGradient(0, CH - bandH, 0, CH);
+    grd.addColorStop(0, 'rgba(18,12,24,0)');
+    grd.addColorStop(0.55, 'rgba(18,12,24,0.62)');
+    grd.addColorStop(1, 'rgba(18,12,24,0.88)');
+    g.fillStyle = grd; g.fillRect(0, CH - bandH, CW, bandH);
+
+    var txt = ((state.line2 || '').trim() || (state.line || '').trim());
+    g.textAlign = 'right'; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#FFF7E8';
+    g.font = '800 56px Cairo, sans-serif';
+    var lines = wrapLines(g, txt, CW - 240, 2);
+    for (var i = 0; i < lines.length; i++) {
+      g.fillText(lines[i], CW - 60, CH - 150 + i * 70);
+    }
+    g.font = '700 34px Cairo, sans-serif';
+    g.fillStyle = 'rgba(255,247,232,0.72)';
+    g.fillText('© جمال أيمن ٢٠٢٦', CW - 60, CH - 46);
+    return c;
+  }
+
+  function downloadCard() {
+    var c = makeCard();
+    var a = document.createElement('a');
+    a.download = 'hikayti-card.jpg';
+    a.href = c.toDataURL('image/jpeg', 0.82);
+    document.body.appendChild(a); a.click(); a.remove();
+    say('بطاقة الحكاية نزلت — ابعتها لحد بتحبه');
+  }
+  window.__makeCard = makeCard;
+  (function () {
+    var b1 = document.getElementById('cardBtn'), b2 = document.getElementById('cardBtn2');
+    if (b1) b1.addEventListener('click', downloadCard);
+    if (b2) b2.addEventListener('click', downloadCard);
+  })();
+
   document.getElementById('makeBtn').addEventListener('click', makeFilm);
   document.getElementById('again').addEventListener('click', function () {
     result.style.display = 'none'; editor.style.display = ''; editor.style.pointerEvents = '';
