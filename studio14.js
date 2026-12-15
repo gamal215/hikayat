@@ -295,7 +295,19 @@ var FREE=(window.FREE_PACK&&window.FREE_PACK.enabled!==false&&window.FREE_PACK.i
       l2: 'أعادها إلى صاحبها… فنام مرتاح القلب' },
     { name: 'السلحفاة والشاطئ', scene: 'coast', hero: 'rig_cap', comp: 'c_turtle', style: 'warm', dur: 12,
       l1: 'سلحفاة صغيرة وقفت على الرمل',
-      l2: 'حملها برفق… وأعادها إلى البحر' }
+      l2: 'حملها برفق… وأعادها إلى البحر' },
+    { name: 'النخلة', scene: 'desert', hero: 'boy', comp: '', style: 'warm', dur: 12,
+      l1: 'غرس نخلة في الرمل… وسقاها كل يوم',
+      l2: 'سنين عدّت… وبقت ظل وتمر' },
+    { name: 'نص الرغيف', scene: 'home', hero: 'c_boy_galabeya', comp: '', style: 'warm', dur: 9,
+      l1: 'رغيف واحد… وأخوه جوعان',
+      l2: 'قسمه نصفين… وضحكوا سوا' },
+    { name: 'مقعد الجد', scene: 'garden', hero: 'knight', comp: '', style: 'warm', dur: 9,
+      l1: 'الجد وقف تعبان… ومفيش مكان',
+      l2: 'قام له الفارس وقال: اتفضل مكاني' },
+    { name: 'الوعد', scene: 'snow', hero: 'mage', comp: '', style: 'warm', dur: 12,
+      l1: 'وعد صاحبه يرجع قبل ما الشمس تغيب',
+      l2: 'نزل التلج… ورجع في الميعاد' }
   ];
 
   function setSceneUI(id) {
