@@ -8,5 +8,5 @@ window.FREE_PACK = {
   enabled: true,
   label: 'أبطال أصلية',
   attribution: '',
-  items: window.FREE_PACK_ITEMS || []
+  items: (function (a) { var out = []; (a || []).forEach(function (x) { if (Object.prototype.toString.call(x) === '[object Array]') out = out.concat(x); else out.push(x); }); return out; })(window.FREE_PACK_ITEMS)
 };
