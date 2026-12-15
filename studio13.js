@@ -3,9 +3,11 @@ var HEROES=window.HERO_ASSETS||{};
 // دمج مكتبة الشخصيات (cast.js) وحزمة الشخصيات المعروفة (famous.js) لو موجودين ومفعّلين
 var CAST=(window.CAST_PACK&&window.CAST_PACK.enabled!==false)?window.CAST_PACK:null;
 var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOUS_PACK:null;
+var FREE=(window.FREE_PACK&&window.FREE_PACK.enabled!==false&&window.FREE_PACK.items&&window.FREE_PACK.items.length)?window.FREE_PACK:null;
 (function(){function add(l){(l||[]).forEach(function(it){if(it&&it.key&&it.img)HEROES[it.key]=it.img;});}
  if(CAST)CAST.groups.forEach(function(g){add(g.items);});
- if(FAMOUS)add(FAMOUS.items);})();
+ if(FAMOUS)add(FAMOUS.items);
+ if(FREE)add(FREE.items);})();
 /* حكّاوي — الاستوديو: الطفل يختار مكان، يحط البطل، يكتب سطره، ويتكلم. الفيلم بيتسجل على جهازه. */
 (function () {
   var W = 720, H = 1280, FPS = 24;
@@ -1657,6 +1659,19 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
       var after = (CAST && inserted) ? anchorCard.nextSibling.nextSibling : (anchorCard ? anchorCard.nextSibling : null);
       if (anchorCard && anchorCard.parentNode) { anchorCard.parentNode.insertBefore(c2, after); }
       else host.appendChild(c2);
+    }
+    if (FREE) {
+      var c3 = makeCard(FREE.label, '\u0634\u062e\u0635\u064a\u0627\u062a \u0627\u062a\u0639\u0645\u0644\u062a \u0645\u062e\u0635\u0648\u0635 \u0644\u062d\u0643\u0651\u0627\u0648\u064a \u2014 \u062f\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0644\u064a \u0639\u0627\u064a\u0632\u0647.');
+      c3.appendChild(makeRow(FREE.items));
+      var pa = document.createElement('p'); pa.className = 'hint';
+      pa.textContent = FREE.attribution || '';
+      c3.appendChild(pa);
+      var ps = document.createElement('p'); ps.className = 'hint';
+      ps.textContent = '\u0627\u0644\u0645\u0635\u0627\u062f\u0631: \u0645\u0644\u0643 \u0639\u0627\u0645 (\u0645\u0635\u0631 \u0627\u0644\u0642\u062f\u064a\u0645\u0629\u060c \u0623\u0644\u0641 \u0644\u064a\u0644\u0629 \u0648\u0644\u064a\u0644\u0629\u060c \u062c\u062d\u0627\u060c \u0639\u0646\u062a\u0631\u0629\u060c \u0623\u0644\u064a\u0633 \u0661\u0668\u0666\u0665\u060c \u0633\u0646\u062f\u0631\u064a\u0644\u0627 \u0661\u0666\u0669\u0667\u060c \u0625\u064a\u0633\u0648\u0628) + CC-BY 4.0 (\u062f\u064a\u0641\u064a\u062f \u0631\u064a\u0641\u0648\u0627) + CC-BY 3.0 (Blender Foundation) + CC-BY 4.0 (\u0631\u064a\u0646\u064a\u0647 \u0641\u0631\u0646\u0634).';
+      c3.appendChild(ps);
+      var after3 = c2 ? c2.nextSibling : (anchorCard ? anchorCard.nextSibling : null);
+      if (anchorCard && anchorCard.parentNode) { anchorCard.parentNode.insertBefore(c3, after3); }
+      else host.appendChild(c3);
     }
   })();
 
