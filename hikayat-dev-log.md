@@ -270,3 +270,13 @@
 - Iteration 1 (rejected by my own check): I drew a dark gradient band over the bottom and wrote the caption into it — the frame already draws the caption, so the text appeared twice, one copy half-transparent over the other. Removed the band and kept the frame's own caption.
 - Iteration 2 (also rejected): I rendered the card with `renderTo(g, 1080, 1920, ...)` for a crisp 1.5x upscale, but at that call the hero came out clipped at the frame's left edge, i.e. not the frame the child sees. Final approach: `drawStill()` then `drawImage(cv, ...)` scaled into the card frame, so the card is exactly the canvas the child is looking at.
 - Measured: 1080x1920 JPEG at q0.82 = ~242KB (PNG source frame is 720x1280).
+
+## 2026-12-15 20:09 — مكتبة حكايات جاهزة: 4 حكايات مكتوبة ومجرّبة (studio14)
+- The «حكايات جاهزة» card existed but held 10 thin placeholders in Egyptian colloquial. Replaced with 4 complete stories, each a different hero, world, companion and value, in simple فصحى for ages 6-10:
+  1. النجمة الصغيرة — garden + rig_girl + dove, night, 9s — الأمل: نجمة خافت تقرب، والبنت مدت يدها.
+  2. أول يوم مدرسة — school + rig_anime + mother, warm, 9s — الشجاعة والصداقة: شنطة أكبر منها، وخطوة واحدة بتلاقي صديقة.
+  3. المحفظة — street + rig, warm, 9s — الأمانة: لقى محفظة والمال ظاهر، ورجّعها فنام مرتاح القلب.
+  4. السلحفاة والشاطئ — coast + rig_cap + turtle, warm, 12s — الرفق: حملها برفق وأعادها إلى البحر.
+- All four use procedural worlds, so no lazy PD load is involved and nothing new is downloaded.
+- Tested live one by one on https://gamal215.github.io/hikayat/studio14.html?v=6: each button applies the right world (garden/school/street/coast), the right hero, and its own two lines; the story card renders for each (72-89KB JPEG) and the frames are not blank. Frames: /downloads/cloud-browser-20261215-181031.png (النجمة), /downloads/cloud-browser-20261215-181036.png (المحفظة).
+- Note: `.hero.on` reports a stale first entry (a hero button without data-hero keeps the class), so the hero check is the attribute list, not the class count.
