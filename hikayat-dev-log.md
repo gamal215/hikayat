@@ -218,3 +218,11 @@
 - Verified on the live v12 frame with the acceptance string: caption line 1 ink span 121..596 px vs the browser's DOM render at 119..601; leftmost cluster 20px wide / 19px tall (the three dots), rightmost 62x43 (نجم). Acceptance test met: «...» at the far left, «نجم» at the far right. Proof: /downloads/pd/proof_rtl_v12.png, frame: /downloads/pd/frame390_v12.png (390x693).
 - Lesson: never judge Arabic glyph order by eye at small size. Measure ink boxes or word rects.
 - Line 2 verified the same way: «وخاف يلمسها» on the live frame spans 236..484 px vs DOM 232..488; rightmost cluster is the 19px isolated «و» that starts «وخاف», leftmost is «يلمسها» (133px). Both caption lines match the browser reference. Two-line proof: /downloads/pd/proof_rtl_v12_two_lines.png
+
+## 2026-12-15 11:19 — studio10: ready stories on the public-domain worlds
+- studio10.js + studio10.html published; index.html now opens studio10.html. studio9.html stays live at its own URL.
+- STORIES gained two entries on the PD worlds: «حكاية السندباد» (pd_sinbad, warm, 12s) and «قاعة ألف ليلة» (pd_nights, night, 12s), both with hero c_boy_galabeya so the damaged 3D boy is never picked there.
+- applyStory() now calls syncInkHero(): choosing a PD story also hides the 3D boy button and keeps the picker consistent with the scene.
+- Verified live at 390px: clicking «حكاية السندباد» moves the world chip to وادي السندباد, fills both caption fields, and renders plate + cast boy + caption. Frame: /downloads/pd/frame390_studio10_sinbad.png
+- Word order on the new line «خطوة واحدة… والحكاية بدأت» measured against the DOM reference: canvas word lefts [514,360,193,99] vs DOM [405,251,84,0] — same order (خطوة rightmost, بدأت leftmost). The v12 fix holds for the new strings.
+- Watch item (not a defect): on the warm style the caption scrim is light paper, so over the dark bottom of the Doré plate the contrast is lower than on the night style. If Main flags legibility again, switch PD-world captions to the night scrim.
