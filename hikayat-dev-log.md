@@ -235,3 +235,9 @@
 - Full child journey walked on the live page: open → pick «عربة نص الليل» → «اعمل الفيلم» → status «استعد…» → «فيلمك جاهز» in ~20s, video 720x1280 blob, download name hikayti.webm, zero JS errors.
 - 360px check inside a 360-wide iframe: scrollWidth 345 = clientWidth 345 (no horizontal scroll), canvas 317px, 4 world cards, 4 rights links.
 - Frames: /downloads/pd/frame390_studio11_coach.png (390x693). Preview of both new plates: /downloads/pd/new_worlds_preview2.png
+
+## 2026-12-15 13:12 — studio12: hero to the side, caption line, bigger badge
+- PD_POS map: on the four public-domain worlds the hero now stands off-centre so the plate's subject stays visible — pd_sinbad/pd_nights 0.74, pd_cinderella 0.74, pd_coach 0.72 (Cinderella and the coach sit on the left of that plate). syncInkHero() applies it and moves the «مكانه» slider to match. At 0.79 the hero ran off the right edge; 0.72 keeps him inside the frame.
+- Caption: the coach story's second line was «وخطوة واحدة… وبقت حكاية»; Main read it as broken. Literal is unchanged in the engine — measured on the live canvas, word order matches the browser DOM and the ellipsis sits at the left end of the word it follows (ink of «واحدة…» extends 32px further left than «واحدة» alone, right edge identical). Rewrote the line to «خطوة واحدة... وبقت حكاية» so it reads naturally.
+- Watermark badge enlarged: 26px bold (was 20px), 44px pill with 36px of padding, 22px from the frame edge, both in renderTo and in the old preview path. At 390 display it is ~14px on screen instead of 11px.
+- Verified on the live page at 390: coach world (hero right, Cinderella + coach visible, badge readable) and cinderella world (both silhouettes + clock visible). Frames: /downloads/pd/frame390_s12_coach.png, /downloads/pd/frame390_s12_cinderella.png
