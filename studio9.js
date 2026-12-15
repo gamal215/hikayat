@@ -1562,18 +1562,25 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
     var hint = document.createElement('p'); hint.className = 'hint';
     hint.textContent = 'عوالم من رسومات قديمة ملك عام \u2014 البطل بتاعك يقف جواها.';
     card.appendChild(hint);
-    var row = document.createElement('div'); row.className = 'scenes two';
+    var row = document.createElement('div');
+    row.style.cssText = 'display:grid;grid-template-columns:1fr;gap:10px';
     P.items.forEach(function (it) {
+      var wrap = document.createElement('div');
       var b = document.createElement('button');
       b.className = 'world'; b.setAttribute('data-world', it.key);
+      b.style.cssText = 'width:100%;height:96px;border-radius:16px;border:2px solid #E8D9BE;position:relative;overflow:hidden';
       var img = (window.WORLD_ASSETS || {})[it.key];
-      if (img) { b.style.backgroundImage = 'url(' + img + ')'; b.style.backgroundSize = 'cover'; b.style.backgroundPosition = 'center'; }
-      var sp = document.createElement('span'); sp.textContent = it.name; b.appendChild(sp);
-      var cp = document.createElement('span');
+      if (img) { b.style.backgroundImage = 'url(' + img + ')'; b.style.backgroundSize = 'cover'; b.style.backgroundPosition = 'center 35%'; }
+      var sp = document.createElement('span');
+      sp.textContent = it.name;
+      sp.style.cssText = 'position:absolute;inset-inline-start:10px;bottom:8px;background:rgba(255,247,232,.92);color:#2A2036;font-weight:800;font-size:15px;padding:2px 10px;border-radius:10px';
+      b.appendChild(sp);
+      wrap.appendChild(b);
+      var cp = document.createElement('div');
       cp.textContent = it.story + ' \u00b7 ' + it.artist + ' \u00b7 ' + it.year;
-      cp.style.cssText = 'display:block;font-size:10px;font-weight:600;opacity:.85;line-height:1.35';
-      b.appendChild(cp);
-      row.appendChild(b);
+      cp.style.cssText = 'font-size:11px;font-weight:600;color:#8A7A62;margin:4px 4px 0;text-align:right;direction:rtl';
+      wrap.appendChild(cp);
+      row.appendChild(wrap);
     });
     card.appendChild(row);
     var first = host.querySelector('.card');
