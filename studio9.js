@@ -1292,6 +1292,14 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
     return seq[idx];
   }
 
+  // عالم من لوحة حبر (ملك عام)؟ بيحتاج سكريم غامق ونص أبيض عشان يتقري
+  function isInkWorld(id) {
+    var P = window.PD_WORLDS;
+    if (!P || !P.items) return false;
+    for (var i = 0; i < P.items.length; i++) if (P.items[i].key === id) return true;
+    return false;
+  }
+
   function renderTo(c2, cw, ch, t, mode) {
     var isNew = (mode === 'new');
     var k = cw / W;
@@ -1308,6 +1316,7 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
       if (seg >= 0.67) sceneId = ord[(i0 + 6) % ord.length];
       else if (seg >= 0.34) sceneId = ord[(i0 + 3) % ord.length];
     }
+    var ink = isInkWorld(sceneId);
     if (PROC[sceneId]) {
       drawWorld(c2, t, sceneId);
     } else {
@@ -1336,8 +1345,17 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
       var hh = H * state.size, hw = hs.width * hh / hs.height;
       var bx = heroPosAt(t) * W - hw / 2 + m.sway, by = H * 0.815 - hh + m.dy;
       // ظل واحد على الأرض
-      c2.save(); c2.globalAlpha = 0.20; c2.fillStyle = '#5E4630';
-      c2.beginPath(); c2.ellipse(bx + hw * 0.58, H * 0.815 - 2, hw * 0.36, hh * 0.020, 0, 0, 6.2832); c2.fill();
+      c2.save(); c2.fillStyle = '#3A2A1E';
+      if (ink) {
+        // على لوحة الحبر: ظل أوسع وأنعم عشان ما يطفوش
+        c2.globalAlpha = 0.10;
+        c2.beginPath(); c2.ellipse(bx + hw * 0.58, H * 0.815 - 1, hw * 0.62, hh * 0.034, 0, 0, 6.2832); c2.fill();
+        c2.globalAlpha = 0.14;
+        c2.beginPath(); c2.ellipse(bx + hw * 0.58, H * 0.815 - 2, hw * 0.44, hh * 0.022, 0, 0, 6.2832); c2.fill();
+      } else {
+        c2.globalAlpha = 0.20;
+        c2.beginPath(); c2.ellipse(bx + hw * 0.58, H * 0.815 - 2, hw * 0.36, hh * 0.020, 0, 0, 6.2832); c2.fill();
+      }
       c2.restore();
       c2.save();
       c2.translate(bx + hw / 2, by + hh);
@@ -1369,21 +1387,40 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
       var lines = wrap(cap.text, W * 0.84);
       c2.save(); c2.globalAlpha = fade;
       var lh = 50, top = H * 0.865;
-      var sc = (state.style === 'night') ? '24,16,26' : '255,247,232';
-      var g = c2.createLinearGradient(0, top - 90, 0, H);
-      g.addColorStop(0, 'rgba(' + sc + ',0)'); g.addColorStop(0.5, 'rgba(' + sc + ',0.45)'); g.addColorStop(1, 'rgba(' + sc + ',0.80)');
-      c2.fillStyle = g; c2.fillRect(0, top - 90, W, H - top + 90);
       var night = state.style === 'night';
+      if (ink) {
+        // آخر ١٨٪ من الكادر: تدرّج من الشفاف لأسود ٤٥٪، والنص أبيض
+        var gi = c2.createLinearGradient(0, H * 0.82, 0, H);
+        gi.addColorStop(0, 'rgba(0,0,0,0)');
+        gi.addColorStop(0.55, 'rgba(0,0,0,0.24)');
+        gi.addColorStop(1, 'rgba(0,0,0,0.45)');
+        c2.fillStyle = gi; c2.fillRect(0, H * 0.82, W, H * 0.18);
+      } else {
+        var sc = night ? '24,16,26' : '255,247,232';
+        var g = c2.createLinearGradient(0, top - 90, 0, H);
+        g.addColorStop(0, 'rgba(' + sc + ',0)'); g.addColorStop(0.5, 'rgba(' + sc + ',0.45)'); g.addColorStop(1, 'rgba(' + sc + ',0.80)');
+        c2.fillStyle = g; c2.fillRect(0, top - 90, W, H - top + 90);
+      }
       c2.font = '600 40px Cairo, sans-serif';
       c2.textAlign = 'center'; c2.direction = 'rtl'; c2.textBaseline = 'middle';
-      c2.fillStyle = night ? '#FFF3DE' : '#2A2036';
-      c2.shadowColor = night ? 'rgba(24,16,26,0.85)' : 'rgba(255,247,232,0.95)'; c2.shadowBlur = 16;
+      c2.fillStyle = ink ? '#FFFDF6' : (night ? '#FFF3DE' : '#2A2036');
+      c2.shadowColor = ink ? 'rgba(0,0,0,0.85)' : (night ? 'rgba(24,16,26,0.85)' : 'rgba(255,247,232,0.95)'); c2.shadowBlur = 16;
       for (var j = 0; j < lines.length; j++) c2.fillText(lines[j], W / 2, top + j * lh);
       c2.restore();
     }
     c2.save();
     c2.font = '600 20px Cairo, sans-serif'; c2.textAlign = 'right'; c2.direction = 'rtl';
-    c2.fillStyle = 'rgba(42,32,54,0.65)'; c2.fillText('حكّاوي · © جمال أيمن', W - 20, 40);
+    if (ink) {
+      c2.fillStyle = 'rgba(28,20,14,0.42)';
+      var tw = c2.measureText('حكّاوي · © جمال أيمن').width;
+      c2.beginPath();
+      if (c2.roundRect) { c2.roundRect(W - 20 - tw - 14, 22, tw + 24, 34, 10); c2.fill(); }
+      else { c2.fillRect(W - 20 - tw - 14, 22, tw + 24, 34); }
+      c2.fillStyle = 'rgba(255,253,246,0.92)';
+    } else {
+      c2.fillStyle = 'rgba(42,32,54,0.65)';
+    }
+    c2.fillText('حكّاوي · © جمال أيمن', W - 20, 40);
     c2.restore();
 
     // فتحة الفيلم: بيبدأ من كريمي، وقفلة بكارت نهاية باسم حكّاوي وحقوقه
