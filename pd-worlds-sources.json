@@ -1,0 +1,24 @@
+{
+ "pack": "حكايات عالمية",
+ "note": "رسومات ملك عام (Public domain) من ويكيميديا كومنز. كل صورة مقصوصة ٧٢٠×١٢٨٠ وموحّدة على تون ورق دافي. اللوحة الثالثة (أليس/تينيل) استُبعدت لأن قصّها لعمودي بيقطع الشخصية نفسها.",
+ "items": [
+  {
+   "key": "pd_sinbad",
+   "name": "وادي السندباد",
+   "story": "السندباد — الرحلة الخامسة",
+   "artist": "Gustave Doré",
+   "year": 1865,
+   "src": "https://commons.wikimedia.org/wiki/File:Sinbad_the_Sailor_(5th_Voyage).jpg",
+   "bytes": 129822
+  },
+  {
+   "key": "pd_nights",
+   "name": "قاعة ألف ليلة",
+   "story": "السندباد البحري",
+   "artist": "Gustave Doré",
+   "year": 1865,
+   "src": "https://commons.wikimedia.org/wiki/File:Gustave_Dor%C3%A9_%22Sinbad_le_marin%22_1865.jpg",
+   "bytes": 131702
+  }
+ ]
+}
