@@ -1561,7 +1561,7 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
     if (PROC[id]) return false;
     return !!(isInkWorld(id) || plates[id] || ASSETS[id]);
   }
-  var PD_POS = { pd_sinbad: 0.74, pd_nights: 0.74, pd_cinderella: 0.76, pd_coach: 0.79 };
+  var PD_POS = { pd_sinbad: 0.74, pd_nights: 0.74, pd_cinderella: 0.74, pd_coach: 0.72 };
   function syncInkHero() {
     var inkNow = inkSceneNow();
     var pp = PD_POS[state.scene];
