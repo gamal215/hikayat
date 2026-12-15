@@ -1580,7 +1580,13 @@ var FREE=(window.FREE_PACK&&window.FREE_PACK.enabled!==false&&window.FREE_PACK.i
     sc.src = it.file;
     sc.onload = sc.onerror = function () {
       var q = __pdLoading[key] || []; __pdLoading[key] = null;
-      for (var j = 0; j < q.length; j++) { try { q[j](); } catch (e) {} }
+      function fire() { for (var j = 0; j < q.length; j++) { try { q[j](); } catch (e) {} } }
+      var src = (window.WORLD_ASSETS || {})[key];
+      if (src && !plates[key]) {
+        plates[key] = new Image();
+        plates[key].onload = fire; plates[key].onerror = fire;
+        plates[key].src = src;
+      } else { fire(); }
     };
     document.head.appendChild(sc);
   }
