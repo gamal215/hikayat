@@ -1519,6 +1519,25 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
   }
 
   // ---------- واجهة ----------
+
+  // عوالم «حكايات عالمية»: البطل الافتراضي بطل كاست نضيف، والولد 3D (أصله تالف) مخفي هنا بس
+  function inkSceneNow() {
+    var id = state.scene;
+    if (PROC[id]) return false;
+    return !!(isInkWorld(id) || plates[id] || ASSETS[id]);
+  }
+  function syncInkHero() {
+    var inkNow = inkSceneNow();
+    var hb = document.querySelectorAll('.hero');
+    for (var i = 0; i < hb.length; i++) {
+      if (hb[i].getAttribute('data-hero') === 'boy') hb[i].style.display = inkNow ? 'none' : '';
+    }
+    if (inkNow && state.hero === 'boy' && heroImgs['c_boy_galabeya']) {
+      state.hero = 'c_boy_galabeya';
+      hero = heroImgs['c_boy_galabeya']; heroStyled = null; heroStyledFor = null;
+      setHeroUI(state.hero); drawStill();
+    }
+  }
   function bindScene() {
     var btns = document.querySelectorAll('.scene');
     for (var i = 0; i < btns.length; i++) {
@@ -1528,6 +1547,7 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
         state.scene = this.getAttribute('data-scene');
         var wgrp = document.querySelectorAll('.world');
         for (var wk = 0; wk < wgrp.length; wk++) wgrp[wk].classList.remove('on');
+        syncInkHero();
         drawStill();
       });
     }
@@ -1703,6 +1723,7 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
       for (var k2 = 0; k2 < scn.length; k2++) scn[k2].classList.remove('on');
       this.classList.add('on');
       state.scene = this.getAttribute('data-world');
+      syncInkHero();
       drawStill();
     });
   }
