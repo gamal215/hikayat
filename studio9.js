@@ -67,6 +67,32 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
     dust.push({ x: Math.random(), y: Math.random(), r: 1.2 + Math.random() * 2.4, a: 0.18 + Math.random() * 0.35, s: 0.06 + Math.random() * 0.12 });
   }
 
+
+  // ---- رسم عربي صح على الكانفس ----
+  // الكروم هنا بيرتّب كلمات السطر من الشمال لليمين (direction مش بيأثر)، فبنحسب مواضع الكلمات بنفسنا من اليمين.
+  function arSpan(c, str, font) {
+    var old = c.font; c.font = font;
+    var words = String(str).split(' '), sw = c.measureText(' ').width, tot = 0;
+    for (var i = 0; i < words.length; i++) tot += c.measureText(words[i]).width + (i ? sw : 0);
+    c.font = old; return tot;
+  }
+  function arText(c, str, xRight, y, font, mode) {
+    var words = String(str).split(' ');
+    var pf = c.font, pa = c.textAlign, pd = c.direction;
+    c.font = font; c.textAlign = 'right'; c.direction = 'ltr';
+    var sw = c.measureText(' ').width, x = xRight;
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i], ww = c.measureText(w).width;
+      if (mode === 'stroke+fill') c.strokeText(w, x, y);
+      c.fillText(w, x, y);
+      x -= (ww + sw);
+    }
+    c.font = pf; c.textAlign = pa; c.direction = pd;
+    return x + sw;
+  }
+  function arCenter(c, str, y, font, mode) {
+    return arText(c, str, W / 2 + arSpan(c, str, font) / 2, y, font, mode);
+  }
   function wrap(text, maxW) {
     ctx.font = '600 46px Cairo, sans-serif';
     var words = text.split(/\s+/), lines = [], cur = '';
@@ -176,14 +202,14 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
       var night = state.style === 'night';
       ctx.fillStyle = night ? '#FFF3DE' : '#2A2036';
       ctx.shadowColor = night ? 'rgba(24,16,26,0.85)' : 'rgba(255,247,232,0.95)'; ctx.shadowBlur = 16;
-      for (var j = 0; j < lines.length; j++) ctx.fillText(lines[j], W / 2, top + j * lh);
+      for (var j = 0; j < lines.length; j++) arCenter(ctx, lines[j], top + j * lh, '600 40px Cairo, sans-serif');
       ctx.restore();
     }
 
     // التوقيع
     ctx.save();
-    ctx.font = '600 20px Cairo, sans-serif'; ctx.textAlign = 'right'; ctx.direction = 'rtl';
-    ctx.fillStyle = 'rgba(42,32,54,0.65)'; ctx.fillText('حكّاوي · © جمال أيمن', W - 20, 40);
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(42,32,54,0.65)'; arText(ctx, 'حكّاوي · © جمال أيمن', W - 20, 40, '600 20px Cairo, sans-serif');
     ctx.restore();
   }
 
@@ -1412,16 +1438,16 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
       if (ink) {
         c2.lineJoin = 'round'; c2.lineWidth = 7; c2.strokeStyle = 'rgba(0,0,0,0.55)';
         c2.fillStyle = '#FFFFFF'; c2.shadowColor = 'rgba(0,0,0,0.9)'; c2.shadowBlur = 0; c2.shadowOffsetY = 2;
-        for (var j = 0; j < lines.length; j++) { c2.strokeText(lines[j], W / 2, top + j * lh); c2.fillText(lines[j], W / 2, top + j * lh); }
+        for (var j = 0; j < lines.length; j++) arCenter(c2, lines[j], top + j * lh, '600 44px Cairo, sans-serif', 'stroke+fill');
       } else {
         c2.fillStyle = night ? '#FFF3DE' : '#2A2036';
         c2.shadowColor = night ? 'rgba(24,16,26,0.85)' : 'rgba(255,247,232,0.95)'; c2.shadowBlur = 16;
-        for (var j = 0; j < lines.length; j++) c2.fillText(lines[j], W / 2, top + j * lh);
+        for (var j = 0; j < lines.length; j++) arCenter(c2, lines[j], top + j * lh, '600 44px Cairo, sans-serif');
       }
       c2.restore();
     }
     c2.save();
-    c2.font = '600 20px Cairo, sans-serif'; c2.textAlign = 'right'; c2.direction = 'rtl';
+    c2.font = '600 20px Cairo, sans-serif'; c2.textAlign = 'right';
     if (ink) {
       c2.fillStyle = 'rgba(28,20,14,0.42)';
       var tw = c2.measureText('حكّاوي · © جمال أيمن').width;
@@ -1432,7 +1458,7 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
     } else {
       c2.fillStyle = 'rgba(42,32,54,0.65)';
     }
-    c2.fillText('حكّاوي · © جمال أيمن', W - 20, 40);
+    arText(c2, 'حكّاوي · © جمال أيمن', W - 20, 40, '600 20px Cairo, sans-serif');
     c2.restore();
 
     // فتحة الفيلم: بيبدأ من كريمي، وقفلة بكارت نهاية باسم حكّاوي وحقوقه
@@ -1449,13 +1475,13 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
         c2.globalAlpha = sm((fp - 0.905) / 0.04);
         c2.textAlign = 'center'; c2.direction = 'rtl'; c2.textBaseline = 'middle';
         c2.fillStyle = '#2A2036'; c2.font = '800 92px Cairo, sans-serif';
-        c2.fillText('حكّاوي', W / 2, H * 0.40);
+        arCenter(c2, 'حكّاوي', H * 0.40, '800 92px Cairo, sans-serif');
         c2.fillStyle = '#E0A93C'; c2.font = '800 54px Cairo, sans-serif';
         c2.fillText('\u2605', W / 2, H * 0.478);
         c2.fillStyle = '#6B5B45'; c2.font = '600 36px Cairo, sans-serif';
-        c2.fillText('فيلم من صنعك', W / 2, H * 0.552);
+        arCenter(c2, 'فيلم من صنعك', H * 0.552, '600 36px Cairo, sans-serif');
         c2.fillStyle = 'rgba(42,32,54,0.62)'; c2.font = '600 28px Cairo, sans-serif';
-        c2.fillText('© جمال أيمن', W / 2, H * 0.625);
+        arCenter(c2, '© جمال أيمن', H * 0.625, '600 28px Cairo, sans-serif');
         c2.restore();
       }
     }
