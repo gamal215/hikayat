@@ -1347,11 +1347,13 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
       // ظل واحد على الأرض
       c2.save(); c2.fillStyle = '#3A2A1E';
       if (ink) {
-        // على لوحة الحبر: ظل أوسع وأنعم عشان ما يطفوش
-        c2.globalAlpha = 0.10;
-        c2.beginPath(); c2.ellipse(bx + hw * 0.58, H * 0.815 - 1, hw * 0.62, hh * 0.034, 0, 0, 6.2832); c2.fill();
-        c2.globalAlpha = 0.14;
-        c2.beginPath(); c2.ellipse(bx + hw * 0.58, H * 0.815 - 2, hw * 0.44, hh * 0.022, 0, 0, 6.2832); c2.fill();
+        // على لوحة الحبر: ظل عريض وناعم تحت الرجلين على طول، مش بقعة صغيرة
+        c2.globalAlpha = 0.08;
+        c2.beginPath(); c2.ellipse(bx + hw * 0.5, H * 0.815 + 1, hw * 0.78, hh * 0.040, 0, 0, 6.2832); c2.fill();
+        c2.globalAlpha = 0.13;
+        c2.beginPath(); c2.ellipse(bx + hw * 0.5, H * 0.815 - 1, hw * 0.60, hh * 0.026, 0, 0, 6.2832); c2.fill();
+        c2.globalAlpha = 0.17;
+        c2.beginPath(); c2.ellipse(bx + hw * 0.5, H * 0.815 - 2, hw * 0.40, hh * 0.018, 0, 0, 6.2832); c2.fill();
       } else {
         c2.globalAlpha = 0.20;
         c2.beginPath(); c2.ellipse(bx + hw * 0.58, H * 0.815 - 2, hw * 0.36, hh * 0.020, 0, 0, 6.2832); c2.fill();
