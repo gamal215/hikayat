@@ -2089,30 +2089,24 @@ var FREE=(window.FREE_PACK&&window.FREE_PACK.enabled!==false&&window.FREE_PACK.i
   }
 
   function makeCard() {
-    drawStill();
-    var CW = 1080, CH = 1920;
+    var CW = 1080, CH = 1920, topPad = 34, botStrip = 104;
     var c = document.createElement('canvas'); c.width = CW; c.height = CH;
     var g = c.getContext('2d');
-    g.drawImage(cv, 0, 0, CW, CH);
+    g.fillStyle = '#FBF3E2'; g.fillRect(0, 0, CW, CH);
 
-    var bandH = 260;
-    var grd = g.createLinearGradient(0, CH - bandH, 0, CH);
-    grd.addColorStop(0, 'rgba(18,12,24,0)');
-    grd.addColorStop(0.55, 'rgba(18,12,24,0.62)');
-    grd.addColorStop(1, 'rgba(18,12,24,0.88)');
-    g.fillStyle = grd; g.fillRect(0, CH - bandH, CW, bandH);
+    var fh = CH - topPad - botStrip;
+    var fw = Math.round(W * fh / H);
+    var fx = Math.round((CW - fw) / 2), fy = topPad;
+    var t = (typeof STILL_T === 'number' && !isNaN(STILL_T)) ? STILL_T : (state.cine ? 0.78 : 0.12);
+    g.save(); g.translate(fx, fy);
+    renderTo(g, fw, fh, t, 'new');
+    g.restore();
+    g.strokeStyle = 'rgba(58,46,70,0.35)'; g.lineWidth = 3;
+    g.strokeRect(fx + 1.5, fy + 1.5, fw - 3, fh - 3);
 
-    var txt = ((state.line2 || '').trim() || (state.line || '').trim());
-    g.textAlign = 'right'; g.textBaseline = 'alphabetic';
-    g.fillStyle = '#FFF7E8';
-    g.font = '800 56px Cairo, sans-serif';
-    var lines = wrapLines(g, txt, CW - 240, 2);
-    for (var i = 0; i < lines.length; i++) {
-      g.fillText(lines[i], CW - 60, CH - 150 + i * 70);
-    }
-    g.font = '700 34px Cairo, sans-serif';
-    g.fillStyle = 'rgba(255,247,232,0.72)';
-    g.fillText('© جمال أيمن ٢٠٢٦', CW - 60, CH - 46);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '800 40px Cairo, sans-serif'; g.fillStyle = '#3A2E46';
+    g.fillText('حكّاوي ★   © جمال أيمن ٢٠٢٦', CW / 2, fy + fh + botStrip / 2);
     return c;
   }
 
