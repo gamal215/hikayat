@@ -284,26 +284,18 @@ var FREE=(window.FREE_PACK&&window.FREE_PACK.enabled!==false&&window.FREE_PACK.i
 
   // حكايات جاهزة: بضغطة واحدة كل حاجة تتظبط (مكان/بطل/رفيق/ستايل/سطرين/مدة)
   var STORIES = [
-    { name: 'النجم اللي خاف', scene: 'garden', hero: 'boy', comp: 'c_cat', style: 'night', dur: 9,
-      l1: 'نجم قرب منها على هدوء… وخاف يلمسها', l2: 'بس هي بَصّت له… وضحكت' },
-    { name: 'أول يوم مدرسة', scene: 'school', hero: 'rig_girl', comp: 'c_mother', style: 'warm', dur: 9,
-      l1: 'شنطة أكبر منها… ورجلين بترتعش', l2: 'وأول ما دخلت… لقيت صاحب' },
-    { name: 'القطة اللي ضاعت', scene: 'street', hero: 'rig', comp: 'c_cat', style: 'rain', dur: 9,
-      l1: 'قطة صغيرة وقفت في المطر', l2: 'شالها في هدومه… ورجّعها لبيتها' },
-    { name: 'سر الأهرامات', scene: 'pyramids', hero: 'rig_cap', comp: '', style: 'warm', dur: 12,
-      l1: 'رمل وحر… وحجر قديم بيسأل', l2: 'خطوة جوه… وسر كبير' },
-    { name: 'يمامة في الفصل', scene: 'classroom', hero: 'rig_anime', comp: 'c_dove', style: 'warm', dur: 9,
-      l1: 'يمامة دخلت من الشباك وسط الدرس', l2: 'والفصل كله سكت… وسِمع' },
-    { name: 'السلحفاة والشط', scene: 'coast', hero: 'rig', comp: 'c_turtle', style: 'warm', dur: 12,
-      l1: 'سلحفاة طلعت من الماية على الرمل', l2: 'وقالت له: استنى… الدنيا كبيرة' },
-    { name: 'حكاية السندباد', scene: 'pd_sinbad', hero: 'c_boy_galabeya', comp: '', style: 'warm', dur: 12,
-      l1: 'مركب غريب… وبحر ساكت', l2: 'خطوة واحدة… والحكاية بدأت' },
-    { name: 'قاعة ألف ليلة', scene: 'pd_nights', hero: 'c_boy_galabeya', comp: '', style: 'night', dur: 12,
-      l1: 'قاعة كبيرة… وقمر بيحكي', l2: 'وكل باب فيها… وراه حكاية' },
-    { name: 'سندريلا والساعة', scene: 'pd_cinderella', hero: 'c_boy_galabeya', comp: '', style: 'warm', dur: 12,
-      l1: 'قعدت لوحدها… والوقت بيجري', l2: 'وفي نص الليل… اتغير كل حاجة' },
-    { name: 'عربة نص الليل', scene: 'pd_coach', hero: 'c_boy_galabeya', comp: '', style: 'warm', dur: 12,
-      l1: 'عربة على بابها… ونور بيلمع', l2: 'خطوة واحدة... وبقت حكاية' }
+    { name: 'النجمة الصغيرة', scene: 'garden', hero: 'rig_girl', comp: 'c_dove', style: 'night', dur: 9,
+      l1: 'نجمة صغيرة نزلت من السماء… وخافت تقرب',
+      l2: 'فمدّت البنت يدها وقالت: لا تخافي' },
+    { name: 'أول يوم مدرسة', scene: 'school', hero: 'rig_anime', comp: 'c_mother', style: 'warm', dur: 9,
+      l1: 'شنطة أكبر منها… وقلب صغير خايف',
+      l2: 'خطوة واحدة… فوجدت صديقة تنتظرها' },
+    { name: 'المحفظة', scene: 'street', hero: 'rig', comp: '', style: 'warm', dur: 9,
+      l1: 'وجد محفظة على الرصيف… والمال ظاهر',
+      l2: 'أعادها إلى صاحبها… فنام مرتاح القلب' },
+    { name: 'السلحفاة والشاطئ', scene: 'coast', hero: 'rig_cap', comp: 'c_turtle', style: 'warm', dur: 12,
+      l1: 'سلحفاة صغيرة وقفت على الرمل',
+      l2: 'حملها برفق… وأعادها إلى البحر' }
   ];
 
   function setSceneUI(id) {
