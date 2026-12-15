@@ -1549,6 +1549,38 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
     }
   })();
 
+  // ---------- كارت عوالم الحكايات العالمية (رسم ملك عام) ----------
+  (function pdWorlds() {
+    var P = window.PD_WORLDS;
+    if (!P || P.enabled === false || !P.items || !P.items.length) return;
+    var host = document.getElementById('editor');
+    if (!host) return;
+    var card = document.createElement('div'); card.className = 'card';
+    var h = document.createElement('h2');
+    h.innerHTML = '<span class="num">\u2726</span> ' + (P.label || 'حكايات عالمية');
+    card.appendChild(h);
+    var hint = document.createElement('p'); hint.className = 'hint';
+    hint.textContent = 'عوالم من رسومات قديمة ملك عام \u2014 البطل بتاعك يقف جواها.';
+    card.appendChild(hint);
+    var row = document.createElement('div'); row.className = 'scenes two';
+    P.items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.className = 'world'; b.setAttribute('data-world', it.key);
+      var img = (window.WORLD_ASSETS || {})[it.key];
+      if (img) { b.style.backgroundImage = 'url(' + img + ')'; b.style.backgroundSize = 'cover'; b.style.backgroundPosition = 'center'; }
+      var sp = document.createElement('span'); sp.textContent = it.name; b.appendChild(sp);
+      var cp = document.createElement('span');
+      cp.textContent = it.story + ' \u00b7 ' + it.artist + ' \u00b7 ' + it.year;
+      cp.style.cssText = 'display:block;font-size:10px;font-weight:600;opacity:.85;line-height:1.35';
+      b.appendChild(cp);
+      row.appendChild(b);
+    });
+    card.appendChild(row);
+    var first = host.querySelector('.card');
+    if (first && first.parentNode) first.parentNode.insertBefore(card, first.nextSibling);
+    else host.appendChild(card);
+  })();
+
   // ---------- كارت الرفيق ----------
   (function companionCard() {
     var anyHero = document.querySelector('.hero');
