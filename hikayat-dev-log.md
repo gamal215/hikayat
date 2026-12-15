@@ -280,3 +280,9 @@
 - All four use procedural worlds, so no lazy PD load is involved and nothing new is downloaded.
 - Tested live one by one on https://gamal215.github.io/hikayat/studio14.html?v=6: each button applies the right world (garden/school/street/coast), the right hero, and its own two lines; the story card renders for each (72-89KB JPEG) and the frames are not blank. Frames: /downloads/cloud-browser-20261215-181031.png (النجمة), /downloads/cloud-browser-20261215-181036.png (المحفظة).
 - Note: `.hero.on` reports a stale first entry (a hero button without data-hero keeps the class), so the hero check is the attribute list, not the class count.
+
+## 2026-12-15 20:19 — مكتبة 8 حكايات + تأكيد حفظ الفيلم (studio14 v8)
+- Added 4 more stories, values distinct from the first four (hope, courage/friendship, honesty, gentleness): الصبر «النخلة» (desert + anubis), المشاركة «نص الرغيف» (home + c_boy_galabeya), احترام الكبار «مقعد الجد» (garden + knight), الوفاء بالوعد «الوعد» (snow + mage). Simple فصحى, all procedural worlds so no new download.
+- Story 5 first used hero `boy`, but the page swaps `boy` to `c_boy_galabeya`, which collided with story 6's hero; switched to `anubis` so all eight stories have eight different heroes.
+- Verified all 8 on the live page (?v=8): each button activates its own scene (garden/school/street/coast/desert/home/garden/snow), its own hero, and its own two lines; the story card renders for each (65-107KB JPEG) and no frame is blank. Frames: /downloads/cloud-browser-20261215-181929.png (library), /downloads/cloud-browser-20261215-182002.png (film playing).
+- Save path re-verified on studio14: after a 12s film the page holds a 1,123,716-byte blob, `#vid` reports duration 12.03s and plays (currentTime advanced to 1.2s), and `#dl` carries `download="hikayti.mp4"` with the blob URL. Same code path as the mp4/avc1 export verified earlier today.
