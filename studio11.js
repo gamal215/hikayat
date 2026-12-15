@@ -300,7 +300,7 @@ var FAMOUS=(window.FAMOUS_PACK&&window.FAMOUS_PACK.enabled!==false)?window.FAMOU
       l1: 'قاعة كبيرة… وقمر بيحكي', l2: 'وكل باب فيها… وراه حكاية' },
     { name: 'سندريلا والساعة', scene: 'pd_cinderella', hero: 'c_boy_galabeya', comp: '', style: 'warm', dur: 12,
       l1: 'قعدت لوحدها… والوقت بيجري', l2: 'وفي نص الليل… اتغير كل حاجة' },
-    { name: 'عربة نص الليل', scene: 'pd_coach', hero: 'c_boy_galabeya', comp: '', style: 'night', dur: 12,
+    { name: 'عربة نص الليل', scene: 'pd_coach', hero: 'c_boy_galabeya', comp: '', style: 'warm', dur: 12,
       l1: 'عربة على بابها… ونور بيلمع', l2: 'وخطوة واحدة… وبقت حكاية' }
   ];
 
