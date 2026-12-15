@@ -2097,9 +2097,9 @@ var FREE=(window.FREE_PACK&&window.FREE_PACK.enabled!==false&&window.FREE_PACK.i
     var fh = CH - topPad - botStrip;
     var fw = Math.round(W * fh / H);
     var fx = Math.round((CW - fw) / 2), fy = topPad;
-    var t = (typeof STILL_T === 'number' && !isNaN(STILL_T)) ? STILL_T : (state.cine ? 0.78 : 0.12);
+    drawStill();
     g.save(); g.translate(fx, fy);
-    renderTo(g, fw, fh, t, 'new');
+    g.drawImage(cv, 0, 0, W, H, 0, 0, fw, fh);
     g.restore();
     g.strokeStyle = 'rgba(58,46,70,0.35)'; g.lineWidth = 3;
     g.strokeRect(fx + 1.5, fy + 1.5, fw - 3, fh - 3);
