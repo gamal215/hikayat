@@ -296,7 +296,7 @@ var FREE=(window.FREE_PACK&&window.FREE_PACK.enabled!==false&&window.FREE_PACK.i
     { name: 'السلحفاة والشاطئ', scene: 'coast', hero: 'rig_cap', comp: 'c_turtle', style: 'warm', dur: 12,
       l1: 'سلحفاة صغيرة وقفت على الرمل',
       l2: 'حملها برفق… وأعادها إلى البحر' },
-    { name: 'النخلة', scene: 'desert', hero: 'boy', comp: '', style: 'warm', dur: 12,
+    { name: 'النخلة', scene: 'desert', hero: 'anubis', comp: '', style: 'warm', dur: 12,
       l1: 'غرس نخلة في الرمل… وسقاها كل يوم',
       l2: 'سنين عدّت… وبقت ظل وتمر' },
     { name: 'نص الرغيف', scene: 'home', hero: 'c_boy_galabeya', comp: '', style: 'warm', dur: 9,
