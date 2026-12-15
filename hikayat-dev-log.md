@@ -226,3 +226,12 @@
 - Verified live at 390px: clicking «حكاية السندباد» moves the world chip to وادي السندباد, fills both caption fields, and renders plate + cast boy + caption. Frame: /downloads/pd/frame390_studio10_sinbad.png
 - Word order on the new line «خطوة واحدة… والحكاية بدأت» measured against the DOM reference: canvas word lefts [514,360,193,99] vs DOM [405,251,84,0] — same order (خطوة rightmost, بدأت leftmost). The v12 fix holds for the new strings.
 - Watch item (not a defect): on the warm style the caption scrim is light paper, so over the dark bottom of the Doré plate the contrast is lower than on the night style. If Main flags legibility again, switch PD-world captions to the night scrim.
+
+## 2026-12-15 13:06 — studio11: two more public-domain worlds + text pass
+- New PD worlds (Rackham, Cinderella 1919, both marked Public domain on their Commons pages): «بيت سندريلا» (pd_cinderella, silhouette plate, height-fill crop) and «عربة سندريلا» (pd_coach, colour coach plate, letterboxed on its own paper tone so the drawn frame is not cut).
+- Each world card now prints story · artist · year · «ملك عام» and a link «المصدر والرخصة على ويكيميديا كومنز» pointing at the Commons file page. pd-worlds-sources.json updated with license + src for all four.
+- Two new ready stories on them: «سندريلا والساعة» and «عربة نص الليل» (both warm style; the night style turned the colour plate purple, so warm is the right call for these).
+- Arabic pass: dropped shadda on د/ر/و/ز in user-visible text — «قرّب»→«قرب» (story line, textarea, chip), «نزّل»→«نزل» (download link), «جرّب»→«جرب» (error message), «نزّله»→«نزله» (status line). Reviewed all 98 Arabic text nodes in the HTML.
+- Full child journey walked on the live page: open → pick «عربة نص الليل» → «اعمل الفيلم» → status «استعد…» → «فيلمك جاهز» in ~20s, video 720x1280 blob, download name hikayti.webm, zero JS errors.
+- 360px check inside a 360-wide iframe: scrollWidth 345 = clientWidth 345 (no horizontal scroll), canvas 317px, 4 world cards, 4 rights links.
+- Frames: /downloads/pd/frame390_studio11_coach.png (390x693). Preview of both new plates: /downloads/pd/new_worlds_preview2.png
