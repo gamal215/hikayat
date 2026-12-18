@@ -286,3 +286,10 @@
 - Story 5 first used hero `boy`, but the page swaps `boy` to `c_boy_galabeya`, which collided with story 6's hero; switched to `anubis` so all eight stories have eight different heroes.
 - Verified all 8 on the live page (?v=8): each button activates its own scene (garden/school/street/coast/desert/home/garden/snow), its own hero, and its own two lines; the story card renders for each (65-107KB JPEG) and no frame is blank. Frames: /downloads/cloud-browser-20261215-181929.png (library), /downloads/cloud-browser-20261215-182002.png (film playing).
 - Save path re-verified on studio14: after a 12s film the page holds a 1,123,716-byte blob, `#vid` reports duration 12.03s and plays (currentTime advanced to 1.2s), and `#dl` carries `download="hikayti.mp4"` with the blob URL. Same code path as the mp4/avc1 export verified earlier today.
+
+## 2026-12-18 19:50 — studio15: اسم الطفل في الفيلم + 4 حكايات جداد + زرار حكاية عشوائية
+- **اسم الطفل في الفيلم**: خانة «اسمك في الفيلم» في كارت ٤. الاسم بيظهر في كارت آخر الفيلم (تحت «فيلم من صنع») بحجم بيتظبط لوحده (دالة arFit بتصغّر الخط لحد ما يدخل في ٧٤٪ من عرض الكادر)، وبيظهر كمان على بطاقة الحكاية: «حكاية <الاسم> ★ © جمال أيمن ٢٠٢٦». لو الخانة فاضية، الكارت زي ما هو بالظبط.
+- **٤ حكايات جداد** (المكتبة بقت ١٢): «القطة اللي ضاعت» (شارع + بنت + قطة)، «الغيمة العطشانة» (واحة + مطر)، «أمانة الكتاب» (فصل + أنمي)، «الفانوس» (شارع + جلباب + ستايل رمضان). كلها عوالم مرسومة بالكود، فمفيش أي تحميل زيادة.
+- **زرار 🎲 «اختار لي حكاية»** تحت المكتبة: بيختار حكاية عشوائية ويظبط المكان والبطل والرفيق والستايل والسطرين، والزرار بيكتب اسم الحكاية اللي اختارها.
+- **اتجرب على اللايف (390 موبايل)**: حكاية «القطة اللي ضاعت» ← الاسم «يوسف» ← «اعمل الفيلم» ← mp4 ‏859 كيلو، ٩ ثواني، والكادر الأخير فيه «فيلم من صنع / يوسف». بطاقة الحكاية طلعت 1080×1920 وفيها «حكاية يوسف ★ © جمال أيمن ٢٠٢٦» من غير أي قص. الزرار العشوائي رجّع «أمانة الكتاب» وظبط السطرين. صفر أخطاء كونسول.
+- الصفحة الأولى بقت بتفتح studio15، ونص الزرار بقى «اكتب اسمك واعمل فيلمك».
