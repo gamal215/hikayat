@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حكّاوي — اعمل حكايتك الكرتونية</title>
+<meta name="description" content="اختار بطل وحكاية وشكل، واعمل فيلم كرتوني قصير بصوت عربي وكلمات على الشاشة. مجاني بالكامل ومن غير تحميل.">
+<meta name="theme-color" content="#FFF7E8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFC94D'/%3E%3Cpath d='M32 12l5.6 11.4 12.6 1.8-9.1 8.9 2.2 12.5L32 40.7l-11.3 5.9 2.2-12.5-9.1-8.9 12.6-1.8z' fill='%232A2036'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <svg class="star" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l7.6 15.5 17.1 2.5-12.4 12 2.9 17-15.2-8-15.2 8 2.9-17L6.3 24l17.1-2.5z"/></svg>
+      <span class="brandname" data-i18n="brand">حكّاوي</span>
+      <button type="button" class="langbtn" id="langBtn">English</button>
+    </div>
+    <h1 data-i18n="head">اختار، وخلّي حكايتك تتحوّل فيلم كرتون</h1>
+    <p class="lead" data-i18n="lead">بطل، ومكان، وشكل. وبعدها فيلم قصير بيتكلم ويحكي، والكلمات مكتوبة على الشاشة.</p>
+  </header>
+
+  <a href="studio17.html" style="display:block;text-align:center;background:#FFC94D;color:#2A2036;font-family:'Baloo Bhaijaan 2',Cairo,sans-serif;font-weight:800;font-size:19px;text-decoration:none;border-radius:18px;padding:15px;margin:0 0 14px;box-shadow:0 4px 0 #d9a530">استوديو الطفل — اكتب اسمك واعمل فيلمك ←</a>
+
+
+  <section class="split">
+    <div class="split-card">
+      <div class="kicker" data-i18n="freeK">مجاني</div>
+      <h3 data-i18n="freeT">حكاية على الصفحة</h3>
+      <p data-i18n="freeB">اختار بطل ومكان وشكل، وفيلم قصير بيتعمل على جهازك في دقيقة. من غير حساب ومن غير دفع.</p>
+      <span class="split-now" data-i18n="freeNow">إنت هنا</span>
+    </div>
+    <a class="split-card paid" href="premium.html">
+      <div class="kicker" data-i18n="premK">مدفوع</div>
+      <h3 data-i18n="premT">فيلم بمستوى السينما</h3>
+      <p data-i18n="premB">فيلم ٣٠–٦٠ ثانية بإضاءة سينمائية وراوي دافي، بيتعمل لك بالطلب.</p>
+      <span class="split-cta" data-i18n="premCta">شوف الباقات (بالإنجليزي) ←</span>
+    </a>
+  </section>
+
+  <main>
+    <section class="block">
+      <h2><span class="n" data-i18n="n1">١</span> <span data-i18n="s1">مين بطل الحكاية؟</span></h2>
+      <div class="row heroes" id="heroRow"></div>
+    </section>
+
+    <section class="block">
+      <h2><span class="n" data-i18n="n2">٢</span> <span data-i18n="s2">الحكاية فين؟</span></h2>
+      <div class="row worlds" id="worldRow"></div>
+    </section>
+
+    <section class="block">
+      <h2><span class="n" data-i18n="n3">٣</span> <span data-i18n="s3">شكل الحكاية إيه؟</span></h2>
+      <div class="row looks" id="lookRow"></div>
+    </section>
+
+    <button type="button" class="cta" id="makeBtn">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l6.4 19.6L58 30l-19.6 6.4L32 56l-6.4-19.6L6 30l19.6-6.4z"/></svg>
+      <span data-i18n="cta">اعمل الفيلم</span>
+    </button>
+    <p class="fine" data-i18n="fine">كل حاجة بتتعمل على جهازك. مفيش تحميل، ومفيش دفع.</p>
+  </main>
+
+  <footer class="foot">
+    <span>© جمال أيمن</span>
+    <span class="dot">•</span>
+    <span>حكّاوي</span>
+  </footer>
+</div>
+
+<div class="player" id="player" hidden>
+  <div class="player-box">
+    <div class="player-head">
+      <span class="ptitle" id="filmTitle">حكاية</span>
+      <button type="button" class="x" id="closeBtn" aria-label="قفل">✕</button>
+    </div>
+    <div class="stage-wrap">
+      <canvas id="stage" width="720" height="1280"></canvas>
+    </div>
+    <div class="bar"><div class="bar-fill" id="progress"></div></div>
+    <div class="player-actions">
+      <button type="button" class="btn ghost" id="replayBtn" data-i18n="replay">شغّل تاني</button>
+      <button type="button" class="btn gold" id="dlBtn" data-i18n="dl">نزّل الفيلم</button>
+      <button type="button" class="btn ghost" id="againBtn" data-i18n="again">حكاية تانية</button>
+    </div>
+    <p class="hint" id="hint">الفيلم بصوت عربي وكلمات مكتوبة على الشاشة. دوس «نزّل الفيلم» لو عايز تحتفظ بيه.</p>
+  </div>
+</div>
+
+<script>window.__errs = []; window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); });</script>
+<script src="js/art.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/film.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
