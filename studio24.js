@@ -129,7 +129,6 @@ var FREE=(window.FREE_PACK&&window.FREE_PACK.enabled!==false&&window.FREE_PACK.i
       if (mode === 'rain') { r = r * 0.80 + 6; g = g * 0.87 + 10; b = b * 0.96 + 20; }
       else if (mode === 'bw') { var gy = r * 0.32 + g * 0.58 + b * 0.10; r = gy * 1.04; g = gy * 1.04; b = gy * 1.02; }
       else if (mode === 'ramadan') { r = r * 1.04 + 16; g = g * 0.90 + 6; b = b * 0.68; }
-      else if (mode === 'meshwar') { r = r * 0.86 + 34; g = g * 0.80 + 26; b = b * 0.70 + 20; }
       else if (mode === 'night') {
         r = r * 0.50 + 14; g = g * 0.52 + 20; b = b * 0.74 + 48;
       } else if (mode === 'line') {
@@ -146,38 +145,8 @@ var FREE=(window.FREE_PACK&&window.FREE_PACK.enabled!==false&&window.FREE_PACK.i
       lg.addColorStop(0, 'rgba(255,198,120,0.34)'); lg.addColorStop(1, 'rgba(255,198,120,0)');
       x.fillStyle = lg; x.fillRect(0, 0, w, h);
     }
-    if (mode === 'meshwar') { // MESHWAR GLOW: low sun, warm paper, nothing black
-      var mg = x.createRadialGradient(w * 0.78, h * 0.16, 6, w * 0.78, h * 0.16, w * 0.85);
-      mg.addColorStop(0, 'rgba(255,244,214,0.42)'); mg.addColorStop(0.35, 'rgba(249,227,184,0.20)'); mg.addColorStop(1, 'rgba(249,227,184,0)');
-      x.fillStyle = mg; x.fillRect(0, 0, w, h);
-      x.fillStyle = 'rgba(171,114,72,0.06)'; x.fillRect(0, 0, w, h);
-    }
     return c;
   }
-  /* MESHWAR WHOLE-FRAME PASS: cheap composite grade, no per-pixel loop */
-  (function(){
-    var _origRenderTo = renderTo;
-    renderTo = function(_ctx, _W, _H, _t, _m){
-      _origRenderTo(_ctx, _W, _H, _t, _m);
-      if (typeof state === 'undefined' || state.style !== 'meshwar' || !_ctx || !_ctx.canvas) return;
-      var _vis = document.querySelector('#result canvas') || document.querySelector('canvas');
-      if (_vis && _ctx.canvas !== _vis) return;
-      var x = _ctx, w = _ctx.canvas.width, h = _ctx.canvas.height;
-      x.save();
-      x.globalCompositeOperation = 'multiply';
-      x.fillStyle = 'rgba(255,238,200,0.90)';
-      x.fillRect(0, 0, w, h);
-      x.globalCompositeOperation = 'screen';
-      x.fillStyle = 'rgba(84,58,45,0.16)';
-      x.fillRect(0, 0, w, h);
-      x.globalCompositeOperation = 'source-over';
-      var sg = x.createRadialGradient(w * 0.78, h * 0.16, 6, w * 0.78, h * 0.16, w * 0.90);
-      sg.addColorStop(0, 'rgba(255,246,218,0.34)'); sg.addColorStop(0.40, 'rgba(249,227,184,0.16)'); sg.addColorStop(1, 'rgba(249,227,184,0)');
-      x.fillStyle = sg; x.fillRect(0, 0, w, h);
-      x.restore();
-    };
-  })();
-
   function styledFor(scene) {
     var key = state.style + ':' + scene;
     if (styleCache[key]) return styleCache[key];
