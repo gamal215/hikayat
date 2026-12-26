@@ -132,6 +132,19 @@
       <button data-pose="surprise">متعجب</button>
     </div>
 
+    <div class="card">
+      <h2><span class="num">★</span> مشاهد مطليّة — ستايل «مشوار»</h2>
+      <p class="hint">لوحات مرسومة بالفرشاة مش بالكود. اختار لوحة، وحط «بطل مشوار» المطلي فوقها.</p>
+      <div class="scenes">
+        <button class="scene" data-scene="mw_garden" style="aspect-ratio:9/16;background-image:url(mw-garden.jpg);background-size:cover;background-position:center"><span>جنينة</span></button>
+        <button class="scene" data-scene="mw_home" style="aspect-ratio:9/16;background-image:url(mw-home.jpg);background-size:cover;background-position:center"><span>بيت</span></button>
+        <button class="scene" data-scene="mw_market" style="aspect-ratio:9/16;background-image:url(mw-market.jpg);background-size:cover;background-position:center"><span>سوق</span></button>
+      </div>
+      <h3 class="sub">ومين البطل؟</h3>
+      <div class="heroes one">
+        <button class="hero" data-hero="mw_boy" style="aspect-ratio:3/4;background-image:url(mw-hero.png);background-size:contain;background-repeat:no-repeat;background-position:center;background-color:#F6E6CB"><span>بطل مشوار</span></button>
+      </div>
+    </div>
     <div class="card legend">
       <h2><span class="num">✦</span> عالم الأساطير</h2>
       <p class="hint">حكايات أقوى وأغرب: المدينة القديمة وأبطالها.</p>
@@ -263,6 +276,14 @@
 <script src="free-pack-2.js?v=1"></script>
 <script src="free-pack.js?v=2"></script>
 <script src="pd-manifest.js?v=1"></script>
+<script>
+window.WORLD_ASSETS = window.WORLD_ASSETS || {};
+window.WORLD_ASSETS.mw_garden = 'mw-garden.jpg';
+window.WORLD_ASSETS.mw_home = 'mw-home.jpg';
+window.WORLD_ASSETS.mw_market = 'mw-market.jpg';
+window.HERO_ASSETS = window.HERO_ASSETS || {};
+window.HERO_ASSETS.mw_boy = 'mw-hero.png';
+</script>
 <script src="studio24.js?v=1"></script>
 </body>
 </html>
