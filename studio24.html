@@ -285,5 +285,19 @@ window.HERO_ASSETS = window.HERO_ASSETS || {};
 window.HERO_ASSETS.mw_boy = 'mw-hero.png';
 </script>
 <script src="studio24.js?v=1"></script>
+<script>
+// لوحات مشوار: البطل الافتراضي = بطل مشوار
+(function () {
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var b = t && t.closest ? t.closest('[data-scene^="mw_"]') : null;
+    if (!b) return;
+    setTimeout(function () {
+      var h = document.querySelector('[data-hero="mw_boy"]');
+      if (h) h.click();
+    }, 0);
+  }, true);
+})();
+</script>
 </body>
 </html>
