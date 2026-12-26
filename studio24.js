@@ -159,8 +159,10 @@ var FREE=(window.FREE_PACK&&window.FREE_PACK.enabled!==false&&window.FREE_PACK.i
     var _origDraw = draw;
     draw = function(t){
       _origDraw(t);
-      if (typeof state === 'undefined' || state.style !== 'meshwar' || !result || !result.getContext) return;
-      var x = result.getContext('2d'), w = result.width, h = result.height;
+      if (typeof state === 'undefined' || state.style !== 'meshwar' || !result) return;
+      var _cvs = (result.tagName === 'CANVAS') ? result : result.querySelector('canvas');
+      if (!_cvs || !_cvs.getContext) return;
+      var x = _cvs.getContext('2d'), w = _cvs.width, h = _cvs.height;
       x.save();
       x.globalCompositeOperation = 'multiply';
       x.fillStyle = 'rgba(255,238,200,0.90)';
