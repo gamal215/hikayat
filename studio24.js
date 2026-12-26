@@ -154,6 +154,28 @@ var FREE=(window.FREE_PACK&&window.FREE_PACK.enabled!==false&&window.FREE_PACK.i
     }
     return c;
   }
+  /* MESHWAR WHOLE-FRAME PASS: cheap composite grade, no per-pixel loop */
+  (function(){
+    var _origDraw = draw;
+    draw = function(t){
+      _origDraw(t);
+      if (typeof state === 'undefined' || state.style !== 'meshwar' || !result || !result.getContext) return;
+      var x = result.getContext('2d'), w = result.width, h = result.height;
+      x.save();
+      x.globalCompositeOperation = 'multiply';
+      x.fillStyle = 'rgba(255,238,200,0.90)';
+      x.fillRect(0, 0, w, h);
+      x.globalCompositeOperation = 'screen';
+      x.fillStyle = 'rgba(84,58,45,0.16)';
+      x.fillRect(0, 0, w, h);
+      x.globalCompositeOperation = 'source-over';
+      var sg = x.createRadialGradient(w * 0.78, h * 0.16, 6, w * 0.78, h * 0.16, w * 0.90);
+      sg.addColorStop(0, 'rgba(255,246,218,0.34)'); sg.addColorStop(0.40, 'rgba(249,227,184,0.16)'); sg.addColorStop(1, 'rgba(249,227,184,0)');
+      x.fillStyle = sg; x.fillRect(0, 0, w, h);
+      x.restore();
+    };
+  })();
+
   function styledFor(scene) {
     var key = state.style + ':' + scene;
     if (styleCache[key]) return styleCache[key];
