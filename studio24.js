@@ -129,6 +129,7 @@ var FREE=(window.FREE_PACK&&window.FREE_PACK.enabled!==false&&window.FREE_PACK.i
       if (mode === 'rain') { r = r * 0.80 + 6; g = g * 0.87 + 10; b = b * 0.96 + 20; }
       else if (mode === 'bw') { var gy = r * 0.32 + g * 0.58 + b * 0.10; r = gy * 1.04; g = gy * 1.04; b = gy * 1.02; }
       else if (mode === 'ramadan') { r = r * 1.04 + 16; g = g * 0.90 + 6; b = b * 0.68; }
+      else if (mode === 'meshwar') { r = r * 0.86 + 34; g = g * 0.80 + 26; b = b * 0.70 + 20; }
       else if (mode === 'night') {
         r = r * 0.50 + 14; g = g * 0.52 + 20; b = b * 0.74 + 48;
       } else if (mode === 'line') {
@@ -144,6 +145,12 @@ var FREE=(window.FREE_PACK&&window.FREE_PACK.enabled!==false&&window.FREE_PACK.i
       var lg = x.createRadialGradient(w * 0.5, h * 0.80, 8, w * 0.5, h * 0.80, w * 0.60);
       lg.addColorStop(0, 'rgba(255,198,120,0.34)'); lg.addColorStop(1, 'rgba(255,198,120,0)');
       x.fillStyle = lg; x.fillRect(0, 0, w, h);
+    }
+    if (mode === 'meshwar') { // MESHWAR GLOW: low sun, warm paper, nothing black
+      var mg = x.createRadialGradient(w * 0.78, h * 0.16, 6, w * 0.78, h * 0.16, w * 0.85);
+      mg.addColorStop(0, 'rgba(255,244,214,0.42)'); mg.addColorStop(0.35, 'rgba(249,227,184,0.20)'); mg.addColorStop(1, 'rgba(249,227,184,0)');
+      x.fillStyle = mg; x.fillRect(0, 0, w, h);
+      x.fillStyle = 'rgba(171,114,72,0.06)'; x.fillRect(0, 0, w, h);
     }
     return c;
   }
